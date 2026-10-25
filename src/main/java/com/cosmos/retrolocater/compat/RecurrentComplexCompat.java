@@ -93,6 +93,11 @@ public final class RecurrentComplexCompat implements IStructureSource {
     }
 
     @Override
+    public String getName() {
+        return "Recurrent Complex";
+    }
+
+    @Override
     public void collectIds(WorldServer world, Consumer<String> ids) {
         Multimap<String, ?> instances = instances(world);
         for (String structure : new ArrayList<>(instances.keySet())) {

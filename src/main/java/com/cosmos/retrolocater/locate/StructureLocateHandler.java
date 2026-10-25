@@ -10,14 +10,19 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
+import java.util.TreeMap;
 
 /**
  * Answers structure lookups that the world's chunk generator could not, by asking every structure source.
  */
 public final class StructureLocateHandler {
+
+    private static final String PREDICTED = "predicted";
 
     private static boolean locating;
 
@@ -63,26 +68,46 @@ public final class StructureLocateHandler {
      * Every structure id /locate can currently answer in this world, for tab completion.
      */
     public static Set<String> knownIds(WorldServer world) {
-        Set<String> ids = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        return describeIds(world).keySet();
+    }
+
+    /**
+     * Every structure id /locate can currently answer in this world, sorted, with where /locate gets it from:
+     * "predicted" (positions computed from the seed, unexplored areas included), "recorded xN" (N instances
+     * remembered as they generated) or the name of an API structure source.
+     */
+    public static Map<String, List<String>> describeIds(WorldServer world) {
+        Map<String, List<String>> ids = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         for (String id : RetroLocaterAPI.getLocators().keySet()) {
-            if (!RetroLocaterConfig.isStructureDisabled(id)) {
-                ids.add(id);
-            }
+            describe(ids, id, PREDICTED);
         }
         for (IStructureSource source : RetroLocaterAPI.getSources()) {
             try {
-                source.collectIds(world, id -> {
-                    if (!RetroLocaterConfig.isStructureDisabled(id)) {
-                        ids.add(id);
-                    }
-                });
+                source.collectIds(world, id -> describe(ids, id, source.getName()));
             } catch (Exception e) {
                 RetroLocater.LOGGER.warn("Structure source {} failed", source.getClass().getName(), e);
             }
         }
-        MapGenStructureTracker.collectIds(world, ids);
-        StructureRecordData.get(world).collectIds(ids);
+        List<String> mapGenIds = new ArrayList<>();
+        MapGenStructureTracker.collectIds(world, mapGenIds);
+        for (String id : mapGenIds) {
+            describe(ids, id, PREDICTED);
+        }
+        Map<String, Integer> recorded = new HashMap<>();
+        StructureRecordData.get(world).collectCounts(recorded);
+        for (Map.Entry<String, Integer> entry : recorded.entrySet()) {
+            describe(ids, entry.getKey(), "recorded x" + entry.getValue());
+        }
         return ids;
+    }
+
+    private static void describe(Map<String, List<String>> ids, String id, String source) {
+        if (!RetroLocaterConfig.isStructureDisabled(id)) {
+            List<String> sources = ids.computeIfAbsent(id, k -> new ArrayList<>());
+            if (!sources.contains(source)) {
+                sources.add(source);
+            }
+        }
     }
 
 }

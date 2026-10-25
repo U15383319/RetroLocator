@@ -11,4 +11,7 @@
 - `largeStructureBlocks`, `forcedGenerators` and `logCandidates` options
 - `RetroLocaterAPI` for registering locators, structure sources and recording structures
 - Recurrent Complex compat: locate its structures by name from its own generation record, decorations hidden by default
+- `/retrolocate list [filter] [dimension]` lists the structure ids /locate can answer and where each comes from, for the server console
+- MapGenStructures that wrap another one (Recurrent Complex's hooks around vanilla structures) are attributed to the wrapped generator's mod
+- Default `disabledStructures`: Twilight Forest's `no_feature` placeholder
 - Default `disabledGenerators`: Quark speleothems and Ice and Fire roost boulders; disabled generators also hide their existing records

@@ -1,5 +1,6 @@
 package com.cosmos.retrolocater;
 
+import com.cosmos.retrolocater.command.CommandRetroLocate;
 import com.cosmos.retrolocater.compat.RecurrentComplexCompat;
 import com.cosmos.retrolocater.locate.MapGenStructureTracker;
 import net.minecraftforge.common.MinecraftForge;
@@ -9,6 +10,7 @@ import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.apache.logging.log4j.LogManager;
@@ -27,6 +29,11 @@ public class RetroLocater {
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
         RecurrentComplexCompat.init();
+    }
+
+    @Mod.EventHandler
+    public void serverStarting(FMLServerStartingEvent event) {
+        event.registerServerCommand(new CommandRetroLocate());
     }
 
     @Mod.EventHandler

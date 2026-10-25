@@ -15,7 +15,6 @@ import net.minecraft.world.storage.MapStorage;
 import net.minecraft.world.storage.WorldSavedData;
 import net.minecraftforge.common.util.Constants;
 
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -109,10 +108,13 @@ public class StructureRecordData extends WorldSavedData {
         }
     }
 
-    public synchronized void collectIds(Collection<String> ids) {
+    /**
+     * Recorded ids and how many instances of each are known
+     */
+    public synchronized void collectCounts(Map<String, Integer> counts) {
         for (Map.Entry<String, Map<Long, int[]>> entry : records.entrySet()) {
             if (!entry.getValue().isEmpty() && !RetroLocaterConfig.isStructureDisabled(entry.getKey())) {
-                ids.add(entry.getKey());
+                counts.merge(entry.getKey(), entry.getValue().size(), Integer::sum);
             }
         }
     }

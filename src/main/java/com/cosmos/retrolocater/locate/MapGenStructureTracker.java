@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Finds the MapGenStructures that can answer /locate in a dimension. Every MapGenStructure has to implement
@@ -39,6 +40,7 @@ public final class MapGenStructureTracker {
 
     private static final Set<MapGenStructure> ALL = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Map<Integer, Set<MapGenStructure>> BY_DIMENSION = new HashMap<>();
+    private static final Map<Class<?>, List<Field>> WRAPPER_FIELDS = new ConcurrentHashMap<>();
 
     private MapGenStructureTracker() {
     }
@@ -222,7 +224,57 @@ public final class MapGenStructureTracker {
         if (name == null || name.trim().isEmpty()) {
             return null;
         }
-        return StructureQuery.toId(ModOwnerLookup.ownerOf(structure.getClass()), name);
+        return StructureQuery.toId(ModOwnerLookup.ownerOf(unwrap(structure, name).getClass()), name);
+    }
+
+    /**
+     * Some mods replace a structure generator with a wrapper that holds the original and forwards to it
+     * (Recurrent Complex does this to vanilla villages, strongholds...). Such a structure belongs to the mod of
+     * the wrapped generator, not to the wrapper's.
+     */
+    private static MapGenStructure unwrap(MapGenStructure structure, String name) {
+        for (int depth = 0; depth < 4; depth++) {
+            MapGenStructure wrapped = wrappedBy(structure, name);
+            if (wrapped == null) {
+                return structure;
+            }
+            structure = wrapped;
+        }
+        return structure;
+    }
+
+    private static MapGenStructure wrappedBy(MapGenStructure structure, String name) {
+        for (Field field : wrapperFields(structure.getClass())) {
+            try {
+                Object value = field.get(structure);
+                if (value instanceof MapGenStructure && value != structure && name.equals(((MapGenStructure) value).getStructureName())) {
+                    return (MapGenStructure) value;
+                }
+            } catch (Exception | LinkageError ignored) {
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Instance fields of type MapGenStructure declared below MapGenStructure itself
+     */
+    private static List<Field> wrapperFields(Class<?> clazz) {
+        return WRAPPER_FIELDS.computeIfAbsent(clazz, c -> {
+            List<Field> fields = new ArrayList<>();
+            for (Class<?> current = c; current != null && current != MapGenStructure.class; current = current.getSuperclass()) {
+                for (Field field : current.getDeclaredFields()) {
+                    if (!Modifier.isStatic(field.getModifiers()) && MapGenStructure.class.isAssignableFrom(field.getType())) {
+                        try {
+                            field.setAccessible(true);
+                            fields.add(field);
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+            }
+            return fields;
+        });
     }
 
 }

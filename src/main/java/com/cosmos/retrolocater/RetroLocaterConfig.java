@@ -30,8 +30,9 @@ public class RetroLocaterConfig {
     public static class General {
 
         @Config.Comment({"Structure ids that are never located or recorded. Ids in worldGenerators.disabledGenerators are hidden too.",
+                "The default is Twilight Forest's placeholder for \"no structure here\".",
                 "Matched case-insensitively, '*' is a wildcard. Example: \"somemod:*\""})
-        public String[] disabledStructures = new String[0];
+        public String[] disabledStructures = {"twilightforest:no_feature"};
 
     }
 

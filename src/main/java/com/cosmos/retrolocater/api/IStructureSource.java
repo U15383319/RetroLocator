@@ -13,6 +13,13 @@ import java.util.function.Predicate;
 public interface IStructureSource {
 
     /**
+     * Shown next to this source's ids in /retrolocate list
+     */
+    default String getName() {
+        return getClass().getSimpleName();
+    }
+
+    /**
      * Ids this source can locate in the world, for tab completion.
      */
     void collectIds(WorldServer world, Consumer<String> ids);
