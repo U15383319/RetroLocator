@@ -1,6 +1,6 @@
 ## Retro Locater
 
-让 Minecraft 1.12.2 原版的 `/locate` 指令也能定位**其他模组添加的结构**。
+让 Minecraft 1.12.2 原版的 `/locate` 指令也能定位**其他模组添加的结构**，并像高版本一样支持 `/locate biome` 查找群系（包括模组群系）。
 
 基于 [CleanroomMC/ForgeDevEnv](https://github.com/CleanroomMC/ForgeDevEnv) 模板（Java 25 运行 Gradle 9.7 + RetroFuturaGradle 2.0.3，Forge 14.23.5.2847，MixinBooter 11.18）。
 
@@ -9,13 +9,28 @@
 ### 用法
 
 ```
-/locate <结构名>
+/locate <结构名>              1.12 原有写法，等同于 structure
+/locate structure <结构名>
+/locate biome <群系名>
 ```
 
 - 原版结构名（`Village`、`Stronghold`……）照旧走原版逻辑；只有原版找不到时才会查询模组结构。
-- 模组结构的 id 形如 `modid:路径/名字`，查询时**大小写不敏感**，可以写完整 id，也可以只写路径的任意后缀：`twilightforest:landscape/druid_hut/druid_doubledeck`、`druid_hut/druid_doubledeck`、`druid_doubledeck` 都行。
-- `*` 是通配符，可以出现在任意位置：`/locate somemod:tower*`、`/locate druid_hut*`、`/locate *dungeon*`。会在所有匹配的结构里找最近的一个。
-- Tab 补全会列出当前维度里所有已知的模组结构 id。
+- 结构和群系的 id 都形如 `modid:路径/名字`，查询时**大小写不敏感**：
+  - 带 `:` 时和完整 id 比较：`twilightforest:landscape/druid_hut/druid_doubledeck`、`biomesoplenty:lavender_fields`。
+  - 不带 `:` 时只和路径的任意后缀比较，不看模组名：`druid_hut/druid_doubledeck`、`druid_doubledeck`、`lavender_fields` 都行。所以 `*forest*` 不会因为 `twilightforest` 这个模组名而匹配到暮色森林的全部内容。
+- `*` 是通配符，可以出现在任意位置：`/locate somemod:tower*`、`/locate druid_hut*`、`/locate biome *forest*`。会在所有匹配的结构或群系里找最近的一个。
+- 群系还可以用显示名查，空格写成 `_`，比如 `/locate biome Sunflower_Plains`（注册名是 `minecraft:mutated_plains`）。
+- 成功提示用的是原版的翻译文本，客户端不装本模组也会显示成自己的语言。点击提示会把 `/tp @s x ~ z` 填进聊天框。
+- Tab 补全会列出 `structure` / `biome`、当前维度所有已知的结构 id，以及所有已注册的群系。
+
+### 群系查找
+
+群系分布完全由种子决定，本模组直接问维度的群系提供器（`BiomeProvider`），**不需要生成区块，未探索区域也能找到**。模组群系、自定义维度的群系都走同一套接口，所以一样能找。
+
+- 按原版生成群系时的 1/4 分辨率，以 256×256 格为一块批量读取，从玩家位置一圈圈向外搜，直到不可能有更近的结果；最后再按精确坐标确认具体是哪一格。
+- 搜索半径 `biomes.searchRadius`，默认 6400 格（和高版本一致），超出范围报“找不到”。
+- 实测耗时（Biomes O' Plenty 世界类型）：附近就有的群系几毫秒；稀有群系几十到一百多毫秒；**整个半径内都没有**时最慢，约 1.2 秒，搜索期间服务器会卡住这么久。暮色森林同样情况约 0.45 秒。
+- 生成之后才被改掉的群系（比如某些模组的腐化、仪式）不在种子算法里，查不到。
 
 ### 列出结构 id
 
@@ -29,6 +44,7 @@
 - 过滤词不带 `*` 时，列出**包含**该词的 id（方便浏览），比如 `/retrolocate list dragon`；带 `*` 时和 `/locate` 的匹配规则一样，比如 `/retrolocate list reccomplex:Stone*`。
 - 第三个参数指定维度，比如 `/retrolocate list * 7` 列出暮色森林里的结构，`/retrolocate list maze 7` 只看名字里带 maze 的。没人在的维度会被加载。
 - 权限等级和 `/locate` 一样（2）。
+- 过滤词不带 `:` 时同样不看模组名。
 
 ### 工作原理（通用方案）
 
@@ -89,6 +105,7 @@
   - `disabledGenerators`：忽略的生成器，按 id 或完整类名，支持通配。默认 `quark:SpeleothemGenerator`、`iceandfire:WorldGenRoostBoulder`
   - `forcedGenerators`：把泥土、草、树叶等“自然”方块也计入的生成器，适合用自然方块搭的结构，默认 `tconstruct:SlimeIslandGenerator`
   - `logCandidates`：把每个放了方块的生成步骤（数量、尺寸、密度、是否记录）打到日志里，方便调阈值
+- `biomes.searchRadius`：`/locate biome` 的搜索半径，默认 6400
 - `compat`
   - `recurrentComplex`（默认开，改动需重启）
   - `recurrentComplexDecorations`（默认关）

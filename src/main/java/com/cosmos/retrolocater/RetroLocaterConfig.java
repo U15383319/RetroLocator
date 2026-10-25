@@ -24,6 +24,9 @@ public class RetroLocaterConfig {
             "and mod WorldGenerators. Recorded as they generate, detected with a block-count heuristic and named after the class that placed them."})
     public static final WorldGenerators worldGenerators = new WorldGenerators();
 
+    @Config.Comment("/locate biome")
+    public static final Biomes biomes = new Biomes();
+
     @Config.Comment("Dedicated support for mods whose structures the generic detection can only name per mod")
     public static final Compat compat = new Compat();
 
@@ -83,6 +86,14 @@ public class RetroLocaterConfig {
 
         @Config.Comment("Log every generation step that placed blocks, with its block count, size and density, and whether it was recorded. Use it to tune the thresholds above.")
         public boolean logCandidates = false;
+
+    }
+
+    public static class Biomes {
+
+        @Config.Comment("How far /locate biome searches, in blocks. Rare biomes need a larger radius, larger radii take longer when the biome is missing.")
+        @Config.RangeInt(min = 64, max = 100000)
+        public int searchRadius = 6400;
 
     }
 

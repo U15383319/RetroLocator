@@ -69,14 +69,18 @@ public class CommandRetroLocate extends CommandBase {
     }
 
     /**
-     * With '*' the filter works like a /locate query, without it any id containing the filter matches,
-     * which suits browsing better.
+     * With '*' the filter works like a /locate query, without it any id containing the filter matches, which
+     * suits browsing better. Like in /locate, the mod id only counts when the filter has a ':'.
      */
     private static boolean matches(String filter, String id) {
         if (filter.contains("*")) {
             return StructureQuery.parse(filter).matches(id);
         }
-        return StructureQuery.normalize(id).contains(StructureQuery.normalize(filter));
+        String normalized = StructureQuery.normalize(id);
+        if (!StructureQuery.hasNamespace(filter)) {
+            normalized = normalized.substring(normalized.indexOf(':') + 1);
+        }
+        return normalized.contains(StructureQuery.normalize(filter));
     }
 
     private static WorldServer worldOf(ICommandSender sender) throws CommandException {

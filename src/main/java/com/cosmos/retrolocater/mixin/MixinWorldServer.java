@@ -1,5 +1,7 @@
 package com.cosmos.retrolocater.mixin;
 
+import com.cosmos.retrolocater.RetroLocater;
+import com.cosmos.retrolocater.locate.MapGenStructureTracker;
 import com.cosmos.retrolocater.locate.StructureLocateHandler;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
@@ -14,6 +16,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(WorldServer.class)
 public abstract class MixinWorldServer {
+
+    @Inject(method = "findNearestStructure", at = @At("HEAD"))
+    private void retrolocater$bindStructureGenerators(String structureName, BlockPos position, boolean findUnexplored, CallbackInfoReturnable<BlockPos> cir) {
+        try {
+            MapGenStructureTracker.bindWorld((WorldServer) (Object) this);
+        } catch (Exception e) {
+            RetroLocater.LOGGER.debug("Could not prepare structure generators", e);
+        }
+    }
 
     @Inject(method = "findNearestStructure", at = @At("RETURN"), cancellable = true)
     private void retrolocater$locateModdedStructures(String structureName, BlockPos position, boolean findUnexplored, CallbackInfoReturnable<BlockPos> cir) {

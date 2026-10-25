@@ -6,9 +6,10 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * What the player typed after /locate, matched case-insensitively against a structure id ("modid:path/name")
- * as a whole or against any tail of its path ("path/name", "name"). '*' is a wildcard, so
- * "somemod:tower*", "druid_hut*" and "*dungeon*" all work.
+ * What the player typed after /locate, matched case-insensitively against an id ("modid:path/name"). A query with
+ * a ':' is matched against the whole id, one without against any tail of the path ("path/name", "name"), so the
+ * mod id never matches by accident ("*forest*" doesn't match everything from "twilightforest"). '*' is a
+ * wildcard, so "somemod:tower*", "druid_hut*" and "*dungeon*" all work.
  */
 public final class StructureQuery {
 
@@ -65,12 +66,18 @@ public final class StructureQuery {
     }
 
     public boolean matches(String id) {
-        for (String form : forms(id)) {
+        List<String> forms = forms(id);
+        // The first form is the whole id, the others are path tails
+        for (String form : hasNamespace(text) ? forms.subList(0, 1) : forms.subList(1, forms.size())) {
             if (glob != null ? glob.matcher(form).matches() : form.equals(text)) {
                 return true;
             }
         }
         return false;
+    }
+
+    public static boolean hasNamespace(String text) {
+        return text.indexOf(':') >= 0;
     }
 
 }

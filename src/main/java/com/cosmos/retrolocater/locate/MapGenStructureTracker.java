@@ -2,6 +2,7 @@ package com.cosmos.retrolocater.locate;
 
 import com.cosmos.retrolocater.RetroLocater;
 import com.cosmos.retrolocater.RetroLocaterConfig;
+import com.cosmos.retrolocater.mixin.MapGenBaseAccessor;
 import com.cosmos.retrolocater.record.StructureRecordData;
 import com.cosmos.retrolocater.util.ModOwnerLookup;
 import net.minecraft.util.math.BlockPos;
@@ -80,6 +81,7 @@ public final class MapGenStructureTracker {
             }
             MapGenStructure structure = entry.getValue();
             try {
+                bind(structure, world);
                 // The chunk generator driving a structure may know a better answer than the structure itself
                 // (Twilight Forest does), it just wanted a different name than the player typed
                 BlockPos pos = askChunkGenerator(world, structure.getStructureName(), origin, findUnexplored);
@@ -93,6 +95,41 @@ public final class MapGenStructureTracker {
             } catch (Exception e) {
                 RetroLocater.LOGGER.warn("{} ({}) failed to locate a structure", entry.getKey(), structure.getClass().getName(), e);
             }
+        }
+    }
+
+    /**
+     * Structure generators only learn their world when they first generate something in a session, and some
+     * (vanilla's nether fortress) throw when asked to locate before that, e.g. right after a restart. Hands the
+     * world to the generators of this dimension, and to the generators they wrap, that don't have one yet.
+     */
+    public static void bindWorld(WorldServer world) {
+        List<MapGenStructure> owned = new ArrayList<>();
+        synchronized (BY_DIMENSION) {
+            Set<MapGenStructure> tracked = BY_DIMENSION.get(world.provider.getDimension());
+            if (tracked != null) {
+                owned.addAll(tracked);
+            }
+        }
+        owned.addAll(scanChunkGenerator(world));
+        for (MapGenStructure structure : owned) {
+            bind(structure, world);
+        }
+    }
+
+    private static void bind(MapGenStructure structure, World world) {
+        for (int depth = 0; structure != null && depth < 4; depth++) {
+            MapGenBaseAccessor accessor = (MapGenBaseAccessor) structure;
+            if (accessor.retrolocater$getWorld() == null) {
+                accessor.retrolocater$setWorld(world);
+            }
+            String name;
+            try {
+                name = structure.getStructureName();
+            } catch (Exception e) {
+                return;
+            }
+            structure = name == null ? null : wrappedBy(structure, name);
         }
     }
 
