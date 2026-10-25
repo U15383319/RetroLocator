@@ -31,6 +31,15 @@ repositories {
 configurations {
     shade
     implementation.extendsFrom shade
+    devNestedMods {
+        canBeConsumed = false
+        transitive = false
+    }
+}
+
+def unpackNestedDevMods = tasks.register('unpackNestedDevMods', Copy) {
+    from { configurations.devNestedMods.collect { zipTree(it).matching { include '*.jar' } } }
+    into layout.buildDirectory.dir('dev-mods')
 }
 
 dependencies {
@@ -39,6 +48,31 @@ dependencies {
 
     // Retro Locater finds the structures. Not shaded: players install it as its own mod
     implementation project(':retro-locater')
+
+    // Popular mods with structures, only in runClient/runServer, to try the compass on modded worlds.
+    // Never in the built jar. Turn off with use_dev_test_mods = false in gradle.properties
+    if (propertyBool('use_dev_test_mods')) {
+        runtimeOnly rfg.deobf('curse.maven:the-twilight-forest-227639:3051450')
+        runtimeOnly rfg.deobf('curse.maven:ice-and-fire-dragons-264231:2939529')
+        runtimeOnly rfg.deobf('curse.maven:llibrary-243298:3116493')
+        runtimeOnly rfg.deobf('curse.maven:quark-243121:2924091')
+        runtimeOnly rfg.deobf('curse.maven:autoreglib-250363:2746011')
+        runtimeOnly rfg.deobf('curse.maven:recurrent-complex-223150:8562927')
+        runtimeOnly rfg.deobf('curse.maven:ivtoolkit-224535:2443253')
+        runtimeOnly rfg.deobf('curse.maven:roguelike-dungeons-221585:2492586')
+        runtimeOnly rfg.deobf('curse.maven:mowzies-mobs-250498:3048685')
+        runtimeOnly rfg.deobf('curse.maven:tinkers-construct-74072:2902483')
+        runtimeOnly rfg.deobf('curse.maven:mantle-74924:2713386')
+        runtimeOnly rfg.deobf('curse.maven:biomes-o-plenty-220318:3558882')
+        runtimeOnly rfg.deobf('curse.maven:jei-238222:8964563')
+    }
+
+    if (propertyBool('use_dev_test_mods')) {
+        // LLibrary (Ice and Fire, Mowzie's Mobs) ships its coremod as a jar inside its jar ("ContainedDeps"), which
+        // FML only unpacks from the mods folder. Mods are on the classpath in the dev environment, so unpack it here
+        devNestedMods 'curse.maven:llibrary-243298:3116493'
+        runtimeOnly rfg.deobf(files(layout.buildDirectory.file('dev-mods/llibrary-core-1.0.11-1.12.2.jar')).builtBy(unpackNestedDevMods))
+    }
     // Include OSXNarratorBlocker by default for the dev env, for M1+ Macs
     runtimeOnly 'com.cleanroommc:osxnarratorblocker:1.0'
 
