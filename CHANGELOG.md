@@ -15,7 +15,8 @@
 - Locate messages suggest a teleport when clicked
 - Queries without a ':' only match names, not the mod id
 - Structure generators get their world before /locate asks them, fixing vanilla's nether fortress throwing right after a restart
-- `/retrolocate list [filter] [dimension]` lists the structure ids /locate can answer and where each comes from, for the server console
+- `/retrolocate structure list [filter] [dimension]` lists the structure ids /locate can answer and where each comes from, for the server console
+- `/retrolocate biome list [filter] [dimension]` lists the biomes found within `biomes.listRadius` around you, nearest first
 - MapGenStructures that wrap another one (Recurrent Complex's hooks around vanilla structures) are attributed to the wrapped generator's mod
 - Default `disabledStructures`: Twilight Forest's `no_feature` placeholder
 - Default `disabledGenerators`: Quark speleothems and Ice and Fire roost boulders; disabled generators also hide their existing records

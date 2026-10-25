@@ -95,6 +95,11 @@ public class RetroLocaterConfig {
         @Config.RangeInt(min = 64, max = 100000)
         public int searchRadius = 6400;
 
+        @Config.Comment({"How far /retrolocate biome list samples around you, in blocks. It lists the biomes found in that area,",
+                "since there is no general way to ask a dimension which biomes it generates."})
+        @Config.RangeInt(min = 64, max = 16000)
+        public int listRadius = 2048;
+
     }
 
     public static class Compat {

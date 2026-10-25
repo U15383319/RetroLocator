@@ -32,19 +32,20 @@
 - 实测耗时（Biomes O' Plenty 世界类型）：附近就有的群系几毫秒；稀有群系几十到一百多毫秒；**整个半径内都没有**时最慢，约 1.2 秒，搜索期间服务器会卡住这么久。暮色森林同样情况约 0.45 秒。
 - 生成之后才被改掉的群系（比如某些模组的腐化、仪式）不在种子算法里，查不到。
 
-### 列出结构 id
+### 列出能定位的结构和群系
 
 服务器控制台没有 Tab 补全，可以用：
 
 ```
-/retrolocate list [过滤词] [维度 ID]
+/retrolocate structure list [过滤词] [维度 ID]
+/retrolocate biome list [过滤词] [维度 ID]
 ```
 
-- 不带参数：列出当前维度（控制台是主世界）所有能定位的结构 id，每个后面注明来源：`predicted`（按种子预测，未探索区域也能找到）、`recorded xN`（生成时记录下来的 N 处）、或者兼容模块的名字（比如 `Recurrent Complex`）。
-- 过滤词不带 `*` 时，列出**包含**该词的 id（方便浏览），比如 `/retrolocate list dragon`；带 `*` 时和 `/locate` 的匹配规则一样，比如 `/retrolocate list reccomplex:Stone*`。
-- 第三个参数指定维度，比如 `/retrolocate list * 7` 列出暮色森林里的结构，`/retrolocate list maze 7` 只看名字里带 maze 的。没人在的维度会被加载。
+- `structure list`：列出该维度所有能定位的结构 id，每个后面注明来源：`predicted`（按种子预测，未探索区域也能找到）、`recorded xN`（生成时记录下来的 N 处）、或者兼容模块的名字（比如 `Recurrent Complex`）。
+- `biome list`：在你周围（控制台是 0, 0）`biomes.listRadius` 格内（默认 2048）采样，列出出现过的群系，附带显示名和最近距离，近的在前。1.12 没有通用的办法知道一个维度到底会生成哪些群系，所以这里是“附近实际有的”，比采样范围更稀有的群系可能不在列表里，但仍然可以用 `/locate biome` 去更远的地方找。实测一次 60～200 毫秒。
+- 过滤词不带 `*` 时，列出**包含**该词的项（方便浏览），比如 `/retrolocate structure list dragon`、`/retrolocate biome list forest`；带 `*` 时和 `/locate` 的匹配规则一样，比如 `/retrolocate structure list reccomplex:Stone*`。不带 `:` 时同样不看模组名。
+- 第四个参数指定维度，比如 `/retrolocate biome list * -1` 列出下界的群系，`/retrolocate structure list tower 7` 列出暮色森林里名字带 tower 的结构。没人在的维度会被加载。
 - 权限等级和 `/locate` 一样（2）。
-- 过滤词不带 `:` 时同样不看模组名。
 
 ### 工作原理（通用方案）
 
@@ -106,6 +107,7 @@
   - `forcedGenerators`：把泥土、草、树叶等“自然”方块也计入的生成器，适合用自然方块搭的结构，默认 `tconstruct:SlimeIslandGenerator`
   - `logCandidates`：把每个放了方块的生成步骤（数量、尺寸、密度、是否记录）打到日志里，方便调阈值
 - `biomes.searchRadius`：`/locate biome` 的搜索半径，默认 6400
+- `biomes.listRadius`：`/retrolocate biome list` 的采样半径，默认 2048
 - `compat`
   - `recurrentComplex`（默认开，改动需重启）
   - `recurrentComplexDecorations`（默认关）

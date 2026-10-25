@@ -14,7 +14,9 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -136,6 +138,48 @@ public final class BiomeLocator {
     }
 
     /**
+     * Every biome within the radius and the horizontal distance to its nearest cell, nearest biome first.
+     * There is no general way to ask a dimension which biomes it can generate, so this samples the area around
+     * the origin instead: biomes rarer than the radius can miss.
+     */
+    public static Map<Biome, Integer> survey(WorldServer world, BlockPos origin, int radius) {
+        BiomeProvider provider = world.getBiomeProvider();
+        long start = System.nanoTime();
+        int minTileX = Math.floorDiv((origin.getX() - radius) >> 2, TILE);
+        int maxTileX = Math.floorDiv((origin.getX() + radius) >> 2, TILE);
+        int minTileZ = Math.floorDiv((origin.getZ() - radius) >> 2, TILE);
+        int maxTileZ = Math.floorDiv((origin.getZ() + radius) >> 2, TILE);
+        long radiusSq = (long) radius * radius;
+
+        Map<Biome, Long> nearest = new IdentityHashMap<>();
+        Biome[] buffer = new Biome[TILE * TILE];
+        for (int tileX = minTileX; tileX <= maxTileX; tileX++) {
+            for (int tileZ = minTileZ; tileZ <= maxTileZ; tileZ++) {
+                int cellX0 = tileX * TILE;
+                int cellZ0 = tileZ * TILE;
+                buffer = provider.getBiomesForGeneration(buffer, cellX0, cellZ0, TILE, TILE);
+                for (int i = 0; i < TILE * TILE; i++) {
+                    long dx = ((cellX0 + i % TILE) << 2) + 2 - origin.getX();
+                    long dz = ((cellZ0 + i / TILE) << 2) + 2 - origin.getZ();
+                    long distance = dx * dx + dz * dz;
+                    if (distance <= radiusSq && buffer[i] != null) {
+                        nearest.merge(buffer[i], distance, Math::min);
+                    }
+                }
+            }
+        }
+        RetroLocater.LOGGER.debug("Biome survey of {} blocks found {} biomes in {} ms", radius, nearest.size(), (System.nanoTime() - start) / 1_000_000);
+
+        List<Map.Entry<Biome, Long>> sorted = new ArrayList<>(nearest.entrySet());
+        sorted.sort(Map.Entry.comparingByValue());
+        Map<Biome, Integer> result = new LinkedHashMap<>();
+        for (Map.Entry<Biome, Long> entry : sorted) {
+            result.put(entry.getKey(), (int) Math.sqrt(entry.getValue()));
+        }
+        return result;
+    }
+
+    /**
      * Quarter resolution is only approximate at biome edges: pick the closest block of the 4x4 cell that really
      * has the biome at full resolution, or the cell's center if none does.
      */
@@ -163,7 +207,7 @@ public final class BiomeLocator {
      * Biome#getBiomeName only exists on the client
      */
     @Nullable
-    private static String displayName(Biome biome) {
+    public static String displayName(Biome biome) {
         try {
             if (biomeNameField == null) {
                 biomeNameField = ReflectionHelper.findField(Biome.class, "biomeName", "field_76791_y");
