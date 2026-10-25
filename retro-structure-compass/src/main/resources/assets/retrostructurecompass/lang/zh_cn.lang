@@ -14,3 +14,5 @@ retrostructurecompass.tooltip.not_found=未找到
 retrostructurecompass.tooltip.other_dimension=在其他维度
 retrostructurecompass.tooltip.use=右键选择要寻找的结构
 retrostructurecompass.hud.distance=距离 %s 格
+retrostructurecompass.hud.position=坐标：%s, %s
+retrostructurecompass.gui.teleport=传送

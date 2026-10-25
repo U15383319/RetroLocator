@@ -3,8 +3,11 @@ package com.cosmos.retrostructurecompass.client;
 import com.cosmos.retrostructurecompass.RetroStructureCompass;
 import com.cosmos.retrostructurecompass.StructureNames;
 import com.cosmos.retrostructurecompass.Tags;
+import com.cosmos.retrostructurecompass.item.CompassTarget;
+import com.cosmos.retrostructurecompass.item.ItemStructureCompass;
 import com.cosmos.retrostructurecompass.network.MessageLocate;
 import com.cosmos.retrostructurecompass.network.MessageOpenCompass;
+import com.cosmos.retrostructurecompass.network.MessageTeleport;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
@@ -28,8 +31,9 @@ import java.util.Locale;
 public class GuiStructureCompass extends GuiScreen {
 
     private static final int LOCATE = 0;
-    private static final int SORT = 1;
-    private static final int CANCEL = 2;
+    private static final int TELEPORT = 1;
+    private static final int SORT = 2;
+    private static final int CANCEL = 3;
 
     private final EnumHand hand;
     private final List<Row> rows = new ArrayList<>();
@@ -40,6 +44,7 @@ public class GuiStructureCompass extends GuiScreen {
     private GuiTextField search;
     private RowList list;
     private GuiButton locateButton;
+    private GuiButton teleportButton;
     private GuiButton sortButton;
 
     public GuiStructureCompass(EnumHand hand, List<MessageOpenCompass.Entry> entries) {
@@ -58,9 +63,20 @@ public class GuiStructureCompass extends GuiScreen {
         search.setFocused(true);
         list = new RowList(mc, width, height, 46, height - 36, 22);
         buttonList.clear();
-        locateButton = addButton(new GuiButton(LOCATE, width / 2 - 154, height - 28, 100, 20, I18n.format(Tags.MOD_ID + ".gui.locate")));
-        sortButton = addButton(new GuiButton(SORT, width / 2 - 50, height - 28, 100, 20, ""));
-        addButton(new GuiButton(CANCEL, width / 2 + 54, height - 28, 100, 20, I18n.format("gui.cancel")));
+        locateButton = addButton(new GuiButton(LOCATE, 0, height - 28, 0, 20, I18n.format(Tags.MOD_ID + ".gui.locate")));
+        // Ops only, like /tp. Goes to the structure the compass already points at
+        if (ItemStructureCompass.canTeleport(mc.player)) {
+            teleportButton = addButton(new GuiButton(TELEPORT, 0, height - 28, 0, 20, I18n.format(Tags.MOD_ID + ".gui.teleport")));
+            teleportButton.enabled = hasTargetHere();
+        }
+        sortButton = addButton(new GuiButton(SORT, 0, height - 28, 0, 20, ""));
+        addButton(new GuiButton(CANCEL, 0, height - 28, 0, 20, I18n.format("gui.cancel")));
+        // Spread the buttons over the 308 pixels the list is wide
+        int buttonWidth = (308 - 4 * (buttonList.size() - 1)) / buttonList.size();
+        for (int i = 0; i < buttonList.size(); i++) {
+            buttonList.get(i).x = width / 2 - 154 + i * (buttonWidth + 4);
+            buttonList.get(i).width = buttonWidth;
+        }
         refresh();
     }
 
@@ -101,6 +117,9 @@ public class GuiStructureCompass extends GuiScreen {
     protected void actionPerformed(GuiButton button) {
         if (button.id == LOCATE && selected >= 0) {
             locate(shown.get(selected));
+        } else if (button.id == TELEPORT) {
+            RetroStructureCompass.NETWORK.sendToServer(new MessageTeleport(hand));
+            mc.displayGuiScreen(null);
         } else if (button.id == SORT) {
             sortByMod = !sortByMod;
             refresh();
@@ -144,6 +163,11 @@ public class GuiStructureCompass extends GuiScreen {
         selected = shown.indexOf(previous);
         sortButton.displayString = I18n.format(Tags.MOD_ID + (sortByMod ? ".gui.sort.mod" : ".gui.sort.name"));
         locateButton.enabled = selected >= 0;
+    }
+
+    private boolean hasTargetHere() {
+        CompassTarget target = CompassTarget.read(mc.player.getHeldItem(hand));
+        return target != null && target.getPosition() != null && target.getDimension() == mc.player.world.provider.getDimension();
     }
 
     private void locate(Row row) {

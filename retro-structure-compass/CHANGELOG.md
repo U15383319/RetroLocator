@@ -5,5 +5,6 @@
 ### Added
 - Structure Compass item: right-click to choose a structure, the needle points to the nearest one
 - Structure list with search, sorting by name or mod, and a note on structures only found in explored areas
-- Target and distance in the tooltip and in the top left corner while held
+- Target, coordinates and distance in the tooltip and in the top left corner while held
+- Teleport button for players allowed to use /tp: runs /tp as the player to the compass's target, landing on the surface (water included) or, without a sky, in the highest air pocket below the roof
 - English and Chinese translations

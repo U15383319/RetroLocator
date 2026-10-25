@@ -26,6 +26,7 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Right-click to pick a structure, then the needle points to the nearest one. The structure list and the search
@@ -37,6 +38,8 @@ public class ItemStructureCompass extends Item {
      * Longer ids are not structure ids, don't search for them
      */
     private static final int MAX_ID_LENGTH = 256;
+    private static final String TELEPORT_COMMAND = "tp";
+    private static final int TELEPORT_PERMISSION = 2;
 
     public ItemStructureCompass() {
         setRegistryName(Tags.MOD_ID, "structure_compass");
@@ -78,6 +81,51 @@ public class ItemStructureCompass extends Item {
         }
     }
 
+    /**
+     * Whether the player may use the teleport button: the same permission as /tp. The client uses it to show the
+     * button, the server checks it again.
+     */
+    public static boolean canTeleport(EntityPlayer player) {
+        return player.canUseCommand(TELEPORT_PERMISSION, TELEPORT_COMMAND);
+    }
+
+    /**
+     * Teleports the player to the structure the compass in their hand points at, by running /tp as the player,
+     * so permissions, feedback and the op log behave exactly like typing the command.
+     */
+    public static void teleport(EntityPlayerMP player, EnumHand hand) {
+        ItemStack stack = player.getHeldItem(hand);
+        CompassTarget target = stack.getItem() instanceof ItemStructureCompass ? CompassTarget.read(stack) : null;
+        WorldServer world = player.getServerWorld();
+        if (target == null || target.getPosition() == null || target.getDimension() != world.provider.getDimension() || !canTeleport(player)) {
+            return;
+        }
+        int x = target.getPosition().getX();
+        int z = target.getPosition().getZ();
+        String command = String.format(Locale.ROOT, "%s %.1f %d %.1f", TELEPORT_COMMAND, x + 0.5, safeY(world, x, z), z + 0.5);
+        world.getMinecraftServer().getCommandManager().executeCommand(player, command);
+    }
+
+    /**
+     * Structure positions have no meaningful height. Under a sky, stand on the surface, which is the top of the
+     * water over an ocean; without one (the nether's bedrock roof), stand in the highest pocket of air below the roof.
+     */
+    private static int safeY(WorldServer world, int x, int z) {
+        BlockPos column = new BlockPos(x, 0, z);
+        // Generates the column if needed: heights of unloaded chunks read as 0
+        world.getChunk(column);
+        if (world.provider.hasSkyLight()) {
+            return world.getHeight(column).getY();
+        }
+        for (int y = world.getActualHeight() - 2; y > 1; y--) {
+            BlockPos feet = column.up(y);
+            if (world.isAirBlock(feet) && world.isAirBlock(feet.up()) && world.getBlockState(feet.down()).getMaterial().blocksMovement()) {
+                return y;
+            }
+        }
+        return world.getActualHeight() / 2;
+    }
+
     @Override
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag) {
@@ -89,7 +137,7 @@ public class ItemStructureCompass extends Item {
             } else if (world != null && world.provider.getDimension() != target.getDimension()) {
                 tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.other_dimension"));
             } else {
-                tooltip.add(target.getPosition().getX() + ", " + target.getPosition().getZ());
+                tooltip.add(I18n.format(Tags.MOD_ID + ".hud.position", target.getPosition().getX(), target.getPosition().getZ()));
             }
         }
         tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.use"));

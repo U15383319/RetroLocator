@@ -14,3 +14,5 @@ retrostructurecompass.tooltip.not_found=Not found
 retrostructurecompass.tooltip.other_dimension=In another dimension
 retrostructurecompass.tooltip.use=Right-click to choose a structure
 retrostructurecompass.hud.distance=%s blocks away
+retrostructurecompass.hud.position=Coordinates: %s, %s
+retrostructurecompass.gui.teleport=Teleport

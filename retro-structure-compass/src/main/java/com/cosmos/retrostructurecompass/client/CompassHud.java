@@ -17,7 +17,7 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import java.util.List;
 
 /**
- * While a compass with a target is held: the structure's name and the distance to it, top left.
+ * While a compass with a target is held: the structure's name, its coordinates and the distance to it, top left.
  */
 public class CompassHud {
 
@@ -43,7 +43,10 @@ public class CompassHud {
         BlockPos position = target.getPosition();
         if (position == null) {
             lines.add(I18n.format(Tags.MOD_ID + ".tooltip.not_found"));
-        } else if (target.getDimension() != player.world.provider.getDimension()) {
+            return;
+        }
+        lines.add(I18n.format(Tags.MOD_ID + ".hud.position", position.getX(), position.getZ()));
+        if (target.getDimension() != player.world.provider.getDimension()) {
             lines.add(I18n.format(Tags.MOD_ID + ".tooltip.other_dimension"));
         } else {
             double dx = position.getX() + 0.5 - player.posX;

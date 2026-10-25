@@ -2,6 +2,7 @@ package com.cosmos.retrostructurecompass;
 
 import com.cosmos.retrostructurecompass.network.MessageLocate;
 import com.cosmos.retrostructurecompass.network.MessageOpenCompass;
+import com.cosmos.retrostructurecompass.network.MessageTeleport;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
@@ -24,6 +25,7 @@ public class RetroStructureCompass {
     public void preInit(FMLPreInitializationEvent event) {
         NETWORK.registerMessage(MessageOpenCompass.Handler.class, MessageOpenCompass.class, 0, Side.CLIENT);
         NETWORK.registerMessage(MessageLocate.Handler.class, MessageLocate.class, 1, Side.SERVER);
+        NETWORK.registerMessage(MessageTeleport.Handler.class, MessageTeleport.class, 2, Side.SERVER);
         proxy.preInit();
     }
 
