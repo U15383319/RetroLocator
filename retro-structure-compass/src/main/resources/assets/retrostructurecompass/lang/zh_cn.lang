@@ -1,0 +1,16 @@
+item.retrostructurecompass.structure_compass.name=结构罗盘
+retrostructurecompass.gui.title=选择要寻找的结构
+retrostructurecompass.gui.search=搜索……
+retrostructurecompass.gui.locate=寻找
+retrostructurecompass.gui.sort.name=排序：名称
+retrostructurecompass.gui.sort.mod=排序：模组
+retrostructurecompass.gui.explored_only=（仅限已探索区域）
+retrostructurecompass.gui.empty=这个维度还没有已知的结构
+retrostructurecompass.gui.no_match=没有符合搜索的结构
+retrostructurecompass.message.found=找到了%s，距离 %s 格
+retrostructurecompass.message.not_found=没有找到%s
+retrostructurecompass.tooltip.target=目标：%s
+retrostructurecompass.tooltip.not_found=未找到
+retrostructurecompass.tooltip.other_dimension=在其他维度
+retrostructurecompass.tooltip.use=右键选择要寻找的结构
+retrostructurecompass.hud.distance=距离 %s 格

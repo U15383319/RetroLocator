@@ -1,0 +1,224 @@
+package com.cosmos.retrostructurecompass.client;
+
+import com.cosmos.retrostructurecompass.RetroStructureCompass;
+import com.cosmos.retrostructurecompass.StructureNames;
+import com.cosmos.retrostructurecompass.Tags;
+import com.cosmos.retrostructurecompass.network.MessageLocate;
+import com.cosmos.retrostructurecompass.network.MessageOpenCompass;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.GuiSlot;
+import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.util.EnumHand;
+import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.fml.common.ModContainer;
+import org.lwjgl.input.Keyboard;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Pick the structure the compass should point to.
+ */
+public class GuiStructureCompass extends GuiScreen {
+
+    private static final int LOCATE = 0;
+    private static final int SORT = 1;
+    private static final int CANCEL = 2;
+
+    private final EnumHand hand;
+    private final List<Row> rows = new ArrayList<>();
+    private final List<Row> shown = new ArrayList<>();
+    private boolean sortByMod;
+    private int selected = -1;
+
+    private GuiTextField search;
+    private RowList list;
+    private GuiButton locateButton;
+    private GuiButton sortButton;
+
+    public GuiStructureCompass(EnumHand hand, List<MessageOpenCompass.Entry> entries) {
+        this.hand = hand;
+        for (MessageOpenCompass.Entry entry : entries) {
+            rows.add(new Row(entry));
+        }
+    }
+
+    @Override
+    public void initGui() {
+        Keyboard.enableRepeatEvents(true);
+        String text = search != null ? search.getText() : "";
+        search = new GuiTextField(0, fontRenderer, width / 2 - 150, 22, 300, 18);
+        search.setText(text);
+        search.setFocused(true);
+        list = new RowList(mc, width, height, 46, height - 36, 22);
+        buttonList.clear();
+        locateButton = addButton(new GuiButton(LOCATE, width / 2 - 154, height - 28, 100, 20, I18n.format(Tags.MOD_ID + ".gui.locate")));
+        sortButton = addButton(new GuiButton(SORT, width / 2 - 50, height - 28, 100, 20, ""));
+        addButton(new GuiButton(CANCEL, width / 2 + 54, height - 28, 100, 20, I18n.format("gui.cancel")));
+        refresh();
+    }
+
+    @Override
+    public void onGuiClosed() {
+        Keyboard.enableRepeatEvents(false);
+    }
+
+    @Override
+    public void updateScreen() {
+        search.updateCursorCounter();
+    }
+
+    @Override
+    protected void keyTyped(char typedChar, int keyCode) throws IOException {
+        if ((keyCode == Keyboard.KEY_RETURN || keyCode == Keyboard.KEY_NUMPADENTER) && selected >= 0) {
+            locate(shown.get(selected));
+        } else if (search.textboxKeyTyped(typedChar, keyCode)) {
+            refresh();
+        } else {
+            super.keyTyped(typedChar, keyCode);
+        }
+    }
+
+    @Override
+    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        super.mouseClicked(mouseX, mouseY, mouseButton);
+        search.mouseClicked(mouseX, mouseY, mouseButton);
+    }
+
+    @Override
+    public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        list.handleMouseInput();
+    }
+
+    @Override
+    protected void actionPerformed(GuiButton button) {
+        if (button.id == LOCATE && selected >= 0) {
+            locate(shown.get(selected));
+        } else if (button.id == SORT) {
+            sortByMod = !sortByMod;
+            refresh();
+        } else if (button.id == CANCEL) {
+            mc.displayGuiScreen(null);
+        }
+    }
+
+    @Override
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        list.drawScreen(mouseX, mouseY, partialTicks);
+        drawCenteredString(fontRenderer, I18n.format(Tags.MOD_ID + ".gui.title"), width / 2, 8, 0xFFFFFF);
+        search.drawTextBox();
+        if (search.getText().isEmpty() && !search.isFocused()) {
+            drawString(fontRenderer, I18n.format(Tags.MOD_ID + ".gui.search"), width / 2 - 146, 27, 0x808080);
+        }
+        if (shown.isEmpty()) {
+            String key = rows.isEmpty() ? ".gui.empty" : ".gui.no_match";
+            drawCenteredString(fontRenderer, I18n.format(Tags.MOD_ID + key), width / 2, height / 2 - 4, 0xA0A0A0);
+        }
+        super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+
+    @Override
+    public boolean doesGuiPauseGame() {
+        return false;
+    }
+
+    private void refresh() {
+        Row previous = selected >= 0 && selected < shown.size() ? shown.get(selected) : null;
+        String filter = search.getText().trim().toLowerCase(Locale.ROOT);
+        shown.clear();
+        for (Row row : rows) {
+            if (filter.isEmpty() || row.name.toLowerCase(Locale.ROOT).contains(filter) || row.id.toLowerCase(Locale.ROOT).contains(filter)
+                    || row.modName.toLowerCase(Locale.ROOT).contains(filter)) {
+                shown.add(row);
+            }
+        }
+        Comparator<Row> byName = Comparator.comparing((Row row) -> row.name, String.CASE_INSENSITIVE_ORDER);
+        shown.sort(sortByMod ? Comparator.comparing((Row row) -> row.modName, String.CASE_INSENSITIVE_ORDER).thenComparing(byName) : byName);
+        selected = shown.indexOf(previous);
+        sortButton.displayString = I18n.format(Tags.MOD_ID + (sortByMod ? ".gui.sort.mod" : ".gui.sort.name"));
+        locateButton.enabled = selected >= 0;
+    }
+
+    private void locate(Row row) {
+        RetroStructureCompass.NETWORK.sendToServer(new MessageLocate(hand, row.id));
+        mc.displayGuiScreen(null);
+    }
+
+    private static final class Row {
+
+        final String id;
+        final String name;
+        final String modName;
+        final boolean unexplored;
+
+        Row(MessageOpenCompass.Entry entry) {
+            id = entry.getId();
+            name = StructureNames.displayName(id);
+            String namespace = StructureNames.namespace(id);
+            ModContainer mod = Loader.instance().getIndexedModList().get(namespace);
+            modName = mod != null ? mod.getName() : namespace;
+            unexplored = entry.canFindUnexplored();
+        }
+
+    }
+
+    private class RowList extends GuiSlot {
+
+        RowList(Minecraft minecraft, int width, int height, int top, int bottom, int slotHeight) {
+            super(minecraft, width, height, top, bottom, slotHeight);
+        }
+
+        @Override
+        protected int getSize() {
+            return shown.size();
+        }
+
+        @Override
+        protected void elementClicked(int slotIndex, boolean isDoubleClick, int mouseX, int mouseY) {
+            selected = slotIndex;
+            locateButton.enabled = true;
+            if (isDoubleClick) {
+                locate(shown.get(slotIndex));
+            }
+        }
+
+        @Override
+        protected boolean isSelected(int slotIndex) {
+            return slotIndex == selected;
+        }
+
+        @Override
+        protected void drawBackground() {
+        }
+
+        @Override
+        protected void drawSlot(int slotIndex, int x, int y, int height, int mouseX, int mouseY, float partialTicks) {
+            Row row = shown.get(slotIndex);
+            fontRenderer.drawString(row.name, x + 2, y + 1, 0xFFFFFF);
+            String detail = row.modName + "  " + row.id;
+            if (!row.unexplored) {
+                detail += "  " + I18n.format(Tags.MOD_ID + ".gui.explored_only");
+            }
+            fontRenderer.drawString(fontRenderer.trimStringToWidth(detail, getListWidth() - 8), x + 2, y + 11, 0x909090);
+        }
+
+        @Override
+        public int getListWidth() {
+            return 300;
+        }
+
+        @Override
+        protected int getScrollBarX() {
+            return width / 2 + 156;
+        }
+
+    }
+
+}

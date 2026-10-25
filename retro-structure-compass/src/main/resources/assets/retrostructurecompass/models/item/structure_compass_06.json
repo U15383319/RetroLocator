@@ -1,0 +1,7 @@
+{
+    "parent": "item/generated",
+    "textures": {
+        "layer0": "minecraft:items/compass_06",
+        "layer1": "retrostructurecompass:items/structure_compass_overlay"
+    }
+}

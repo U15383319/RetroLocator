@@ -1,0 +1,16 @@
+item.retrostructurecompass.structure_compass.name=Structure Compass
+retrostructurecompass.gui.title=Choose a structure
+retrostructurecompass.gui.search=Search...
+retrostructurecompass.gui.locate=Locate
+retrostructurecompass.gui.sort.name=Sort: Name
+retrostructurecompass.gui.sort.mod=Sort: Mod
+retrostructurecompass.gui.explored_only=(explored areas only)
+retrostructurecompass.gui.empty=No structures are known in this dimension yet
+retrostructurecompass.gui.no_match=Nothing matches the search
+retrostructurecompass.message.found=Found %s, %s blocks away
+retrostructurecompass.message.not_found=Could not find %s
+retrostructurecompass.tooltip.target=Target: %s
+retrostructurecompass.tooltip.not_found=Not found
+retrostructurecompass.tooltip.other_dimension=In another dimension
+retrostructurecompass.tooltip.use=Right-click to choose a structure
+retrostructurecompass.hud.distance=%s blocks away
