@@ -22,7 +22,7 @@ import java.util.TreeMap;
  */
 public final class StructureLocateHandler {
 
-    private static final String PREDICTED = "predicted";
+    private static final String PREDICTED = RetroLocaterAPI.SOURCE_PREDICTED;
 
     private static boolean locating;
 

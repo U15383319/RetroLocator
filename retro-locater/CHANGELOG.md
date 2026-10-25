@@ -9,7 +9,7 @@
 - Recording of structures placed by IWorldGenerators, Forge terrain event listeners and mod WorldGenerator subclasses (coremod transformer), named after the innermost class that placed them
 - Tab completion for modded structure ids, `*` wildcards, matching on any tail of the id's path
 - `largeStructureBlocks`, `forcedGenerators` and `logCandidates` options
-- `RetroLocaterAPI` for registering locators, structure sources and recording structures
+- `RetroLocaterAPI` for registering locators, structure sources and recording structures, and for querying: `listStructures` and `locateStructure`
 - Recurrent Complex compat: locate its structures by name from its own generation record, decorations hidden by default
 - `/locate structure <name>` and `/locate biome <name>` like later versions; `/locate <name>` keeps working. Biomes are found from the seed through the dimension's BiomeProvider, modded biomes and dimensions included, unexplored areas included, within `biomes.searchRadius`
 - Locate messages suggest a teleport when clicked

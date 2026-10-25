@@ -1,9 +1,13 @@
 package com.cosmos.retrolocater.api;
 
+import com.cosmos.retrolocater.locate.StructureLocateHandler;
 import com.cosmos.retrolocater.record.StructureRecorder;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
 import net.minecraft.world.gen.structure.StructureBoundingBox;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -15,6 +19,11 @@ import java.util.Map;
  * beyond what Retro Locater detects on its own.
  */
 public final class RetroLocaterAPI {
+
+    /**
+     * Source of structures whose positions are computed from the seed, see {@link StructureEntry#canFindUnexplored()}
+     */
+    public static final String SOURCE_PREDICTED = "predicted";
 
     private static final Map<String, IStructureLocator> LOCATORS = new LinkedHashMap<>();
     private static final List<IStructureSource> SOURCES = new ArrayList<>();
@@ -46,6 +55,29 @@ public final class RetroLocaterAPI {
      */
     public static void recordStructure(World world, String id, StructureBoundingBox box) {
         StructureRecorder.record(world, id, box);
+    }
+
+    /**
+     * Every structure /locate structure can currently find in the world, sorted by id. Vanilla structures are
+     * included as "minecraft:Village" etc. once their generators are known in the dimension.
+     */
+    public static List<StructureEntry> listStructures(WorldServer world) {
+        List<StructureEntry> entries = new ArrayList<>();
+        for (Map.Entry<String, List<String>> entry : StructureLocateHandler.describeIds(world).entrySet()) {
+            entries.add(new StructureEntry(entry.getKey(), entry.getValue()));
+        }
+        return entries;
+    }
+
+    /**
+     * The nearest structure, exactly like /locate structure: vanilla's lookup first, then every modded source.
+     *
+     * @param query a structure id, a name, or a pattern with '*'
+     * @return the structure's position (its y is not meaningful), or null if none is known
+     */
+    @Nullable
+    public static BlockPos locateStructure(WorldServer world, String query, BlockPos origin) {
+        return world.findNearestStructure(query, origin, false);
     }
 
     public static synchronized Map<String, IStructureLocator> getLocators() {

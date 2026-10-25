@@ -138,14 +138,20 @@ RetroLocaterAPI.recordStructure(world, "mymod:castle", boundingBox);
 
 // 运行时才知道有哪些 id 的结构来源（Recurrent Complex 兼容就是这样实现的）
 RetroLocaterAPI.registerSource(new IStructureSource() { ... });
+
+// 查询：当前维度能定位的所有结构（id、来源、能否找到未探索区域），以及和 /locate structure 相同的查找
+List<StructureEntry> structures = RetroLocaterAPI.listStructures(worldServer);
+BlockPos nearest = RetroLocaterAPI.locateStructure(worldServer, "iceandfire:WorldGenFireDragonCave", player.getPosition());
 ```
+
+[Retro Structure Compass](../retro-structure-compass) 就是只通过这两个查询方法使用本模组的。
 
 ### 构建
 
-需要 **JDK 25** 运行 Gradle（RetroFuturaGradle 2.0.3 本身就是用 Java 25 编译的；模组代码仍以 Java 8 编译，Java 8 工具链由 Gradle 自动下载）。
+在仓库根目录（需要 JDK 25 运行 Gradle，见仓库根目录的 README）：
 
 ```bash
-./gradlew build
+./gradlew :retro-locater:build
 ```
 
-产物：`build/libs/retrolocater-<版本>.jar`。开发环境可用 `runClient` / `runServer`。
+产物：`retro-locater/build/libs/retrolocater-<版本>.jar`。开发环境可用 `:retro-locater:runClient` / `:retro-locater:runServer`。
