@@ -19,4 +19,5 @@
 - `/retrolocate biome list [filter] [dimension]` lists the biomes found within `biomes.listRadius` around you, nearest first
 - MapGenStructures that wrap another one (Recurrent Complex's hooks around vanilla structures) are attributed to the wrapped generator's mod
 - Default `disabledStructures`: Twilight Forest's `no_feature` placeholder
+- Generator and structure filters remember their results instead of matching regexes on every generation step
 - Default `disabledGenerators`: Quark speleothems and Ice and Fire roost boulders; disabled generators also hide their existing records
