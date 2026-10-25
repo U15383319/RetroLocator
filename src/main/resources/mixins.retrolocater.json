@@ -1,0 +1,22 @@
+{
+  "package": "com.cosmos.retrolocater.mixin",
+  "required": true,
+  "refmap": "mixins.retrolocater.refmap.json",
+  "target": "@env(DEFAULT)",
+  "minVersion": "0.8.5",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [
+    "MixinASMEventHandler",
+    "MixinChunk",
+    "MixinCommandLocate",
+    "MixinGameRegistry",
+    "MixinMapGenStructure",
+    "MixinTemplate",
+    "MixinTemplateManager",
+    "MixinWorld",
+    "MixinWorldServer"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

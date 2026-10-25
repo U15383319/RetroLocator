@@ -1,0 +1,228 @@
+package com.cosmos.retrolocater.locate;
+
+import com.cosmos.retrolocater.RetroLocater;
+import com.cosmos.retrolocater.RetroLocaterConfig;
+import com.cosmos.retrolocater.record.StructureRecordData;
+import com.cosmos.retrolocater.util.ModOwnerLookup;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldServer;
+import net.minecraft.world.gen.ChunkProviderServer;
+import net.minecraft.world.gen.IChunkGenerator;
+import net.minecraft.world.gen.structure.MapGenStructure;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+/**
+ * Finds the MapGenStructures that can answer /locate in a dimension. Every MapGenStructure has to implement
+ * getNearestStructurePos, so any of them can answer, even when the chunk generator that drives it (or a mod
+ * event handler) never exposes it to vanilla's lookup. Instances are found three ways:
+ * <ul>
+ * <li>seen calling generateStructure in that dimension during this session</li>
+ * <li>held in a field of the dimension's chunk generator (directly, or in a collection, map or array)</li>
+ * <li>any live instance of a class that generated in that dimension before, remembered in the save. This covers
+ * explored worlds after a restart, when a mod's event handler drives the structure.</li>
+ * </ul>
+ */
+public final class MapGenStructureTracker {
+
+    private static final Set<MapGenStructure> ALL = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Map<Integer, Set<MapGenStructure>> BY_DIMENSION = new HashMap<>();
+
+    private MapGenStructureTracker() {
+    }
+
+    public static void onCreated(MapGenStructure structure) {
+        synchronized (ALL) {
+            ALL.add(structure);
+        }
+    }
+
+    public static void track(World world, MapGenStructure structure) {
+        if (world.isRemote || !RetroLocaterConfig.mapGenStructures.enabled) {
+            return;
+        }
+        boolean added;
+        synchronized (BY_DIMENSION) {
+            added = BY_DIMENSION.computeIfAbsent(world.provider.getDimension(), d -> Collections.newSetFromMap(new WeakHashMap<>())).add(structure);
+        }
+        if (added) {
+            StructureRecordData.get(world).addMapGenClass(structure.getClass().getName());
+        }
+    }
+
+    public static void clear() {
+        synchronized (BY_DIMENSION) {
+            BY_DIMENSION.clear();
+        }
+    }
+
+    public static void locate(WorldServer world, StructureQuery query, BlockPos origin, boolean findUnexplored, NearestResult result) {
+        if (!RetroLocaterConfig.mapGenStructures.enabled) {
+            return;
+        }
+        for (Map.Entry<String, MapGenStructure> entry : candidates(world).entrySet()) {
+            if (!query.matches(entry.getKey())) {
+                continue;
+            }
+            MapGenStructure structure = entry.getValue();
+            try {
+                // The chunk generator driving a structure may know a better answer than the structure itself
+                // (Twilight Forest does), it just wanted a different name than the player typed
+                BlockPos pos = askChunkGenerator(world, structure.getStructureName(), origin, findUnexplored);
+                if (pos == null) {
+                    pos = askChunkGenerator(world, entry.getKey(), origin, findUnexplored);
+                }
+                if (pos == null) {
+                    pos = structure.getNearestStructurePos(world, origin, findUnexplored);
+                }
+                result.offer(pos);
+            } catch (Exception e) {
+                RetroLocater.LOGGER.warn("{} ({}) failed to locate a structure", entry.getKey(), structure.getClass().getName(), e);
+            }
+        }
+    }
+
+    private static BlockPos askChunkGenerator(WorldServer world, String name, BlockPos origin, boolean findUnexplored) {
+        try {
+            return world.getChunkProvider().getNearestStructurePos(world, name, origin, findUnexplored);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public static void collectIds(WorldServer world, Collection<String> ids) {
+        if (RetroLocaterConfig.mapGenStructures.enabled) {
+            ids.addAll(candidates(world).keySet());
+        }
+    }
+
+    /**
+     * One instance per structure id, in order of preference.
+     */
+    private static Map<String, MapGenStructure> candidates(WorldServer world) {
+        Map<String, MapGenStructure> byId = new LinkedHashMap<>();
+        synchronized (BY_DIMENSION) {
+            Set<MapGenStructure> tracked = BY_DIMENSION.get(world.provider.getDimension());
+            if (tracked != null) {
+                addAll(byId, new ArrayList<>(tracked));
+            }
+        }
+        addAll(byId, scanChunkGenerator(world));
+        Set<String> knownClasses = StructureRecordData.get(world).getMapGenClasses();
+        if (!knownClasses.isEmpty()) {
+            List<MapGenStructure> live = new ArrayList<>();
+            synchronized (ALL) {
+                for (MapGenStructure structure : ALL) {
+                    if (knownClasses.contains(structure.getClass().getName())) {
+                        live.add(structure);
+                    }
+                }
+            }
+            addAll(byId, live);
+        }
+        return byId;
+    }
+
+    private static void addAll(Map<String, MapGenStructure> byId, Collection<MapGenStructure> structures) {
+        for (MapGenStructure structure : structures) {
+            String id = idOf(structure);
+            if (id != null && !byId.containsKey(id) && !RetroLocaterConfig.isStructureDisabled(id)) {
+                byId.put(id, structure);
+            }
+        }
+    }
+
+    private static List<MapGenStructure> scanChunkGenerator(WorldServer world) {
+        List<MapGenStructure> found = new ArrayList<>();
+        ChunkProviderServer provider = world.getChunkProvider();
+        if (provider != null && provider.chunkGenerator != null) {
+            scanFields(provider.chunkGenerator, found, Collections.newSetFromMap(new IdentityHashMap<>()), 2);
+        }
+        return found;
+    }
+
+    /**
+     * Collects MapGenStructures held by an object's fields, looking into collections, maps and arrays, and
+     * into chunk generators that wrap other chunk generators.
+     */
+    private static void scanFields(Object owner, List<MapGenStructure> found, Set<Object> visited, int generatorDepth) {
+        if (!visited.add(owner)) {
+            return;
+        }
+        for (Class<?> clazz = owner.getClass(); clazz != null && clazz != Object.class; clazz = clazz.getSuperclass()) {
+            for (Field field : clazz.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers()) || field.getType().isPrimitive()) {
+                    continue;
+                }
+                Object value;
+                try {
+                    field.setAccessible(true);
+                    value = field.get(owner);
+                } catch (Exception | LinkageError e) {
+                    continue;
+                }
+                collect(value, found, visited, generatorDepth);
+            }
+        }
+    }
+
+    private static void collect(Object value, List<MapGenStructure> found, Set<Object> visited, int generatorDepth) {
+        if (value instanceof MapGenStructure) {
+            found.add((MapGenStructure) value);
+        } else if (value instanceof IChunkGenerator && generatorDepth > 0) {
+            scanFields(value, found, visited, generatorDepth - 1);
+        } else if (value instanceof Map) {
+            for (Object element : snapshot(((Map<?, ?>) value).values())) {
+                collectShallow(element, found);
+            }
+        } else if (value instanceof Collection) {
+            for (Object element : snapshot((Collection<?>) value)) {
+                collectShallow(element, found);
+            }
+        } else if (value instanceof Object[]) {
+            for (Object element : (Object[]) value) {
+                collectShallow(element, found);
+            }
+        }
+    }
+
+    private static void collectShallow(Object value, List<MapGenStructure> found) {
+        if (value instanceof MapGenStructure) {
+            found.add((MapGenStructure) value);
+        }
+    }
+
+    private static List<Object> snapshot(Collection<?> collection) {
+        try {
+            return new ArrayList<>(collection);
+        } catch (Exception e) {
+            return Collections.emptyList();
+        }
+    }
+
+    private static String idOf(MapGenStructure structure) {
+        String name;
+        try {
+            name = structure.getStructureName();
+        } catch (Exception e) {
+            return null;
+        }
+        if (name == null || name.trim().isEmpty()) {
+            return null;
+        }
+        return StructureQuery.toId(ModOwnerLookup.ownerOf(structure.getClass()), name);
+    }
+
+}
