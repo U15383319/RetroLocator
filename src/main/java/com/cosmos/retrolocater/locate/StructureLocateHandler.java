@@ -3,6 +3,7 @@ package com.cosmos.retrolocater.locate;
 import com.cosmos.retrolocater.RetroLocater;
 import com.cosmos.retrolocater.RetroLocaterConfig;
 import com.cosmos.retrolocater.api.IStructureLocator;
+import com.cosmos.retrolocater.api.IStructureSource;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
 import com.cosmos.retrolocater.record.StructureRecordData;
 import net.minecraft.util.math.BlockPos;
@@ -43,6 +44,13 @@ public final class StructureLocateHandler {
                     RetroLocater.LOGGER.warn("Locator for {} failed", entry.getKey(), e);
                 }
             }
+            for (IStructureSource source : RetroLocaterAPI.getSources()) {
+                try {
+                    source.locate(world, id -> query.matches(id) && !RetroLocaterConfig.isStructureDisabled(id), origin, findUnexplored, result::offer);
+                } catch (Exception e) {
+                    RetroLocater.LOGGER.warn("Structure source {} failed", source.getClass().getName(), e);
+                }
+            }
             MapGenStructureTracker.locate(world, query, origin, findUnexplored, result);
             StructureRecordData.get(world).findNearest(query, result);
             return result.get();
@@ -59,6 +67,17 @@ public final class StructureLocateHandler {
         for (String id : RetroLocaterAPI.getLocators().keySet()) {
             if (!RetroLocaterConfig.isStructureDisabled(id)) {
                 ids.add(id);
+            }
+        }
+        for (IStructureSource source : RetroLocaterAPI.getSources()) {
+            try {
+                source.collectIds(world, id -> {
+                    if (!RetroLocaterConfig.isStructureDisabled(id)) {
+                        ids.add(id);
+                    }
+                });
+            } catch (Exception e) {
+                RetroLocater.LOGGER.warn("Structure source {} failed", source.getClass().getName(), e);
             }
         }
         MapGenStructureTracker.collectIds(world, ids);

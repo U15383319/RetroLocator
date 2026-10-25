@@ -3,6 +3,11 @@ package com.cosmos.retrolocater;
 import com.cosmos.retrolocater.util.GlobList;
 import net.minecraftforge.common.config.Config;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
 @Config(modid = Tags.MOD_ID)
 public class RetroLocaterConfig {
 
@@ -19,9 +24,13 @@ public class RetroLocaterConfig {
             "and mod WorldGenerators. Recorded as they generate, detected with a block-count heuristic and named after the class that placed them."})
     public static final WorldGenerators worldGenerators = new WorldGenerators();
 
+    @Config.Comment("Dedicated support for mods whose structures the generic detection can only name per mod")
+    public static final Compat compat = new Compat();
+
     public static class General {
 
-        @Config.Comment({"Structure ids that are never located or recorded.", "Matched case-insensitively, '*' is a wildcard. Example: \"somemod:*\""})
+        @Config.Comment({"Structure ids that are never located or recorded. Ids in worldGenerators.disabledGenerators are hidden too.",
+                "Matched case-insensitively, '*' is a wildcard. Example: \"somemod:*\""})
         public String[] disabledStructures = new String[0];
 
     }
@@ -63,8 +72,9 @@ public class RetroLocaterConfig {
         @Config.RangeInt(min = 1)
         public int largeStructureBlocks = 2000;
 
-        @Config.Comment({"Generators to ignore, by structure id (modid:ClassName) or fully qualified class name.", "'*' is a wildcard. Example: \"somemod:*\", \"com.example.gen.*\""})
-        public String[] disabledGenerators = new String[0];
+        @Config.Comment({"Generators to ignore, by structure id (modid:ClassName) or fully qualified class name.", "'*' is a wildcard. Example: \"somemod:*\", \"com.example.gen.*\"",
+                "The defaults are decorations that were mistaken for structures in testing: Quark stalactites and the boulders around Ice and Fire dragon roosts."})
+        public String[] disabledGenerators = {"quark:SpeleothemGenerator", "iceandfire:WorldGenRoostBoulder"};
 
         @Config.Comment({"Generators whose every non-air block counts, including terrain-like blocks (dirt, grass, leaves...) that are normally ignored.",
                 "For structures made of natural blocks, e.g. \"tconstruct:SlimeIslandGenerator\". Same id/class/wildcard format as disabledGenerators."})
@@ -75,6 +85,23 @@ public class RetroLocaterConfig {
 
     }
 
+    public static class Compat {
+
+        @Config.Comment({"Locate Recurrent Complex structures by their own names (reccomplex:<structure>), read from Recurrent Complex's",
+                "record of generated structures. That record also covers structures generated before Retro Locater was installed."})
+        @Config.RequiresMcRestart
+        public boolean recurrentComplex = true;
+
+        @Config.Comment("Also list Recurrent Complex decorations: trees, mushrooms and other structures that only generate as biome decoration or from saplings")
+        public boolean recurrentComplexDecorations = false;
+
+    }
+
+    /**
+     * Ids switched off by active compat modules, e.g. the per-mod catch-all ids a compat module replaces
+     */
+    private static final List<String> COMPAT_DISABLED = new CopyOnWriteArrayList<>();
+
     private static volatile GlobList disabledStructuresCache;
     private static volatile GlobList disabledGeneratorsCache;
     private static volatile GlobList forcedGeneratorsCache;
@@ -82,7 +109,10 @@ public class RetroLocaterConfig {
     public static boolean isStructureDisabled(String id) {
         GlobList list = disabledStructuresCache;
         if (list == null) {
-            disabledStructuresCache = list = new GlobList(general.disabledStructures);
+            // A disabled generator's id also hides what it recorded before it was disabled
+            List<String> globs = new ArrayList<>(Arrays.asList(general.disabledStructures));
+            globs.addAll(Arrays.asList(worldGenerators.disabledGenerators));
+            disabledStructuresCache = list = new GlobList(withCompatDisabled(globs.toArray(new String[0])));
         }
         return list.matches(id);
     }
@@ -90,7 +120,7 @@ public class RetroLocaterConfig {
     public static boolean isGeneratorDisabled(String id, String className) {
         GlobList list = disabledGeneratorsCache;
         if (list == null) {
-            disabledGeneratorsCache = list = new GlobList(worldGenerators.disabledGenerators);
+            disabledGeneratorsCache = list = new GlobList(withCompatDisabled(worldGenerators.disabledGenerators));
         }
         return list.matches(id) || list.matches(className);
     }
@@ -101,6 +131,20 @@ public class RetroLocaterConfig {
             forcedGeneratorsCache = list = new GlobList(worldGenerators.forcedGenerators);
         }
         return list.matches(id) || list.matches(className);
+    }
+
+    /**
+     * Stops recording and locating an id (wildcards allowed) because a compat module covers it better
+     */
+    public static void disableForCompat(String glob) {
+        COMPAT_DISABLED.add(glob);
+        invalidateCaches();
+    }
+
+    private static String[] withCompatDisabled(String[] configured) {
+        List<String> all = new ArrayList<>(Arrays.asList(configured));
+        all.addAll(COMPAT_DISABLED);
+        return all.toArray(new String[0]);
     }
 
     static void invalidateCaches() {

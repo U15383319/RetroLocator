@@ -44,27 +44,43 @@
 | Twilight Forest 3.11.1021 | `hedge_maze`、`lich_tower`、`dark_tower`…（未探索区域也行）；`druid_hut*`、`TFGenHollowStump`、`TFGenMonolith` | MapGen + 模板 + 生成步骤 |
 | Ice and Fire 1.9.1 | `WorldGenFireDragonCave`、`WorldGenFireDragonRoosts`、`gorgon_temple`、`WorldGenSirenIsland` | 生成步骤 + 模板 |
 | Quark r1.6-179 | `pirate_ship`、`archaeologist_house`、`dungeon_*`、`VariedDungeons` | 模板 + 生成步骤 |
-| Recurrent Complex 1.4.8.7 | `reccomplex:RCForgeEventHandler`、`reccomplex:RCTerrainGenEventHandler`（只能按模组笼统定位） | 事件监听器 |
+| Recurrent Complex 1.4.8.7 | `ShrineSmallFire`、`SmallAbandonedMine`、`UndergroundCultChamber`、`MeteorSite`；暮色森林里的 `StoneMazeBig`、`StoneMazeEndChest`、`ForestBeacon` | 专门兼容（读 ReC 自己的生成记录） |
 | Roguelike Dungeons 1.8.0 | `roguelike:DungeonGenerator` | 生成步骤（大结构规则） |
 | Ruins | `ruins:RuinsMod$RuinsWorldGenerator`（笼统） | 生成步骤 |
 | Mowzie's Mobs 1.5.8 | `mowziesmobs:MowzieWorldGenerator` | 生成步骤 |
 | Tinkers' Construct 2.13.0.183 | `tconstruct:SlimeIslandGenerator` | 生成步骤（`forcedGenerators` 默认项） |
 
-已知误判：`quark:SpeleothemGenerator`（钟乳石）、`quark:UndergroundBiomes`、`iceandfire:WorldGenRoostBoulder`（龙巢旁的巨石），不想要可以加进 `disabledGenerators`。Recurrent Complex 和 Ruins 用自己的结构格式，只能按模组笼统定位，要按具体结构名定位需要单独做兼容。
+测试中的误判 `quark:SpeleothemGenerator`（钟乳石）和 `iceandfire:WorldGenRoostBoulder`（龙巢旁的巨石）已默认加进 `disabledGenerators`。`quark:UndergroundBiomes`（地下生物群系）保留，它也算一种有意义的地点。Ruins 用自己的结构格式，目前只能按模组笼统定位。
+
+### 专门兼容
+
+**Recurrent Complex**：ReC 的结构全是两个地形事件处理器放的，通用捕获只能叫它们 `reccomplex:RCForgeEventHandler`。但 ReC 自己会在每个维度的存档里（`data/reccomplex-structuredata.dat`）记下每个生成过的结构的 id 和包围盒，本模组直接读取它：
+
+- id 为 `reccomplex:<ReC 结构名>`，例如 `/locate ShrineSmallFire`、`/locate reccomplex:SmallAbandonedMine`。
+- ReC 从安装起就在记录，所以**在装本模组之前生成的 ReC 结构也能找到**。
+- ReC 把树、蘑菇也当成“结构”生成（`BirchTree1`、`GenericTree3`……，数量占绝大多数）。只通过“生物群系装饰”或“树苗”方式生成的结构默认隐藏，可用 `compat.recurrentComplexDecorations` 打开。
+- 兼容生效时，旧的笼统 id `reccomplex:RC*EventHandler` 自动停用，已有的记录也会隐藏。
+- `reccomplex:*` 往往会返回某个很常见的小结构（比如 ReC 自带的石堆 `StonePlantBoulder`），建议写具体结构名。
+- 通过反射读取，不需要编译依赖；ReC 内部结构对不上时只会在日志里警告，然后退回通用捕获。
 
 ### 配置
 
 `config/retrolocater.cfg`：
 
-- `general.disabledStructures`：永不定位/记录的结构 id，支持 `*` 通配。
+- `general.disabledStructures`：永不定位/记录的结构 id，支持 `*` 通配。`disabledGenerators` 里的 id 也会一并隐藏。
 - `mapGenStructures.enabled`
 - `templates.enabled` / `onlyDuringWorldGen` / `includeVanilla`
 - `worldGenerators`
   - `enabled`
   - `minBlocks`（默认 48）/ `minDensity`（默认 0.08）/ `largeStructureBlocks`（默认 2000，达到这个数量就不看密度）
-  - `disabledGenerators`：忽略的生成器，按 id 或完整类名，支持通配
+  - `disabledGenerators`：忽略的生成器，按 id 或完整类名，支持通配。默认 `quark:SpeleothemGenerator`、`iceandfire:WorldGenRoostBoulder`
   - `forcedGenerators`：把泥土、草、树叶等“自然”方块也计入的生成器，适合用自然方块搭的结构，默认 `tconstruct:SlimeIslandGenerator`
   - `logCandidates`：把每个放了方块的生成步骤（数量、尺寸、密度、是否记录）打到日志里，方便调阈值
+- `compat`
+  - `recurrentComplex`（默认开，改动需重启）
+  - `recurrentComplexDecorations`（默认关）
+
+> Forge 的配置文件只会给**缺失**的项写入默认值。已经生成过配置文件的旧存档，需要手动把新的默认项加进 `disabledGenerators`，或者删掉这一项让它重新生成。
 
 ### API
 
@@ -74,6 +90,9 @@ RetroLocaterAPI.registerLocator("mymod:castle", (world, origin, findUnexplored) 
 
 // 生成时主动登记
 RetroLocaterAPI.recordStructure(world, "mymod:castle", boundingBox);
+
+// 运行时才知道有哪些 id 的结构来源（Recurrent Complex 兼容就是这样实现的）
+RetroLocaterAPI.registerSource(new IStructureSource() { ... });
 ```
 
 ### 构建

@@ -4,8 +4,10 @@ import com.cosmos.retrolocater.record.StructureRecorder;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.StructureBoundingBox;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -15,6 +17,7 @@ import java.util.Map;
 public final class RetroLocaterAPI {
 
     private static final Map<String, IStructureLocator> LOCATORS = new LinkedHashMap<>();
+    private static final List<IStructureSource> SOURCES = new ArrayList<>();
 
     private RetroLocaterAPI() {
     }
@@ -29,6 +32,13 @@ public final class RetroLocaterAPI {
     }
 
     /**
+     * Registers a source of structures whose ids are only known at runtime.
+     */
+    public static synchronized void registerSource(IStructureSource source) {
+        SOURCES.add(source);
+    }
+
+    /**
      * Remembers that a structure was generated, so /locate can find it later. Persisted with the world.
      * Pieces of the same structure placed close together are merged.
      *
@@ -40,6 +50,10 @@ public final class RetroLocaterAPI {
 
     public static synchronized Map<String, IStructureLocator> getLocators() {
         return Collections.unmodifiableMap(new LinkedHashMap<>(LOCATORS));
+    }
+
+    public static synchronized List<IStructureSource> getSources() {
+        return Collections.unmodifiableList(new ArrayList<>(SOURCES));
     }
 
 }
