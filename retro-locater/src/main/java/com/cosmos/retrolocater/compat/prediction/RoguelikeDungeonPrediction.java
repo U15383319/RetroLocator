@@ -54,19 +54,28 @@ public final class RoguelikeDungeonPrediction implements ChunkPredictor {
 
     public static void register() {
         try {
-            Predictions.define(ID).matchDistance(MAX_DISTANCE + DUNGEON_SIZE).reach(MAX_DISTANCE).register(new RoguelikeDungeonPrediction());
+            RoguelikeDungeonPrediction dungeons = new RoguelikeDungeonPrediction();
+            Predictions.define(ID).matchDistance(MAX_DISTANCE + DUNGEON_SIZE).reach(MAX_DISTANCE).possibleIn(dungeons::canGenerateIn).register(dungeons);
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
             Predictions.warnUnsupported("Roguelike Dungeons", e);
         }
     }
 
+    /**
+     * The config and dimension lists of Dungeon#canSpawnInChunk, and a biome dungeons can be in
+     */
+    private boolean canGenerateIn(WorldServer world) {
+        Settings s = settings();
+        int dimension = world.provider.getDimension();
+        return s.naturalSpawn && !s.blacklist.contains(dimension) && (s.whitelist.isEmpty() || s.whitelist.contains(dimension))
+                && Predictions.mayHaveBiome(world, RoguelikeDungeonPrediction::isValidBiome);
+    }
+
     @Override
     public Prediction predict(WorldServer world, int chunkX, int chunkZ) {
         Settings s = settings();
-        int dimension = world.provider.getDimension();
         // Dungeon#canSpawnInChunk
-        if (!s.naturalSpawn || s.blacklist.contains(dimension) || !s.whitelist.isEmpty() && !s.whitelist.contains(dimension)
-                || !isVillageChunk(world, chunkX, chunkZ, s.frequency)
+        if (!canGenerateIn(world) || !isVillageChunk(world, chunkX, chunkZ, s.frequency)
                 || !(new Random(Objects.hash(chunkX, chunkZ, 31)).nextFloat() < s.chance)) {
             return Prediction.NONE;
         }
@@ -85,15 +94,21 @@ public final class RoguelikeDungeonPrediction implements ChunkPredictor {
         return Prediction.NONE;
     }
 
-    /**
-     * The parts of Dungeon#validLocation that don't need the terrain
-     */
-    private static boolean isValidSpot(WorldServer world, BlockPos spot) {
-        Biome biome = Predictions.biomeAt(world, spot.getX(), spot.getZ());
+    private static boolean isValidBiome(Biome biome) {
         for (Type type : INVALID_BIOMES) {
             if (BiomeDictionary.hasType(biome, type)) {
                 return false;
             }
+        }
+        return true;
+    }
+
+    /**
+     * The parts of Dungeon#validLocation that don't need the terrain
+     */
+    private static boolean isValidSpot(WorldServer world, BlockPos spot) {
+        if (!isValidBiome(Predictions.biomeAt(world, spot.getX(), spot.getZ()))) {
+            return false;
         }
         BlockPos stronghold;
         try {

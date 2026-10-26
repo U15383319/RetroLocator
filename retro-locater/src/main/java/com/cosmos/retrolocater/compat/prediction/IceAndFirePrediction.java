@@ -87,12 +87,25 @@ public final class IceAndFirePrediction {
         try {
             IceAndFirePrediction prediction = new IceAndFirePrediction();
             for (Kind kind : KINDS) {
-                Predictions.define(kind.id).matchDistance(kind.matchDistance).register((world, x, z) -> prediction.predict(world, x, z, kind));
+                Predictions.define(kind.id).matchDistance(kind.matchDistance).possibleIn(world -> prediction.canGenerateIn(world, kind))
+                        .register((world, x, z) -> prediction.predict(world, x, z, kind));
             }
             Predictions.onClearCaches(prediction::clearCache);
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
             Predictions.warnUnsupported("Ice and Fire", e);
         }
+    }
+
+    /**
+     * Whether the structure can generate anywhere in this world: its config and dimension lists, and a biome it
+     * needs in the dimension
+     */
+    private boolean canGenerateIn(WorldServer world, Kind kind) {
+        Settings s = settings();
+        int dimension = world.provider.getDimension();
+        return !(world.getWorldType() == WorldType.FLAT && !s.onSuperflat)
+                && isAllowed(s, kind, true, s.isBlacklisted(dimension, false), s.isBlacklisted(dimension, true))
+                && Predictions.mayHaveBiome(world, biome -> biomeAllows(kind, biome));
     }
 
     /**

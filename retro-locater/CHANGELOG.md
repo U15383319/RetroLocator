@@ -24,6 +24,7 @@
 - `predictStructures` and `disabledPredictions` options; predictions that are right but mostly ruled out by the terrain (archaeologist houses, nether fossils, Wroughtnaut chambers, magma islands) are off by default
 - A quarter-resolution biome pass skips chunks where a predicted structure's biome can't be, so searching far for a rare one stays fast
 - Generators with a prediction count every block they place and are recorded whatever their density (sprawling villages, caves dug into the ground)
+- `IStructureLocator#canGenerateIn`: predicted structures are only listed and searched for in dimensions where the mod's config and the biomes let them generate
 - Chunks populated while installed are remembered, and predictions there without a recorded structure are skipped
 - `/retrolocate structure verify <id> [radius] [dimension]` compares predictions with recorded structures
 - `/locate` marks results that are only predicted, in the player's language; `RetroLocaterAPI.predictionStatus` tells whether a position is unconfirmed, confirmed or contradicted

@@ -109,6 +109,7 @@
 | Roguelike Dungeons | 地牢 `roguelike:DungeonGenerator` | 网格 + 概率选出区块，然后在离它 40~100 格的地方随机试 50 个点，第一个群系合适、300 格内没有要塞的点就是预测位置。地形不合格时它会换下一个点，所以实际地牢可能离预测点最多 200 格；生成后罗盘会改指真正的位置 |
 
 - 预测以和记录相同的 id 注册，`/locate`、罗盘取预测和记录里最近的一个；已经生成并记录下来的，直接用记录的真实位置。
+- **只在可能生成的维度出现**：每种预测都按模组自己的配置（开关、维度黑白名单）和群系判断这个维度能不能生成，不能的就不出现在 `/retrolocate structure list` 和罗盘列表里，`/locate` 也不去找。原版下界、末地只有一种群系，判断是准确的；其他维度（比如暮色森林）只要配置允许就会列出，因为不生成地形就没法知道那里有哪些群系。
 - **标明是预测**：`/locate` 的结果如果只是这种预测、那里还没生成，提示后面会加一句灰字“（预测位置，那里还没生成，可能不存在）”。这句话由服务器按玩家客户端的语言选中文或英文，所以客户端不装本模组也能看懂；控制台是英文。原版结构、MapGen 结构、已记录的结构不加。
 - **被观察过的区块**：本模组会记下自己在场时填充过的每个区块（每个区块 1 比特）。如果预测的位置落在这样的区块里却没有记录到结构，说明模组最终没有生成它，`/locate` 会跳过。匠魂的岛要等周围 8 个区块也生成完才算数（见下文）。未探索区域、装本模组之前生成的区块不受影响。
 - **记录**：有预测的生成器本身就是“只放这一种结构”的，所以它放的每个方块都计入、不看密度。否则小精灵村（分散的小房子）、九头蛇洞、蚁巢（大多是“泥土类”方块）会被当成装饰丢掉。
@@ -194,6 +195,12 @@
 ```java
 // 能按种子预测位置的结构
 RetroLocaterAPI.registerLocator("mymod:castle", (world, origin, findUnexplored) -> findCastle(world, origin));
+
+// 只在某些维度生成的，覆盖 canGenerateIn，其他维度的列表和 /locate 就不会出现它
+RetroLocaterAPI.registerLocator("mymod:nether_keep", new IStructureLocator() {
+    public BlockPos locate(WorldServer world, BlockPos origin, boolean findUnexplored) { return findKeep(world, origin); }
+    public boolean canGenerateIn(WorldServer world) { return world.provider.isNether(); }
+});
 
 // 生成时主动登记
 RetroLocaterAPI.recordStructure(world, "mymod:castle", boundingBox);

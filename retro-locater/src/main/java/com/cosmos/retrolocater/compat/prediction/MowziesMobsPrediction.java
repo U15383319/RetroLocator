@@ -48,12 +48,27 @@ public final class MowziesMobsPrediction {
     public static void register() {
         try {
             MowziesMobsPrediction wroughtnaut = new MowziesMobsPrediction("FERROUS_WROUGHTNAUT", "FERROUS_WROUGHTNAUT_BIOMES");
-            Predictions.define(WROUGHTNAUT_ID).matchDistance(40).register(wroughtnaut::predictWroughtnaut);
+            Predictions.define(WROUGHTNAUT_ID).matchDistance(40).possibleIn(wroughtnaut::wroughtnautPossibleIn).register(wroughtnaut::predictWroughtnaut);
             MowziesMobsPrediction barakoa = new MowziesMobsPrediction("BARAKO", "BARAKO_BIOMES");
-            Predictions.define(BARAKOA_ID).matchDistance(40).register(barakoa::predictBarakoa);
+            Predictions.define(BARAKOA_ID).matchDistance(40).possibleIn(barakoa::barakoaPossibleIn).register(barakoa::predictBarakoa);
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
             Predictions.warnUnsupported("Mowzie's Mobs", e);
         }
+    }
+
+    /**
+     * MowzieWorldGenerator only builds chambers in dimension 0, whatever the config lists
+     */
+    private boolean wroughtnautPossibleIn(WorldServer world) {
+        GenerationData data = data();
+        return world.provider.getDimension() == 0 && data.inDimension(0) && data.frequency > 0 && world.getWorldInfo().isMapFeaturesEnabled()
+                && Predictions.mayHaveBiome(world, data::isBiome);
+    }
+
+    private boolean barakoaPossibleIn(WorldServer world) {
+        GenerationData data = data();
+        return data.inDimension(world.provider.getDimension()) && data.frequency > 0 && world.getWorldInfo().isMapFeaturesEnabled()
+                && Predictions.mayHaveBiome(world, data::isBiome);
     }
 
     /**

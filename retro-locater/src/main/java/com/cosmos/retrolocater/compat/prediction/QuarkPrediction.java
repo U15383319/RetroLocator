@@ -45,9 +45,11 @@ public final class QuarkPrediction {
     public static void register() {
         try {
             PirateShips pirateShips = new PirateShips();
-            Predictions.define(PIRATE_SHIP_ID).matchDistance(40).register(pirateShips);
-            Predictions.define(ARCHAEOLOGIST_HOUSE_ID).matchDistance(48).register(new ArchaeologistHouses());
-            Predictions.define(NETHER_FOSSIL_ID).register(new NetherFossils());
+            Predictions.define(PIRATE_SHIP_ID).matchDistance(40).possibleIn(pirateShips::canGenerateIn).register(pirateShips);
+            ArchaeologistHouses houses = new ArchaeologistHouses();
+            Predictions.define(ARCHAEOLOGIST_HOUSE_ID).matchDistance(48).possibleIn(houses::canGenerateIn).register(houses);
+            NetherFossils fossils = new NetherFossils();
+            Predictions.define(NETHER_FOSSIL_ID).possibleIn(fossils::canGenerateIn).register(fossils);
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
             Predictions.warnUnsupported("Quark", e);
         }
@@ -57,9 +59,10 @@ public final class QuarkPrediction {
             for (UndergroundBiome kind : biomes.kinds) {
                 largest = Math.max(largest, kind.radius);
                 Predictions.define("quark:" + kind.name).recordedAs(UNDERGROUND_BIOMES_ID).matchDistance(kind.radius)
-                        .register((world, x, z) -> biomes.predict(world, x, z, kind));
+                        .possibleIn(world -> biomes.canGenerateIn(world, kind)).register((world, x, z) -> biomes.predict(world, x, z, kind));
             }
-            Predictions.define(UNDERGROUND_BIOMES_ID).matchDistance(largest).register((world, x, z) -> biomes.predict(world, x, z, null));
+            Predictions.define(UNDERGROUND_BIOMES_ID).matchDistance(largest).possibleIn(world -> biomes.canGenerateIn(world, null))
+                    .register((world, x, z) -> biomes.predict(world, x, z, null));
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
             Predictions.warnUnsupported("Quark", e);
         }
@@ -116,18 +119,24 @@ public final class QuarkPrediction {
             canSpawnHere = Class.forName("vazkii.quark.base.handler.DimensionConfig").getMethod("canSpawnHere", World.class);
         }
 
+        boolean canGenerateIn(WorldServer world) {
+            try {
+                return loaded.isOn() && !onlyHat.getBoolean(null) && rarity.getInt(null) > 0 && canSpawnHere(canSpawnHere, dims.get(null), world)
+                        && Predictions.mayHaveBiome(world, biome -> biome == Biomes.OCEAN || biome == Biomes.DEEP_OCEAN);
+            } catch (IllegalAccessException e) {
+                return false;
+            }
+        }
+
         @Override
         public Prediction predict(WorldServer world, int chunkX, int chunkZ) {
             int rarity;
             try {
-                if (!loaded.isOn() || onlyHat.getBoolean(null) || !canSpawnHere(canSpawnHere, dims.get(null), world)) {
+                if (!canGenerateIn(world)) {
                     return Prediction.NONE;
                 }
                 rarity = this.rarity.getInt(null);
             } catch (IllegalAccessException e) {
-                return Prediction.NONE;
-            }
-            if (rarity <= 0) {
                 return Prediction.NONE;
             }
             // PirateShipGenerator#generate: the column, then the biome, then the roll
@@ -163,14 +172,22 @@ public final class QuarkPrediction {
             canSpawnHere = Class.forName("vazkii.quark.base.handler.DimensionConfig").getMethod("canSpawnHere", World.class);
         }
 
+        boolean canGenerateIn(WorldServer world) {
+            try {
+                return loaded.isOn() && !(world.getChunkProvider().chunkGenerator instanceof ChunkGeneratorFlat) && chance.getDouble(null) > 0
+                        && maxY.getInt(null) > minY.getInt(null) && canSpawnHere(canSpawnHere, dims.get(null), world);
+            } catch (IllegalAccessException e) {
+                return false;
+            }
+        }
+
         @Override
         public Prediction predict(WorldServer world, int chunkX, int chunkZ) {
             double chance;
             int minY;
             int maxY;
             try {
-                if (!loaded.isOn() || world.getChunkProvider().chunkGenerator instanceof ChunkGeneratorFlat
-                        || !canSpawnHere(canSpawnHere, dims.get(null), world)) {
+                if (!canGenerateIn(world)) {
                     return Prediction.NONE;
                 }
                 chance = this.chance.getDouble(null);
@@ -181,7 +198,7 @@ public final class QuarkPrediction {
             }
             // ArchaeologistHouseGenerator#generate: the roll, then the spot
             ReplayRandom random = ForgeChunkRandom.forChunk(world.getSeed(), chunkX, chunkZ);
-            if (maxY <= minY || !(random.nextDouble() < chance)) {
+            if (!(random.nextDouble() < chance)) {
                 return Prediction.NONE;
             }
             int x = chunkX * 16 + 8 + random.nextInt(16);
@@ -203,11 +220,19 @@ public final class QuarkPrediction {
             chance = Class.forName(name).getField("chance");
         }
 
+        boolean canGenerateIn(WorldServer world) {
+            try {
+                return loaded.isOn() && world.provider.isNether() && chance.getInt(null) > 0;
+            } catch (IllegalAccessException e) {
+                return false;
+            }
+        }
+
         @Override
         public Prediction predict(WorldServer world, int chunkX, int chunkZ) {
             int chance;
             try {
-                if (!loaded.isOn() || !world.provider.isNether()) {
+                if (!canGenerateIn(world)) {
                     return Prediction.NONE;
                 }
                 chance = this.chance.getInt(null);
@@ -216,7 +241,7 @@ public final class QuarkPrediction {
             }
             // NetherFossilGenerator#generate: the roll, then the column
             ReplayRandom random = ForgeChunkRandom.forChunk(world.getSeed(), chunkX, chunkZ);
-            if (chance <= 0 || random.nextInt(chance) != 0) {
+            if (random.nextInt(chance) != 0) {
                 return Prediction.NONE;
             }
             int x = chunkX * 16 + random.nextInt(16) + 8;
@@ -242,6 +267,21 @@ public final class QuarkPrediction {
             for (Object generator : generators) {
                 kinds.add(new UndergroundBiome(generator, intersect));
             }
+        }
+
+        /**
+         * Whether one kind of underground biome, or any kind, can generate in this world
+         */
+        boolean canGenerateIn(WorldServer world, UndergroundBiome only) {
+            if (!enabled.isOn()) {
+                return false;
+            }
+            for (UndergroundBiome kind : kinds) {
+                if ((only == null || kind == only) && kind.canGenerateIn(world)) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /**
@@ -301,6 +341,28 @@ public final class QuarkPrediction {
         }
 
         /**
+         * UndergroundBiomeGenerator#canGenerate (enabled, dimension list), and a biome in the dimension it takes
+         */
+        boolean canGenerateIn(WorldServer world) {
+            try {
+                return (Boolean) canGenerate.invoke(generator, world) && Predictions.mayHaveBiome(world, this::takes);
+            } catch (ReflectiveOperationException e) {
+                return false;
+            }
+        }
+
+        /**
+         * UndergroundBiomeGenerator#isSourceValid
+         */
+        private boolean takes(Biome biome) {
+            try {
+                return (Boolean) intersect.invoke(null, types, biome) && (Boolean) isValidBiome.invoke(this.biome, biome);
+            } catch (ReflectiveOperationException e) {
+                return false;
+            }
+        }
+
+        /**
          * MultiChunkFeatureGenerator#generate for the chunk itself: its seed, its sources, and whether the biome
          * at a source takes it (UndergroundBiomeGenerator#isSourceValid)
          */
@@ -315,8 +377,7 @@ public final class QuarkPrediction {
                     if (source == null) {
                         continue;
                     }
-                    Biome biome = Predictions.biomeAt(world, source.getX(), source.getZ());
-                    if ((Boolean) intersect.invoke(null, types, biome) && (Boolean) isValidBiome.invoke(this.biome, biome)) {
+                    if (takes(Predictions.biomeAt(world, source.getX(), source.getZ()))) {
                         return source;
                     }
                 }

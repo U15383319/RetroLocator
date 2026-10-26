@@ -31,28 +31,34 @@ public final class TinkersIslandPrediction implements ChunkPredictor {
 
     public static void register() {
         try {
-            Predictions.define(SLIME_ID).settleRadius(1).register(new TinkersIslandPrediction(false));
-            Predictions.define(MAGMA_ID).settleRadius(1).register(new TinkersIslandPrediction(true));
+            TinkersIslandPrediction slime = new TinkersIslandPrediction(false);
+            Predictions.define(SLIME_ID).settleRadius(1).possibleIn(slime::canGenerateIn).register(slime);
+            TinkersIslandPrediction magma = new TinkersIslandPrediction(true);
+            Predictions.define(MAGMA_ID).settleRadius(1).possibleIn(magma::canGenerateIn).register(magma);
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
             Predictions.warnUnsupported("Tinkers' Construct", e);
         }
     }
 
+    /**
+     * The world conditions of SlimeIslandGenerator#generate and MagmaSlimeIslandGenerator#generate. As written in
+     * Tinkers, slimeIslandsOnlyGenerateInSurfaceWorlds = true lets slime islands generate in any dimension.
+     */
+    private boolean canGenerateIn(WorldServer world) {
+        Settings settings = settings();
+        if (!settings.enabled || world.getWorldType() == WorldType.FLAT && !settings.inSuperflat || (magma ? settings.magmaRate : settings.rate) <= 0) {
+            return false;
+        }
+        return magma ? world.provider instanceof WorldProviderHell
+                : (settings.onlySurfaceWorlds || world.provider.isSurfaceWorld()) && !settings.isBlacklisted(world.provider.getDimension());
+    }
+
     @Override
     public Prediction predict(WorldServer world, int chunkX, int chunkZ) {
-        Settings settings = settings();
-        if (!settings.enabled || world.getWorldType() == WorldType.FLAT && !settings.inSuperflat) {
+        if (!canGenerateIn(world)) {
             return Prediction.NONE;
         }
-        // The dimension conditions of SlimeIslandGenerator#generate and MagmaSlimeIslandGenerator#generate
-        if (magma ? !(world.provider instanceof WorldProviderHell)
-                : !(settings.onlySurfaceWorlds || world.provider.isSurfaceWorld()) || settings.isBlacklisted(world.provider.getDimension())) {
-            return Prediction.NONE;
-        }
-        int rate = magma ? settings.magmaRate : settings.rate;
-        if (rate <= 0) {
-            return Prediction.NONE;
-        }
+        int rate = magma ? settings().magmaRate : settings().rate;
         ReplayRandom random = ForgeChunkRandom.forChunk(world.getSeed(), chunkX, chunkZ);
         long islandSeed = random.nextLong();
         if (random.nextInt(rate) > 0) {

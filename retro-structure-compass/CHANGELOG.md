@@ -10,4 +10,5 @@
 - Predicted targets are marked as possibly absent; once the area generates the compass confirms them, pointing at where the structure really is, or moves on to the next one by itself
 - Structure names from lang keys (`structure.<structure id>`), with English and Chinese names for vanilla, Ice and Fire, Quark, Mowzie's Mobs, Roguelike Dungeons, Tinkers' Construct, the Twilight Forest and Recurrent Complex's own structures; resource packs can add or change them, and other structures get a name derived from their id
 - The structure search also matches the derived English names
+- The list leaves out predicted structures that can't generate in the current dimension
 - English and Chinese translations

@@ -44,7 +44,9 @@ public final class StructureLocateHandler {
                     continue;
                 }
                 try {
-                    result.offer(entry.getValue().locate(world, origin, findUnexplored));
+                    if (entry.getValue().canGenerateIn(world)) {
+                        result.offer(entry.getValue().locate(world, origin, findUnexplored));
+                    }
                 } catch (Exception e) {
                     RetroLocater.LOGGER.warn("Locator for {} failed", entry.getKey(), e);
                 }
@@ -78,8 +80,14 @@ public final class StructureLocateHandler {
      */
     public static Map<String, List<String>> describeIds(WorldServer world) {
         Map<String, List<String>> ids = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-        for (String id : RetroLocaterAPI.getLocators().keySet()) {
-            describe(ids, id, PREDICTED);
+        for (Map.Entry<String, IStructureLocator> entry : RetroLocaterAPI.getLocators().entrySet()) {
+            try {
+                if (entry.getValue().canGenerateIn(world)) {
+                    describe(ids, entry.getKey(), PREDICTED);
+                }
+            } catch (Exception e) {
+                RetroLocater.LOGGER.warn("Locator for {} failed", entry.getKey(), e);
+            }
         }
         for (IStructureSource source : RetroLocaterAPI.getSources()) {
             try {

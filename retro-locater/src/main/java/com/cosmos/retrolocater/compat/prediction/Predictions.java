@@ -2,6 +2,7 @@ package com.cosmos.retrolocater.compat.prediction;
 
 import com.cosmos.retrolocater.RetroLocater;
 import com.cosmos.retrolocater.RetroLocaterConfig;
+import com.cosmos.retrolocater.api.IStructureLocator;
 import com.cosmos.retrolocater.api.PredictionStatus;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
 import com.cosmos.retrolocater.locate.StructureQuery;
@@ -10,6 +11,8 @@ import com.cosmos.retrolocater.record.WorldGenCapture;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.BiomeProvider;
+import net.minecraft.world.biome.BiomeProviderSingle;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -17,6 +20,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * Structures whose positions are predicted chunk by chunk. Each one is registered as a Retro Locater locator, in
@@ -56,7 +60,17 @@ public final class Predictions {
             return;
         }
         PREDICTORS.put(id, registration);
-        RetroLocaterAPI.registerLocator(id, (world, origin, findUnexplored) -> locate(id, world, origin));
+        RetroLocaterAPI.registerLocator(id, new IStructureLocator() {
+            @Override
+            public BlockPos locate(WorldServer world, BlockPos origin, boolean findUnexplored) {
+                return Predictions.locate(id, world, origin);
+            }
+
+            @Override
+            public boolean canGenerateIn(WorldServer world) {
+                return registration.possibleIn.test(world);
+            }
+        });
     }
 
     @Nullable
@@ -107,6 +121,15 @@ public final class Predictions {
             return world.getBiome(pos);
         }
         return world.getBiomeProvider().getBiomes(null, x, z, 1, 1, false)[0];
+    }
+
+    /**
+     * Whether the dimension can have a biome the test accepts. Exact for single-biome dimensions such as the
+     * nether and the end; any other may have any biome as far as this can tell cheaply.
+     */
+    static boolean mayHaveBiome(WorldServer world, Predicate<Biome> test) {
+        BiomeProvider provider = world.getBiomeProvider();
+        return !(provider instanceof BiomeProviderSingle) || test.test(provider.getBiome(BlockPos.ORIGIN));
     }
 
     /**
@@ -254,6 +277,7 @@ public final class Predictions {
         private final int matchDistance;
         private final int reach;
         private final int settleRadius;
+        private final Predicate<WorldServer> possibleIn;
         private final ChunkPredictor predictor;
 
         private Registration(Builder builder, ChunkPredictor predictor) {
@@ -261,6 +285,7 @@ public final class Predictions {
             matchDistance = builder.matchDistance;
             reach = builder.reach;
             settleRadius = builder.settleRadius;
+            possibleIn = builder.possibleIn;
             this.predictor = predictor;
         }
 
@@ -281,6 +306,7 @@ public final class Predictions {
         private int matchDistance = MATCH_DISTANCE;
         private int reach;
         private int settleRadius;
+        private Predicate<WorldServer> possibleIn = world -> true;
 
         private Builder(String id) {
             this.id = id;
@@ -316,6 +342,15 @@ public final class Predictions {
          */
         public Builder settleRadius(int settleRadius) {
             this.settleRadius = settleRadius;
+            return this;
+        }
+
+        /**
+         * Whether the structure can generate in a world at all (its dimension, the mod's config, the biomes there),
+         * so it isn't listed or searched for where it never can
+         */
+        public Builder possibleIn(Predicate<WorldServer> possibleIn) {
+            this.possibleIn = possibleIn;
             return this;
         }
 

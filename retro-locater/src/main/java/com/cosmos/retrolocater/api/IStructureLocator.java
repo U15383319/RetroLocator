@@ -20,4 +20,12 @@ public interface IStructureLocator {
     @Nullable
     BlockPos locate(WorldServer world, BlockPos origin, boolean findUnexplored);
 
+    /**
+     * Whether the structure can generate in this world at all, e.g. given its dimension and the mod's config.
+     * Structure lists and /locate leave it out where it can't.
+     */
+    default boolean canGenerateIn(WorldServer world) {
+        return true;
+    }
+
 }
