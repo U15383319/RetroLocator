@@ -1,5 +1,6 @@
 package com.cosmos.retrolocater.api;
 
+import com.cosmos.retrolocater.compat.prediction.Predictions;
 import com.cosmos.retrolocater.locate.StructureLocateHandler;
 import com.cosmos.retrolocater.record.StructureRecorder;
 import net.minecraft.util.math.BlockPos;
@@ -78,6 +79,17 @@ public final class RetroLocaterAPI {
     @Nullable
     public static BlockPos locateStructure(WorldServer world, String query, BlockPos origin) {
         return world.findNearestStructure(query, origin, false);
+    }
+
+    /**
+     * Whether a position returned by {@link #locateStructure} is only a seed-based prediction that may not exist,
+     * or a structure that is known to be there. Call it again later: once the chunks generate, an unconfirmed
+     * prediction becomes confirmed or contradicted.
+     *
+     * @param query the same query that was passed to locateStructure
+     */
+    public static PredictionStatus predictionStatus(WorldServer world, String query, BlockPos position) {
+        return Predictions.status(world, query, position);
     }
 
     public static synchronized Map<String, IStructureLocator> getLocators() {

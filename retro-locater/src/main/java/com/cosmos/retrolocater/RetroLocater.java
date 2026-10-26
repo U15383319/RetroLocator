@@ -2,11 +2,15 @@ package com.cosmos.retrolocater;
 
 import com.cosmos.retrolocater.command.CommandRetroLocate;
 import com.cosmos.retrolocater.compat.RecurrentComplexCompat;
+import com.cosmos.retrolocater.compat.prediction.IceAndFireDragonCavePrediction;
+import com.cosmos.retrolocater.compat.prediction.Predictions;
+import com.cosmos.retrolocater.compat.prediction.TinkersSlimeIslandPrediction;
 import com.cosmos.retrolocater.locate.MapGenStructureTracker;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Config;
 import net.minecraftforge.common.config.ConfigManager;
 import net.minecraftforge.fml.client.event.ConfigChangedEvent;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
@@ -29,6 +33,12 @@ public class RetroLocater {
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
         RecurrentComplexCompat.init();
+        if (RetroLocaterConfig.compat.predictTinkersSlimeIslands && Loader.isModLoaded("tconstruct")) {
+            TinkersSlimeIslandPrediction.register();
+        }
+        if (RetroLocaterConfig.compat.predictIceAndFireDragonCaves && Loader.isModLoaded("iceandfire")) {
+            IceAndFireDragonCavePrediction.register();
+        }
     }
 
     @Mod.EventHandler
@@ -41,6 +51,7 @@ public class RetroLocater {
         // MapGenStructure instances belong to the save that was just closed
         MapGenStructureTracker.clear();
         RecurrentComplexCompat.clearCaches();
+        Predictions.clearCaches();
     }
 
     @SubscribeEvent

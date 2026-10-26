@@ -46,6 +46,7 @@
 - 过滤词不带 `*` 时，列出**包含**该词的项（方便浏览），比如 `/retrolocate structure list dragon`、`/retrolocate biome list forest`；带 `*` 时和 `/locate` 的匹配规则一样，比如 `/retrolocate structure list reccomplex:Stone*`。不带 `:` 时同样不看模组名。
 - 第四个参数指定维度，比如 `/retrolocate biome list * -1` 列出下界的群系，`/retrolocate structure list tower 7` 列出暮色森林里名字带 tower 的结构。没人在的维度会被加载。
 - 权限等级和 `/locate` 一样（2）。
+- `/retrolocate structure verify <id> [半径]`：只对有“按种子预测”的结构，比对预测和实际生成的结果（见下文“专门兼容”）。
 
 ### 工作原理（通用方案）
 
@@ -93,6 +94,31 @@
 - `reccomplex:*` 往往会返回某个很常见的小结构（比如 ReC 自带的石堆 `StonePlantBoulder`），建议写具体结构名。
 - 通过反射读取，不需要编译依赖；ReC 内部结构对不上时只会在日志里警告，然后退回通用捕获。
 
+**按种子预测（匠魂粘液岛、冰与火龙穴）**：这两种结构原本只能找到已生成的，现在也能在**未探索区域**找到。做法是照着模组自己的代码，在不生成地形的情况下重放它的选址判断：
+
+- Forge 在每个区块调用每个模组生成器之前，都用“世界种子 + 区块坐标”重置随机数，所以生成器在某个区块里掷出的随机数可以提前算出来。
+- 匠魂粘液岛：抽一个种子、掷一次概率，岛的水平位置完全由这个种子决定，**位置精确**。
+- 冰与火龙穴（火、冰）：按模组的原样顺序重放它在同一个区块里的所有判断（每种结构、生物都按群系决定掷不掷骰子），群系按种子推算。一个区块里如果有更早的冰火结构真的生成了，它会按地形消耗随机数，这种区块标为“未知”，不做预测。
+- 预测以和记录相同的 id 注册（`tconstruct:SlimeIslandGenerator`、`iceandfire:WorldGenFireDragonCave`、`iceandfire:WorldGenIceDragonCave`），`/locate`、罗盘取预测和记录里最近的一个。
+- **标明是预测**：`/locate` 的结果如果只是这种预测、那里还没生成，提示后面会加一句灰字“（预测位置，那里还没生成，可能不存在）”。这句话由服务器按玩家客户端的语言选中文或英文，所以客户端不装本模组也能看懂；控制台是英文。原版结构、MapGen 结构、已记录的结构不加。
+- **被观察过的区块**：本模组会记下自己在场时填充过的每个区块（每个区块 1 比特）。如果预测的位置落在这样的区块里却没有记录到结构，说明模组最终没有生成它，`/locate` 会跳过。未探索区域、装本模组之前生成的区块不受影响。
+- 搜索：从玩家所在区块一圈圈往外问“这里会不会生成”，找到最近的就停；龙穴先只看随机数做一次粗筛，大部分区块不用查群系。最坏情况（附近一个都没有）实测检查 17000 个区块约 120 毫秒。
+
+实测（两个新世界，种子相同，分别预生成约 7800 和 4500 个区块，冰火和匠魂都是默认配置）：
+
+| | 实际生成 | 其中被预测到 | 预测了但没生成 |
+| --- | --- | --- | --- |
+| 匠魂粘液岛 | 14 | **14** | 21 |
+| 冰与火火龙穴 | 18 | **18** | 10 |
+| 冰与火冰龙穴 | 1 | **1**（在生成那片区域之前就预测到了） | 0 |
+
+“预测了但没生成”都有明确原因，而且在被观察过的区块里会被 `/locate` 跳过：
+
+- 匠魂：岛决定生成时，如果周围 8 个区块没有全部加载，它会把岛**存在内存里等待**，等周围加载齐了才建；这份等待列表不存档，服务器重启或周围一直没同时加载就会丢。预生成时这种情况特别多，正常游玩时少得多。同一个种子的两个世界里，同一批预测位置有的岛建了、有的没建，正是这个原因。
+- 冰与火：同一种结构之间至少隔 150 格，按“本次运行中上一个生成的”计算，取决于玩家的探索顺序，没法预测。没生成的预测都在某个真实龙穴的 150 格以内。
+
+验证用的指令：`/retrolocate structure verify <id> [半径]`，在已生成的区块里比对预测和实际记录，给出命中、漏报和多报（附坐标）。
+
 ### 性能
 
 本模组挂在每次 `World#setBlockState`、每个模组 `WorldGenerator#generate` 和每个 Forge 事件监听器上，所以专门和不装本模组的情况对比过（Forge 14.23.5.2860 正式环境，14 个模组含 Biomes O' Plenty，固定种子，每轮新建世界，用 `/forge gen` 在远离出生点处预生成）：
@@ -124,6 +150,8 @@
 - `compat`
   - `recurrentComplex`（默认开，改动需重启）
   - `recurrentComplexDecorations`（默认关）
+  - `predictTinkersSlimeIslands` / `predictIceAndFireDragonCaves`（默认开，改动需重启）
+  - `predictionSearchRadius`：预测结构的搜索半径，默认 4096 格
 
 > Forge 的配置文件只会给**缺失**的项写入默认值。已经生成过配置文件的旧存档，需要手动把新的默认项加进 `disabledGenerators`，或者删掉这一项让它重新生成。
 
@@ -142,6 +170,9 @@ RetroLocaterAPI.registerSource(new IStructureSource() { ... });
 // 查询：当前维度能定位的所有结构（id、来源、能否找到未探索区域），以及和 /locate structure 相同的查找
 List<StructureEntry> structures = RetroLocaterAPI.listStructures(worldServer);
 BlockPos nearest = RetroLocaterAPI.locateStructure(worldServer, "iceandfire:WorldGenFireDragonCave", player.getPosition());
+
+// 查到的位置有多确定：NOT_PREDICTED（记录或可靠来源）、UNCONFIRMED（预测，还没生成）、CONFIRMED（预测并已生成）、CONTRADICTED（预测但没生成）
+PredictionStatus status = RetroLocaterAPI.predictionStatus(worldServer, "iceandfire:WorldGenFireDragonCave", nearest);
 ```
 
 [Retro Structure Compass](../retro-structure-compass) 就是只通过这两个查询方法使用本模组的。

@@ -15,10 +15,12 @@ import net.minecraft.world.storage.MapStorage;
 import net.minecraft.world.storage.WorldSavedData;
 import net.minecraftforge.common.util.Constants;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -43,6 +45,11 @@ public class StructureRecordData extends WorldSavedData {
      * MapGenStructure classes that generated in this dimension, see MapGenStructureTracker
      */
     private final Set<String> mapGenClasses = new LinkedHashSet<>();
+    /**
+     * Chunks populated while Retro Locater was installed, one bit per chunk in 32x32 regions. If a predicted
+     * structure's chunk is in here and nothing was recorded there, it did not generate.
+     */
+    private final Map<Long, int[]> watchedRegions = new HashMap<>();
 
     public StructureRecordData(String name) {
         super(name);
@@ -83,6 +90,21 @@ public class StructureRecordData extends WorldSavedData {
         markDirty();
     }
 
+    public synchronized void markWatched(int chunkX, int chunkZ) {
+        int[] bits = watchedRegions.computeIfAbsent(ChunkPos.asLong(chunkX >> 5, chunkZ >> 5), k -> new int[32]);
+        int index = (chunkX & 31) * 32 + (chunkZ & 31);
+        if ((bits[index >> 5] & (1 << (index & 31))) == 0) {
+            bits[index >> 5] |= 1 << (index & 31);
+            markDirty();
+        }
+    }
+
+    public synchronized boolean isWatched(int chunkX, int chunkZ) {
+        int[] bits = watchedRegions.get(ChunkPos.asLong(chunkX >> 5, chunkZ >> 5));
+        int index = (chunkX & 31) * 32 + (chunkZ & 31);
+        return bits != null && (bits[index >> 5] & (1 << (index & 31))) != 0;
+    }
+
     public synchronized void addMapGenClass(String className) {
         if (mapGenClasses.add(className)) {
             markDirty();
@@ -106,6 +128,20 @@ public class StructureRecordData extends WorldSavedData {
                 }
             }
         }
+    }
+
+    /**
+     * Centers of the recorded instances of one id (y is the bottom of the bounding box)
+     */
+    public synchronized List<BlockPos> centersOf(String id) {
+        List<BlockPos> centers = new ArrayList<>();
+        Map<Long, int[]> byChunk = records.get(id);
+        if (byChunk != null) {
+            for (int[] box : byChunk.values()) {
+                centers.add(new BlockPos((box[0] + box[3]) >> 1, box[1], (box[2] + box[5]) >> 1));
+            }
+        }
+        return centers;
     }
 
     /**
@@ -148,6 +184,15 @@ public class StructureRecordData extends WorldSavedData {
             }
             records.put(id, byChunk);
         }
+        watchedRegions.clear();
+        NBTTagCompound watched = nbt.getCompoundTag("watchedChunks");
+        for (String key : watched.getKeySet()) {
+            String[] region = key.split(",");
+            int[] bits = watched.getIntArray(key);
+            if (region.length == 2 && bits.length == 32) {
+                watchedRegions.put(ChunkPos.asLong(Integer.parseInt(region[0]), Integer.parseInt(region[1])), bits);
+            }
+        }
         mapGenClasses.clear();
         NBTTagList classes = nbt.getTagList("mapGenClasses", Constants.NBT.TAG_STRING);
         for (int i = 0; i < classes.tagCount(); i++) {
@@ -173,6 +218,14 @@ public class StructureRecordData extends WorldSavedData {
             classes.appendTag(new NBTTagString(className));
         }
         compound.setTag("mapGenClasses", classes);
+        NBTTagCompound watched = new NBTTagCompound();
+        for (Map.Entry<Long, int[]> region : watchedRegions.entrySet()) {
+            // ChunkPos.asLong packs x in the low 32 bits and z in the high 32 bits
+            int x = (int) (long) region.getKey();
+            int z = (int) (region.getKey() >> 32);
+            watched.setTag(x + "," + z, new NBTTagIntArray(region.getValue().clone()));
+        }
+        compound.setTag("watchedChunks", watched);
         return compound;
     }
 

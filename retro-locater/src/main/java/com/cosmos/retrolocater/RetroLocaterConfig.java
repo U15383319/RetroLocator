@@ -112,6 +112,21 @@ public class RetroLocaterConfig {
         @Config.Comment("Also list Recurrent Complex decorations: trees, mushrooms and other structures that only generate as biome decoration or from saplings")
         public boolean recurrentComplexDecorations = false;
 
+        @Config.Comment({"Predict Tinkers' Construct slime islands from the seed, so they can be found in unexplored areas too.",
+                "Replays Tinkers' own placement rules; the position is exact."})
+        @Config.RequiresMcRestart
+        public boolean predictTinkersSlimeIslands = true;
+
+        @Config.Comment({"Predict Ice and Fire fire and ice dragon caves from the seed and biomes, so they can be found in unexplored areas too.",
+                "Replays Ice and Fire 1.9.1's placement rules. A few predictions can be wrong: caves skipped for being near another one,",
+                "and chunks where another Ice and Fire structure generated first (those are left out)."})
+        @Config.RequiresMcRestart
+        public boolean predictIceAndFireDragonCaves = true;
+
+        @Config.Comment("How far predicted structures are searched for, in blocks")
+        @Config.RangeInt(min = 256, max = 32000)
+        public int predictionSearchRadius = 4096;
+
     }
 
     /**

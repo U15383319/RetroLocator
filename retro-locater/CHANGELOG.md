@@ -20,4 +20,8 @@
 - MapGenStructures that wrap another one (Recurrent Complex's hooks around vanilla structures) are attributed to the wrapped generator's mod
 - Default `disabledStructures`: Twilight Forest's `no_feature` placeholder
 - Generator and structure filters remember their results instead of matching regexes on every generation step
+- Seed-based prediction of Tinkers' Construct slime islands and Ice and Fire fire/ice dragon caves, so they are found in unexplored areas too; validated against recorded structures on fresh worlds
+- Chunks populated while installed are remembered, and predictions there without a recorded structure are skipped
+- `/retrolocate structure verify <id> [radius]` compares predictions with recorded structures
+- `/locate` marks results that are only predicted, in the player's language; `RetroLocaterAPI.predictionStatus` tells whether a position is unconfirmed, confirmed or contradicted
 - Default `disabledGenerators`: Quark speleothems and Ice and Fire roost boulders; disabled generators also hide their existing records

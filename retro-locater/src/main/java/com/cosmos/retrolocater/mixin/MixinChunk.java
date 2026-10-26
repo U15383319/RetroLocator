@@ -1,5 +1,6 @@
 package com.cosmos.retrolocater.mixin;
 
+import com.cosmos.retrolocater.record.StructureRecordData;
 import com.cosmos.retrolocater.record.WorldGenCapture;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.IChunkGenerator;
@@ -22,6 +23,10 @@ public abstract class MixinChunk {
     @Inject(method = "populate(Lnet/minecraft/world/gen/IChunkGenerator;)V", at = @At("RETURN"))
     private void retrolocater$endPopulate(IChunkGenerator generator, CallbackInfo ci) {
         WorldGenCapture.endPopulate();
+        Chunk chunk = (Chunk) (Object) this;
+        if (!chunk.getWorld().isRemote) {
+            StructureRecordData.get(chunk.getWorld()).markWatched(chunk.x, chunk.z);
+        }
     }
 
 }

@@ -1,16 +1,21 @@
 package com.cosmos.retrolocater.command;
 
 import com.cosmos.retrolocater.RetroLocaterConfig;
+import com.cosmos.retrolocater.api.PredictionStatus;
+import com.cosmos.retrolocater.api.RetroLocaterAPI;
 import com.cosmos.retrolocater.locate.BiomeLocator;
 import com.cosmos.retrolocater.locate.StructureLocateHandler;
 import com.cosmos.retrolocater.locate.StructureQuery;
+import com.cosmos.retrolocater.mixin.EntityPlayerMPAccessor;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.util.text.event.ClickEvent;
 import net.minecraft.util.text.event.HoverEvent;
 import net.minecraft.world.World;
@@ -65,7 +70,19 @@ public final class LocateCommand {
         if (pos == null) {
             throw new CommandException("commands.locate.failure", name);
         }
-        sender.sendMessage(located(name, pos));
+        ITextComponent message = located(name, pos);
+        World world = sender.getEntityWorld();
+        if (world instanceof WorldServer && RetroLocaterAPI.predictionStatus((WorldServer) world, name, pos) == PredictionStatus.UNCONFIRMED) {
+            // Plain text in the player's language: clients without this mod have no translations for it
+            ITextComponent note = new TextComponentString(isChinese(sender) ? "（预测位置，那里还没生成，可能不存在）" : " (predicted, not generated yet, may not exist)");
+            note.getStyle().setColor(TextFormatting.GRAY);
+            message.appendSibling(note);
+        }
+        sender.sendMessage(message);
+    }
+
+    private static boolean isChinese(ICommandSender sender) {
+        return sender instanceof EntityPlayerMP && ((EntityPlayerMPAccessor) sender).retrolocater$getLanguage().toLowerCase(Locale.ROOT).startsWith("zh");
     }
 
     private static void locateBiome(ICommandSender sender, String name) throws CommandException {
