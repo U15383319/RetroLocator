@@ -23,6 +23,7 @@ import net.minecraftforge.oredict.OreDictionary;
 import java.util.ArrayDeque;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -49,8 +50,21 @@ public final class WorldGenCapture {
     private static final Map<IWorldGenerator, String> GENERATOR_IDS = new IdentityHashMap<>();
     private static final Map<Class<?>, String> CLASS_IDS = new ConcurrentHashMap<>();
     private static final Map<IBlockState, Boolean> NATURAL_CACHE = new ConcurrentHashMap<>();
+    /**
+     * Generators known to place a structure whenever they place anything, see {@link #markKnownStructure}
+     */
+    private static final Set<String> KNOWN_STRUCTURES = ConcurrentHashMap.newKeySet();
 
     private WorldGenCapture() {
+    }
+
+    /**
+     * A generator id that only ever places one kind of structure, e.g. one whose positions are predicted: every
+     * block it places counts, and it is recorded whatever the density. Sprawling or terrain-like structures
+     * (villages of scattered huts, caves dug into the ground) would otherwise look like decoration.
+     */
+    public static void markKnownStructure(String id) {
+        KNOWN_STRUCTURES.add(id);
     }
 
     // Population context
@@ -142,7 +156,8 @@ public final class WorldGenCapture {
             return Frame.SKIP;
         }
         Frame frame = new Frame(world, id);
-        frame.countAll = RetroLocaterConfig.isGeneratorForced(id, source.getName());
+        frame.known = KNOWN_STRUCTURES.contains(id);
+        frame.countAll = frame.known || RetroLocaterConfig.isGeneratorForced(id, source.getName());
         return frame;
     }
 
@@ -266,6 +281,10 @@ public final class WorldGenCapture {
          * Count terrain-like blocks too, see forcedGenerators
          */
         boolean countAll;
+        /**
+         * See markKnownStructure
+         */
+        boolean known;
         int count;
         int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
         int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
@@ -303,7 +322,7 @@ public final class WorldGenCapture {
             long volume = (long) (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1);
             double density = (double) count / volume;
             boolean structure = count >= RetroLocaterConfig.worldGenerators.largeStructureBlocks
-                    || count >= RetroLocaterConfig.worldGenerators.minBlocks && density >= RetroLocaterConfig.worldGenerators.minDensity;
+                    || count >= RetroLocaterConfig.worldGenerators.minBlocks && (known || density >= RetroLocaterConfig.worldGenerators.minDensity);
             if (RetroLocaterConfig.worldGenerators.logCandidates) {
                 RetroLocater.LOGGER.info("{} placed {} blocks in {}x{}x{} around ({}, {}, {}), density {} -> {}", id, count,
                         maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1, (minX + maxX) >> 1, minY, (minZ + maxZ) >> 1,

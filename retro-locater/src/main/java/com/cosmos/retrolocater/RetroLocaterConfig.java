@@ -82,7 +82,7 @@ public class RetroLocaterConfig {
 
         @Config.Comment({"Generators whose every non-air block counts, including terrain-like blocks (dirt, grass, leaves...) that are normally ignored.",
                 "For structures made of natural blocks, e.g. \"tconstruct:SlimeIslandGenerator\". Same id/class/wildcard format as disabledGenerators."})
-        public String[] forcedGenerators = {"tconstruct:SlimeIslandGenerator"};
+        public String[] forcedGenerators = {"tconstruct:SlimeIslandGenerator", "tconstruct:MagmaSlimeIslandGenerator", "quark:UndergroundBiomes"};
 
         @Config.Comment("Log every generation step that placed blocks, with its block count, size and density, and whether it was recorded. Use it to tune the thresholds above.")
         public boolean logCandidates = false;
@@ -112,16 +112,20 @@ public class RetroLocaterConfig {
         @Config.Comment("Also list Recurrent Complex decorations: trees, mushrooms and other structures that only generate as biome decoration or from saplings")
         public boolean recurrentComplexDecorations = false;
 
-        @Config.Comment({"Predict Tinkers' Construct slime islands from the seed, so they can be found in unexplored areas too.",
-                "Replays Tinkers' own placement rules; the position is exact."})
+        @Config.Comment({"Predict where structures of supported mods generate, from the seed and biomes, so they can be found in unexplored areas too.",
+                "Replays the mods' own placement rules: Tinkers' Construct islands, Ice and Fire structures (1.9.1), Quark pirate ships, archaeologist",
+                "houses, nether fossils and underground biomes (r1.6), Mowzie's Mobs Wroughtnaut chambers and Barakoa villages, Roguelike Dungeons.",
+                "Some predictions are wrong (the terrain or the mod's spacing rules rule them out); they are marked and skipped once the area generates."})
         @Config.RequiresMcRestart
-        public boolean predictTinkersSlimeIslands = true;
+        public boolean predictStructures = true;
 
-        @Config.Comment({"Predict Ice and Fire fire and ice dragon caves from the seed and biomes, so they can be found in unexplored areas too.",
-                "Replays Ice and Fire 1.9.1's placement rules. A few predictions can be wrong: caves skipped for being near another one,",
-                "and chunks where another Ice and Fire structure generated first (those are left out)."})
+        @Config.Comment({"Predicted structures to leave out, by id; '*' is a wildcard, e.g. \"iceandfire:*\". They are still found where they already generated.",
+                "The defaults are predicted correctly but are rarely really there, the terrain rules most of them out: in testing fewer than",
+                "1 in 5 of their predictions had the structure (archaeologist houses need a cave at a random height, nether fossils lava below,",
+                "Wroughtnaut chambers a cave wall, magma islands open lava)."})
         @Config.RequiresMcRestart
-        public boolean predictIceAndFireDragonCaves = true;
+        public String[] disabledPredictions = {"quark:archaeologist_house", "quark:NetherFossilGenerator", "mowziesmobs:MowzieWorldGenerator",
+                "tconstruct:MagmaSlimeIslandGenerator"};
 
         @Config.Comment("How far predicted structures are searched for, in blocks")
         @Config.RangeInt(min = 256, max = 32000)
@@ -155,6 +159,10 @@ public class RetroLocaterConfig {
             disabledGeneratorsCache = list = new GlobList(withCompatDisabled(worldGenerators.disabledGenerators));
         }
         return list.matches(id) || list.matches(className);
+    }
+
+    public static boolean isPredictionDisabled(String id) {
+        return new GlobList(compat.disabledPredictions).matches(id);
     }
 
     public static boolean isGeneratorForced(String id, String className) {

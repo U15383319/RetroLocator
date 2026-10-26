@@ -21,27 +21,9 @@ class ReplayRandomTest {
                 assertEquals(expected.nextLong(), actual.nextLong());
                 assertEquals(expected.nextFloat(), actual.nextFloat());
                 assertEquals(expected.nextInt(), actual.nextInt());
+                assertEquals(expected.nextDouble(), actual.nextDouble());
             }
         }
-    }
-
-    @Test
-    void copiesAreIndependent() {
-        ReplayRandom original = new ReplayRandom(7);
-        original.nextInt(10);
-        ReplayRandom copy = original.copy();
-        int fromCopy = copy.nextInt(1000);
-        copy.nextLong();
-        assertEquals(fromCopy, original.nextInt(1000));
-    }
-
-    @Test
-    void skipConsumesOneRoll() {
-        ReplayRandom skipped = new ReplayRandom(99);
-        ReplayRandom rolled = new ReplayRandom(99);
-        skipped.skip();
-        rolled.nextInt(361);
-        assertEquals(rolled.nextInt(1000), skipped.nextInt(1000));
     }
 
     @Test

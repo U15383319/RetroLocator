@@ -14,6 +14,7 @@ import net.minecraft.command.WrongUsageException;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
@@ -23,9 +24,11 @@ import net.minecraft.world.biome.Biome;
 import net.minecraftforge.common.DimensionManager;
 
 import javax.annotation.Nullable;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -35,7 +38,7 @@ import java.util.Map;
  * <pre>
  * /retrolocate structure list [filter] [dimension]   structure ids /locate structure can answer
  * /retrolocate biome list [filter] [dimension]       biomes found around you, nearest first
- * /retrolocate structure verify &lt;id&gt; [radius]       compares a structure's predictions with where it really generated
+ * /retrolocate structure verify &lt;id&gt; [radius] [dimension]   compares a structure's predictions with where it really generated
  * </pre>
  */
 public class CommandRetroLocate extends CommandBase {
@@ -44,7 +47,6 @@ public class CommandRetroLocate extends CommandBase {
     private static final String BIOME = "biome";
     private static final String LIST = "list";
     private static final String VERIFY = "verify";
-    private static final int VERIFY_TOLERANCE = Predictions.MATCH_DISTANCE;
     private static final int VERIFY_EXAMPLES = 5;
 
     @Override
@@ -54,7 +56,7 @@ public class CommandRetroLocate extends CommandBase {
 
     @Override
     public String getUsage(ICommandSender sender) {
-        return "/retrolocate <structure|biome> list [filter] [dimension] | /retrolocate structure verify <id> [radius]";
+        return "/retrolocate <structure|biome> list [filter] [dimension] | /retrolocate structure verify <id> [radius] [dimension]";
     }
 
     @Override
@@ -66,8 +68,9 @@ public class CommandRetroLocate extends CommandBase {
     @Override
     public void execute(MinecraftServer server, ICommandSender sender, String[] args) throws CommandException {
         String mode = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
-        if (args.length >= 3 && args.length <= 4 && STRUCTURE.equals(mode) && VERIFY.equalsIgnoreCase(args[1])) {
-            verifyStructure(sender, worldOf(sender), args[2], args.length > 3 ? parseInt(args[3], 16, 16000) : 2048);
+        if (args.length >= 3 && args.length <= 5 && STRUCTURE.equals(mode) && VERIFY.equalsIgnoreCase(args[1])) {
+            WorldServer world = args.length > 4 ? worldOf(server, parseInt(args[4])) : worldOf(sender);
+            verifyStructure(sender, world, args[2], args.length > 3 ? parseInt(args[3], 16, 16000) : 2048);
             return;
         }
         if (args.length < 2 || args.length > 4 || !LIST.equalsIgnoreCase(args[1]) || !STRUCTURE.equals(mode) && !BIOME.equals(mode)) {
@@ -125,59 +128,78 @@ public class CommandRetroLocate extends CommandBase {
      * radius is predicted, and the predictions are matched with the instances recorded while generating.
      */
     private static void verifyStructure(ICommandSender sender, WorldServer world, String id, int radius) throws CommandException {
-        if (Predictions.get(id) == null) {
+        Predictions.Registration registration = Predictions.get(id);
+        if (registration == null) {
             throw new CommandException("No prediction for " + id);
         }
         BlockPos origin = sender.getPosition();
         long start = System.nanoTime();
         List<BlockPos> predicted = new ArrayList<>();
+        List<BlockPos> unknownChunks = new ArrayList<>();
         int generated = 0;
-        int unknown = 0;
         int chunkRadius = radius >> 4;
+        Map<Long, Boolean> regions = new HashMap<>();
         for (int cx = (origin.getX() >> 4) - chunkRadius; cx <= (origin.getX() >> 4) + chunkRadius; cx++) {
             for (int cz = (origin.getZ() >> 4) - chunkRadius; cz <= (origin.getZ() >> 4) + chunkRadius; cz++) {
-                if (!world.isChunkGeneratedAt(cx, cz)) {
+                if (!isGenerated(world, cx, cz, regions)) {
                     continue;
                 }
                 generated++;
                 Prediction prediction = Predictions.predict(id, world, cx, cz);
                 if (prediction.isUnknown()) {
-                    unknown++;
-                } else if (prediction.getPosition() != null) {
-                    predicted.add(prediction.getPosition());
+                    unknownChunks.add(new BlockPos(cx * 16 + 8, 0, cz * 16 + 8));
+                } else if (prediction.getAnchor() != null) {
+                    predicted.add(prediction.getAnchor());
                 }
             }
         }
         List<BlockPos> recorded = new ArrayList<>();
-        for (BlockPos center : StructureRecordData.get(world).centersOf(id)) {
+        StructureRecordData records = StructureRecordData.get(world);
+        for (BlockPos center : records.centersOf(registration.getRecordedId())) {
             if (Math.abs(center.getX() - origin.getX()) <= radius && Math.abs(center.getZ() - origin.getZ()) <= radius
                     && world.isChunkGeneratedAt(center.getX() >> 4, center.getZ() >> 4)) {
                 recorded.add(center);
             }
         }
-        List<BlockPos> falsePositives = unmatched(predicted, recorded);
-        List<BlockPos> misses = unmatched(recorded, predicted);
+        int tolerance = registration.getMatchDistance();
+        List<BlockPos> falsePositives = unmatched(predicted, recorded, tolerance);
+        List<BlockPos> misses = unmatched(recorded, predicted, tolerance);
         int skipped = 0;
         for (BlockPos position : falsePositives) {
-            if (StructureRecordData.get(world).isWatched(position.getX() >> 4, position.getZ() >> 4)) {
+            if (Predictions.isSettled(registration, records, position)) {
                 skipped++;
             }
         }
         long millis = (System.nanoTime() - start) / 1_000_000;
-        sender.sendMessage(new TextComponentString(id + " within " + radius + " blocks: " + generated + " generated chunks checked in " + millis + " ms"));
+        String recordedAs = registration.getRecordedId().equals(id) ? "" : " (recorded as " + registration.getRecordedId() + ")";
+        sender.sendMessage(new TextComponentString(id + recordedAs + " within " + radius + " blocks, matching within " + tolerance + ": " + generated + " generated chunks checked in " + millis + " ms"));
         sender.sendMessage(new TextComponentString("  predicted " + predicted.size() + ", recorded " + recorded.size()
-                + ", matched " + (predicted.size() - falsePositives.size()) + ", unknown chunks " + unknown));
+                + ", matched " + (predicted.size() - falsePositives.size()) + ", unknown chunks " + unknownChunks.size()));
         sender.sendMessage(new TextComponentString("  predicted but not there: " + falsePositives.size() + " (" + skipped
                 + " in chunks watched while generating, which /locate skips)" + describe(falsePositives)));
-        sender.sendMessage(new TextComponentString("  there but not predicted: " + misses.size() + describe(misses)));
+        int nearUnknown = misses.size() - unmatched(misses, unknownChunks, tolerance + 8).size();
+        sender.sendMessage(new TextComponentString("  there but not predicted: " + misses.size() + " (" + nearUnknown + " next to unknown chunks)" + describe(misses)));
     }
 
-    private static List<BlockPos> unmatched(List<BlockPos> positions, List<BlockPos> others) {
+    /**
+     * World#isChunkGeneratedAt looks for the region file on disk every time, which adds up over a large radius:
+     * chunks whose region has no file and that aren't loaded were never generated
+     */
+    private static boolean isGenerated(WorldServer world, int chunkX, int chunkZ, Map<Long, Boolean> regions) {
+        if (world.getChunkProvider().getLoadedChunk(chunkX, chunkZ) != null) {
+            return true;
+        }
+        boolean regionExists = regions.computeIfAbsent(ChunkPos.asLong(chunkX >> 5, chunkZ >> 5),
+                k -> new File(new File(world.getChunkSaveLocation(), "region"), "r." + (chunkX >> 5) + "." + (chunkZ >> 5) + ".mca").exists());
+        return regionExists && world.isChunkGeneratedAt(chunkX, chunkZ);
+    }
+
+    private static List<BlockPos> unmatched(List<BlockPos> positions, List<BlockPos> others, int tolerance) {
         List<BlockPos> unmatched = new ArrayList<>();
         for (BlockPos position : positions) {
             boolean matched = false;
             for (BlockPos other : others) {
-                if (Math.abs(position.getX() - other.getX()) <= VERIFY_TOLERANCE && Math.abs(position.getZ() - other.getZ()) <= VERIFY_TOLERANCE) {
+                if (Math.abs(position.getX() - other.getX()) <= tolerance && Math.abs(position.getZ() - other.getZ()) <= tolerance) {
                     matched = true;
                     break;
                 }

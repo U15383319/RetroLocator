@@ -1,23 +1,29 @@
 package com.cosmos.retrolocater.compat.prediction;
 
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.WorldProviderHell;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.WorldType;
 
 /**
- * Tinkers' Construct slime islands (SlimeIslandGenerator, overworld). Per chunk the generator draws a seed from
- * Forge's chunk random, then rolls 1 in slimeIslandsRate; the island's x and z come from that seed alone. Only its
- * height depends on terrain, so the horizontal position is exact. Neighbouring chunks only delay the island.
+ * Tinkers' Construct slime islands (SlimeIslandGenerator, surface worlds) and magma islands
+ * (MagmaSlimeIslandGenerator, the nether). Per chunk the generator draws a seed from Forge's chunk random, then
+ * rolls 1 in the island rate; the island's x and z come from that seed alone. A slime island's height depends on
+ * terrain, so only the horizontal position is exact; a magma island also needs lava where it starts.
+ * Until the chunks around it exist the island waits, so it only settles once they have generated too.
  */
-public final class TinkersSlimeIslandPrediction implements ChunkPredictor {
+public final class TinkersIslandPrediction implements ChunkPredictor {
 
-    public static final String ID = "tconstruct:SlimeIslandGenerator";
+    public static final String SLIME_ID = "tconstruct:SlimeIslandGenerator";
+    public static final String MAGMA_ID = "tconstruct:MagmaSlimeIslandGenerator";
 
     private final Reflect config;
+    private final boolean magma;
     private volatile Settings settings;
     private volatile long settingsTime;
 
-    private TinkersSlimeIslandPrediction() throws ReflectiveOperationException {
+    private TinkersIslandPrediction(boolean magma) throws ReflectiveOperationException {
+        this.magma = magma;
         config = Reflect.statics("slimeknights.tconstruct.common.config.Config");
         settings = new Settings(config);
         settingsTime = System.currentTimeMillis();
@@ -25,7 +31,8 @@ public final class TinkersSlimeIslandPrediction implements ChunkPredictor {
 
     public static void register() {
         try {
-            Predictions.register(ID, new TinkersSlimeIslandPrediction());
+            Predictions.define(SLIME_ID).settleRadius(1).register(new TinkersIslandPrediction(false));
+            Predictions.define(MAGMA_ID).settleRadius(1).register(new TinkersIslandPrediction(true));
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
             Predictions.warnUnsupported("Tinkers' Construct", e);
         }
@@ -34,23 +41,31 @@ public final class TinkersSlimeIslandPrediction implements ChunkPredictor {
     @Override
     public Prediction predict(WorldServer world, int chunkX, int chunkZ) {
         Settings settings = settings();
-        // Conditions of SlimeIslandGenerator#generate, in order
-        if (!settings.enabled || world.getWorldType() == WorldType.FLAT && !settings.inSuperflat
-                || !(settings.onlySurfaceWorlds || world.provider.isSurfaceWorld()) || settings.isBlacklisted(world.provider.getDimension())
-                || settings.rate <= 0) {
+        if (!settings.enabled || world.getWorldType() == WorldType.FLAT && !settings.inSuperflat) {
+            return Prediction.NONE;
+        }
+        // The dimension conditions of SlimeIslandGenerator#generate and MagmaSlimeIslandGenerator#generate
+        if (magma ? !(world.provider instanceof WorldProviderHell)
+                : !(settings.onlySurfaceWorlds || world.provider.isSurfaceWorld()) || settings.isBlacklisted(world.provider.getDimension())) {
+            return Prediction.NONE;
+        }
+        int rate = magma ? settings.magmaRate : settings.rate;
+        if (rate <= 0) {
             return Prediction.NONE;
         }
         ReplayRandom random = ForgeChunkRandom.forChunk(world.getSeed(), chunkX, chunkZ);
         long islandSeed = random.nextLong();
-        if (random.nextInt(settings.rate) > 0) {
+        if (random.nextInt(rate) > 0) {
             return Prediction.NONE;
         }
-        // SlimeIslandGenerator#generateIslandInChunk: the island type, then its position
+        // generateIslandInChunk: a slime island rolls its type first, then the position
         ReplayRandom island = new ReplayRandom(islandSeed);
-        island.nextInt(10);
+        if (!magma) {
+            island.nextInt(10);
+        }
         int x = chunkX * 16 + 4 + island.nextInt(8);
         int z = chunkZ * 16 + 4 + island.nextInt(8);
-        return Prediction.at(new BlockPos(x, 0, z));
+        return Prediction.at(new BlockPos(x, magma ? 32 : 0, z));
     }
 
     private Settings settings() {
@@ -71,6 +86,7 @@ public final class TinkersSlimeIslandPrediction implements ChunkPredictor {
         final boolean inSuperflat;
         final boolean onlySurfaceWorlds;
         final int rate;
+        final int magmaRate;
         final int[] blacklist;
 
         Settings(Reflect config) throws ReflectiveOperationException {
@@ -78,6 +94,7 @@ public final class TinkersSlimeIslandPrediction implements ChunkPredictor {
             inSuperflat = config.bool("genIslandsInSuperflat");
             onlySurfaceWorlds = config.bool("slimeIslandsOnlyGenerateInSurfaceWorlds");
             rate = config.integer("slimeIslandsRate");
+            magmaRate = config.integer("magmaIslandsRate");
             blacklist = config.ints("slimeIslandBlacklist");
         }
 

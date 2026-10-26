@@ -2,9 +2,12 @@ package com.cosmos.retrolocater;
 
 import com.cosmos.retrolocater.command.CommandRetroLocate;
 import com.cosmos.retrolocater.compat.RecurrentComplexCompat;
-import com.cosmos.retrolocater.compat.prediction.IceAndFireDragonCavePrediction;
+import com.cosmos.retrolocater.compat.prediction.IceAndFirePrediction;
+import com.cosmos.retrolocater.compat.prediction.MowziesMobsPrediction;
 import com.cosmos.retrolocater.compat.prediction.Predictions;
-import com.cosmos.retrolocater.compat.prediction.TinkersSlimeIslandPrediction;
+import com.cosmos.retrolocater.compat.prediction.QuarkPrediction;
+import com.cosmos.retrolocater.compat.prediction.RoguelikeDungeonPrediction;
+import com.cosmos.retrolocater.compat.prediction.TinkersIslandPrediction;
 import com.cosmos.retrolocater.locate.MapGenStructureTracker;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Config;
@@ -33,11 +36,22 @@ public class RetroLocater {
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
         RecurrentComplexCompat.init();
-        if (RetroLocaterConfig.compat.predictTinkersSlimeIslands && Loader.isModLoaded("tconstruct")) {
-            TinkersSlimeIslandPrediction.register();
-        }
-        if (RetroLocaterConfig.compat.predictIceAndFireDragonCaves && Loader.isModLoaded("iceandfire")) {
-            IceAndFireDragonCavePrediction.register();
+        if (RetroLocaterConfig.compat.predictStructures) {
+            if (Loader.isModLoaded("tconstruct")) {
+                TinkersIslandPrediction.register();
+            }
+            if (Loader.isModLoaded("iceandfire")) {
+                IceAndFirePrediction.register();
+            }
+            if (Loader.isModLoaded("quark")) {
+                QuarkPrediction.register();
+            }
+            if (Loader.isModLoaded("mowziesmobs")) {
+                MowziesMobsPrediction.register();
+            }
+            if (Loader.isModLoaded("roguelike")) {
+                RoguelikeDungeonPrediction.register();
+            }
         }
     }
 

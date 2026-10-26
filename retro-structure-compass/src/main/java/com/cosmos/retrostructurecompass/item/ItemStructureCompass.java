@@ -46,6 +46,10 @@ public class ItemStructureCompass extends Item {
      * How often a predicted target is checked against the world, in ticks
      */
     private static final int RECHECK_TICKS = 40;
+    /**
+     * A confirmed prediction can be this far from the structure that confirmed it, in blocks
+     */
+    private static final int CONFIRMED_DISTANCE = 256;
 
     public ItemStructureCompass() {
         setRegistryName(Tags.MOD_ID, "structure_compass");
@@ -115,7 +119,15 @@ public class ItemStructureCompass extends Item {
         if (status == PredictionStatus.CONTRADICTED) {
             point(player, stack, target.getStructure(), ".message.moved_on", ".message.moved_on_predicted");
         } else if (status != PredictionStatus.UNCONFIRMED) {
-            CompassTarget.write(stack, target.getStructure(), target.getDimension(), target.getPosition(), false);
+            BlockPos position = target.getPosition();
+            if (status == PredictionStatus.CONFIRMED) {
+                // The structure that generated is the one nearest to the prediction; point at where it really is
+                BlockPos recorded = RetroLocaterAPI.locateStructure((WorldServer) world, target.getStructure(), position);
+                if (recorded != null && recorded.distanceSq(position.getX(), recorded.getY(), position.getZ()) <= CONFIRMED_DISTANCE * CONFIRMED_DISTANCE) {
+                    position = recorded;
+                }
+            }
+            CompassTarget.write(stack, target.getStructure(), target.getDimension(), position, false);
             player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.confirmed", StructureNames.displayName(target.getStructure())), true);
         }
     }

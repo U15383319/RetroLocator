@@ -20,8 +20,12 @@
 - MapGenStructures that wrap another one (Recurrent Complex's hooks around vanilla structures) are attributed to the wrapped generator's mod
 - Default `disabledStructures`: Twilight Forest's `no_feature` placeholder
 - Generator and structure filters remember their results instead of matching regexes on every generation step
-- Seed-based prediction of Tinkers' Construct slime islands and Ice and Fire fire/ice dragon caves, so they are found in unexplored areas too; validated against recorded structures on fresh worlds
+- Seed-based prediction, so these are found in unexplored areas too: Tinkers' Construct slime and magma islands; Ice and Fire dragon caves and roosts, gorgon temples, siren islands, cyclops and hydra caves, pixie villages, myrmex hives and mausoleums; Quark pirate ships, archaeologist houses, nether fossils and underground biomes (each kind also on its own); Mowzie's Mobs Wroughtnaut chambers and Barakoa villages; Roguelike Dungeons. Validated against recorded structures on fresh worlds
+- `predictStructures` and `disabledPredictions` options; predictions that are right but mostly ruled out by the terrain (archaeologist houses, nether fossils, Wroughtnaut chambers, magma islands) are off by default
+- A quarter-resolution biome pass skips chunks where a predicted structure's biome can't be, so searching far for a rare one stays fast
+- Generators with a prediction count every block they place and are recorded whatever their density (sprawling villages, caves dug into the ground)
 - Chunks populated while installed are remembered, and predictions there without a recorded structure are skipped
-- `/retrolocate structure verify <id> [radius]` compares predictions with recorded structures
+- `/retrolocate structure verify <id> [radius] [dimension]` compares predictions with recorded structures
 - `/locate` marks results that are only predicted, in the player's language; `RetroLocaterAPI.predictionStatus` tells whether a position is unconfirmed, confirmed or contradicted
 - Default `disabledGenerators`: Quark speleothems and Ice and Fire roost boulders; disabled generators also hide their existing records
+- Default `forcedGenerators`: Tinkers' Construct slime and magma islands, Quark underground biomes

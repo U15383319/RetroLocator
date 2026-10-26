@@ -6,83 +6,123 @@ import com.cosmos.retrolocater.api.PredictionStatus;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
 import com.cosmos.retrolocater.locate.StructureQuery;
 import com.cosmos.retrolocater.record.StructureRecordData;
+import com.cosmos.retrolocater.record.WorldGenCapture;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldServer;
+import net.minecraft.world.biome.Biome;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Structures whose positions are predicted chunk by chunk. Each one is registered as a Retro Locater locator
- * under the same id its recorded instances have, so /locate takes whichever is nearer: a predicted one (also in
- * unexplored chunks) or a recorded one.
+ * Structures whose positions are predicted chunk by chunk. Each one is registered as a Retro Locater locator, in
+ * most cases under the same id its recorded instances have, so /locate takes whichever is nearer: a predicted one
+ * (also in unexplored chunks) or a recorded one.
  */
 public final class Predictions {
 
     /**
-     * Cached answers per structure and dimension; the answer for a chunk never changes within a world
+     * Cached answers per structure and dimension, in regions of 32 by 32 chunks; the answer for a chunk never
+     * changes within a world
      */
-    private static final int CACHE_SIZE = 1 << 20;
+    private static final int CACHED_REGIONS = 4096;
     /**
-     * A prediction and a recorded instance this close (in blocks) are the same structure
+     * By default, a prediction and a recorded instance this close (in blocks) are the same structure
      */
     public static final int MATCH_DISTANCE = 32;
 
-    private static final Map<String, ChunkPredictor> PREDICTORS = new LinkedHashMap<>();
-    private static final Map<String, Map<Long, Prediction>> CACHE = new HashMap<>();
+    private static final Map<String, Registration> PREDICTORS = new LinkedHashMap<>();
+    private static final Map<String, ChunkCache<Prediction>> CACHE = new HashMap<>();
+    private static final List<Runnable> CACHE_CLEARERS = new ArrayList<>();
 
     private Predictions() {
     }
 
-    public static synchronized void register(String id, ChunkPredictor predictor) {
-        PREDICTORS.put(id, predictor);
+    /**
+     * Starts describing a predicted structure; {@link Builder#register} makes it locatable
+     */
+    public static Builder define(String id) {
+        return new Builder(id);
+    }
+
+    private static synchronized void register(String id, Registration registration) {
+        // Recorded in full even when not predicted
+        WorldGenCapture.markKnownStructure(registration.recordedId);
+        if (RetroLocaterConfig.isPredictionDisabled(id)) {
+            return;
+        }
+        PREDICTORS.put(id, registration);
         RetroLocaterAPI.registerLocator(id, (world, origin, findUnexplored) -> locate(id, world, origin));
     }
 
     @Nullable
-    public static synchronized ChunkPredictor get(String id) {
+    public static synchronized Registration get(String id) {
         return PREDICTORS.get(id);
     }
 
     public static synchronized void clearCaches() {
         CACHE.clear();
+        CACHE_CLEARERS.forEach(Runnable::run);
+    }
+
+    /**
+     * Also clear a predictor's own cache when the world closes
+     */
+    static synchronized void onClearCaches(Runnable clear) {
+        CACHE_CLEARERS.add(clear);
     }
 
     /**
      * The prediction for one chunk, cached
      */
     public static Prediction predict(String id, WorldServer world, int chunkX, int chunkZ) {
-        ChunkPredictor predictor = get(id);
-        if (predictor == null) {
+        Registration registration = get(id);
+        if (registration == null) {
             return Prediction.NONE;
         }
-        Map<Long, Prediction> cache;
+        ChunkCache<Prediction> cache;
         synchronized (Predictions.class) {
-            cache = CACHE.computeIfAbsent(id + "@" + world.provider.getDimension(), k -> lruMap());
+            cache = CACHE.computeIfAbsent(id + "@" + world.provider.getDimension(), k -> new ChunkCache<>(Prediction.NONE, CACHED_REGIONS));
         }
-        long key = ChunkPos.asLong(chunkX, chunkZ);
-        Prediction prediction = cache.get(key);
+        Prediction prediction = cache.get(chunkX, chunkZ);
         if (prediction == null) {
-            prediction = predictor.predict(world, chunkX, chunkZ);
-            cache.put(key, prediction);
+            prediction = registration.predictor.predict(world, chunkX, chunkZ);
+            cache.put(chunkX, chunkZ, prediction);
         }
         return prediction;
     }
 
     /**
-     * Nearest predicted instance, searching square rings of chunks outwards until no closer one is possible
+     * The biome a mod sees at a position while generating there, without generating anything: the chunk's own
+     * biomes once it exists, otherwise just this one column from the biome generator (much cheaper than the
+     * 16 by 16 block World#getBiome computes and caches for an unloaded chunk).
+     */
+    public static Biome biomeAt(WorldServer world, int x, int z) {
+        BlockPos pos = new BlockPos(x, 0, z);
+        if (world.isBlockLoaded(pos)) {
+            return world.getBiome(pos);
+        }
+        return world.getBiomeProvider().getBiomes(null, x, z, 1, 1, false)[0];
+    }
+
+    /**
+     * Nearest predicted instance that hasn't generated yet, searching square rings of chunks outwards until no
+     * closer one is possible. Generated instances are left to the recorded ones, which know their real position.
      */
     @Nullable
     private static BlockPos locate(String id, WorldServer world, BlockPos origin) {
+        Registration registration = get(id);
+        if (registration == null) {
+            return null;
+        }
         long start = System.nanoTime();
         StructureRecordData records = StructureRecordData.get(world);
-        List<BlockPos> recorded = records.centersOf(id);
+        List<BlockPos> recorded = records.centersOf(registration.recordedId);
+        boolean recordedHere = registration.recordedId.equals(id);
         int originChunkX = origin.getX() >> 4;
         int originChunkZ = origin.getZ() >> 4;
         int maxRing = RetroLocaterConfig.compat.predictionSearchRadius / 16;
@@ -90,8 +130,8 @@ public final class Predictions {
         long bestDistance = Long.MAX_VALUE;
         int chunks = 0;
         for (int ring = 0; ring <= maxRing; ring++) {
-            // Every chunk in this ring is at least this far away
-            long ringDistance = Math.max(0, (ring - 1) * 16L);
+            // Every position predicted for this ring is at least this far away
+            long ringDistance = Math.max(0, (ring - 1) * 16L - registration.reach);
             if (ringDistance * ringDistance > bestDistance) {
                 break;
             }
@@ -101,14 +141,17 @@ public final class Predictions {
                         continue;
                     }
                     chunks++;
-                    BlockPos position = predict(id, world, originChunkX + dx, originChunkZ + dz).getPosition();
-                    if (position != null && !isContradicted(records, recorded, position)) {
-                        long x = position.getX() - origin.getX();
-                        long z = position.getZ() - origin.getZ();
-                        if (x * x + z * z < bestDistance) {
-                            bestDistance = x * x + z * z;
-                            best = position;
-                        }
+                    Prediction prediction = predict(id, world, originChunkX + dx, originChunkZ + dz);
+                    BlockPos position = prediction.getPosition();
+                    if (position == null || isContradicted(registration, records, recorded, prediction.getAnchor())
+                            || recordedHere && isConfirmed(registration, recorded, prediction.getAnchor())) {
+                        continue;
+                    }
+                    long x = position.getX() - origin.getX();
+                    long z = position.getZ() - origin.getZ();
+                    if (x * x + z * z < bestDistance) {
+                        bestDistance = x * x + z * z;
+                        best = position;
                     }
                 }
             }
@@ -123,31 +166,51 @@ public final class Predictions {
      */
     public static PredictionStatus status(WorldServer world, String query, BlockPos position) {
         StructureQuery parsed = StructureQuery.parse(query);
-        List<String> ids;
+        Map<String, Registration> registrations;
         synchronized (Predictions.class) {
-            ids = new ArrayList<>(PREDICTORS.keySet());
+            registrations = new LinkedHashMap<>(PREDICTORS);
         }
         StructureRecordData records = StructureRecordData.get(world);
-        for (String id : ids) {
-            if (!parsed.matches(id)) {
+        for (Map.Entry<String, Registration> entry : registrations.entrySet()) {
+            if (!parsed.matches(entry.getKey())) {
                 continue;
             }
-            BlockPos predicted = predict(id, world, position.getX() >> 4, position.getZ() >> 4).getPosition();
-            if (predicted == null || predicted.getX() != position.getX() || predicted.getZ() != position.getZ()) {
+            Registration registration = entry.getValue();
+            Prediction prediction = findPredictionAt(entry.getKey(), registration, world, position);
+            if (prediction == null) {
                 continue;
             }
-            List<BlockPos> recorded = records.centersOf(id);
-            if (isConfirmed(recorded, position)) {
+            List<BlockPos> recorded = records.centersOf(registration.recordedId);
+            if (isConfirmed(registration, recorded, prediction.getAnchor())) {
                 return PredictionStatus.CONFIRMED;
             }
-            return isContradicted(records, recorded, position) ? PredictionStatus.CONTRADICTED : PredictionStatus.UNCONFIRMED;
+            return isContradicted(registration, records, recorded, prediction.getAnchor()) ? PredictionStatus.CONTRADICTED : PredictionStatus.UNCONFIRMED;
         }
         return PredictionStatus.NOT_PREDICTED;
     }
 
-    private static boolean isConfirmed(List<BlockPos> recorded, BlockPos position) {
+    /**
+     * The prediction that put a structure at this position, looking at every chunk it could have come from
+     */
+    @Nullable
+    private static Prediction findPredictionAt(String id, Registration registration, WorldServer world, BlockPos position) {
+        int chunkReach = (registration.reach + 15) >> 4;
+        for (int dx = -chunkReach; dx <= chunkReach; dx++) {
+            for (int dz = -chunkReach; dz <= chunkReach; dz++) {
+                Prediction prediction = predict(id, world, (position.getX() >> 4) + dx, (position.getZ() >> 4) + dz);
+                BlockPos predicted = prediction.getPosition();
+                if (predicted != null && predicted.getX() == position.getX() && predicted.getZ() == position.getZ()) {
+                    return prediction;
+                }
+            }
+        }
+        return null;
+    }
+
+    public static boolean isConfirmed(Registration registration, List<BlockPos> recorded, BlockPos anchor) {
         for (BlockPos instance : recorded) {
-            if (Math.abs(instance.getX() - position.getX()) <= MATCH_DISTANCE && Math.abs(instance.getZ() - position.getZ()) <= MATCH_DISTANCE) {
+            if (Math.abs(instance.getX() - anchor.getX()) <= registration.matchDistance
+                    && Math.abs(instance.getZ() - anchor.getZ()) <= registration.matchDistance) {
                 return true;
             }
         }
@@ -155,24 +218,111 @@ public final class Predictions {
     }
 
     /**
-     * Whether Retro Locater watched the predicted chunk generate and nothing was recorded there: the mod decided
-     * against it after all (its own spacing rules, a deferred structure that never got built...).
+     * Whether Retro Locater watched the chunks the structure is decided in generate and nothing was recorded there:
+     * the mod decided against it after all (its own spacing rules, terrain, a deferred structure that never got
+     * built...).
      */
-    public static boolean isContradicted(StructureRecordData records, List<BlockPos> recorded, BlockPos position) {
-        return records.isWatched(position.getX() >> 4, position.getZ() >> 4) && !isConfirmed(recorded, position);
+    public static boolean isContradicted(Registration registration, StructureRecordData records, List<BlockPos> recorded, BlockPos anchor) {
+        return isSettled(registration, records, anchor) && !isConfirmed(registration, recorded, anchor);
     }
 
-    private static Map<Long, Prediction> lruMap() {
-        return Collections.synchronizedMap(new LinkedHashMap<Long, Prediction>(16, 0.75F, true) {
-            @Override
-            protected boolean removeEldestEntry(Map.Entry<Long, Prediction> eldest) {
-                return size() > CACHE_SIZE;
+    /**
+     * Whether every chunk the structure waits for has generated while Retro Locater watched
+     */
+    public static boolean isSettled(Registration registration, StructureRecordData records, BlockPos anchor) {
+        int radius = registration.settleRadius;
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                if (!records.isWatched((anchor.getX() >> 4) + dx, (anchor.getZ() >> 4) + dz)) {
+                    return false;
+                }
             }
-        });
+        }
+        return true;
     }
 
     static void warnUnsupported(String mod, Throwable e) {
         RetroLocater.LOGGER.warn("Unsupported {} version, its structures can only be found where they already generated", mod, e);
+    }
+
+    /**
+     * How a predicted structure is matched with the instances recorded when it really generates
+     */
+    public static final class Registration {
+
+        private final String recordedId;
+        private final int matchDistance;
+        private final int reach;
+        private final int settleRadius;
+        private final ChunkPredictor predictor;
+
+        private Registration(Builder builder, ChunkPredictor predictor) {
+            recordedId = builder.recordedId;
+            matchDistance = builder.matchDistance;
+            reach = builder.reach;
+            settleRadius = builder.settleRadius;
+            this.predictor = predictor;
+        }
+
+        public String getRecordedId() {
+            return recordedId;
+        }
+
+        public int getMatchDistance() {
+            return matchDistance;
+        }
+
+    }
+
+    public static final class Builder {
+
+        private final String id;
+        private String recordedId;
+        private int matchDistance = MATCH_DISTANCE;
+        private int reach;
+        private int settleRadius;
+
+        private Builder(String id) {
+            this.id = id;
+            recordedId = id;
+        }
+
+        /**
+         * The id the structure's instances are recorded under when they generate, if it isn't the same
+         */
+        public Builder recordedAs(String recordedId) {
+            this.recordedId = recordedId;
+            return this;
+        }
+
+        /**
+         * How far (in blocks) a recorded instance's center can be from the prediction's anchor
+         */
+        public Builder matchDistance(int matchDistance) {
+            this.matchDistance = matchDistance;
+            return this;
+        }
+
+        /**
+         * How far (in blocks) a predicted position can be from the chunk it was predicted for
+         */
+        public Builder reach(int reach) {
+            this.reach = reach;
+            return this;
+        }
+
+        /**
+         * How many chunks around its anchor must have generated before a missing structure counts as not there
+         */
+        public Builder settleRadius(int settleRadius) {
+            this.settleRadius = settleRadius;
+            return this;
+        }
+
+        public void register(ChunkPredictor predictor) {
+            Predictions.register(id, new Registration(this, predictor));
+        }
+
     }
 
 }

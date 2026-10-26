@@ -3,9 +3,9 @@ package com.cosmos.retrolocater.compat.prediction;
 import java.util.Random;
 
 /**
- * A java.util.Random whose state can be copied, so a prediction can look ahead at the next rolls without
- * consuming them. Uses the same generator as java.util.Random, so every method returns exactly what a
- * java.util.Random with the same seed would.
+ * A java.util.Random for replaying a mod's rolls. Uses the same generator, so every method returns exactly what a
+ * java.util.Random with the same seed would, but keeps its state in a plain field instead of an atomic one:
+ * predictions create one or more for every chunk they look at, and never share them between threads.
  */
 public final class ReplayRandom extends Random {
 
@@ -17,22 +17,6 @@ public final class ReplayRandom extends Random {
 
     public ReplayRandom(long seed) {
         super(seed);
-    }
-
-    private ReplayRandom(ReplayRandom other) {
-        super(0);
-        state = other.state;
-    }
-
-    public ReplayRandom copy() {
-        return new ReplayRandom(this);
-    }
-
-    /**
-     * Skips one roll of nextInt with a bound that is not a power of two, which nearly always uses one step
-     */
-    public void skip() {
-        next(31);
     }
 
     @Override
