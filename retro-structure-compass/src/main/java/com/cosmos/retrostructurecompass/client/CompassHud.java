@@ -40,6 +40,9 @@ public class CompassHud {
 
     private static void addLines(List<String> lines, CompassTarget target, EntityPlayerSP player) {
         lines.add(StructureNames.displayName(target.getStructure()));
+        if (target.isPredicted()) {
+            lines.add(I18n.format(Tags.MOD_ID + ".tooltip.predicted"));
+        }
         BlockPos position = target.getPosition();
         if (position == null) {
             lines.add(I18n.format(Tags.MOD_ID + ".tooltip.not_found"));

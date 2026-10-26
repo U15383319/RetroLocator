@@ -1,5 +1,6 @@
 package com.cosmos.retrostructurecompass.item;
 
+import com.cosmos.retrolocater.api.PredictionStatus;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
 import com.cosmos.retrolocater.api.StructureEntry;
 import com.cosmos.retrostructurecompass.RetroStructureCompass;
@@ -9,6 +10,7 @@ import com.cosmos.retrostructurecompass.network.MessageOpenCompass;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.creativetab.CreativeTabs;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.Item;
@@ -40,6 +42,10 @@ public class ItemStructureCompass extends Item {
     private static final int MAX_ID_LENGTH = 256;
     private static final String TELEPORT_COMMAND = "tp";
     private static final int TELEPORT_PERMISSION = 2;
+    /**
+     * How often a predicted target is checked against the world, in ticks
+     */
+    private static final int RECHECK_TICKS = 40;
 
     public ItemStructureCompass() {
         setRegistryName(Tags.MOD_ID, "structure_compass");
@@ -69,15 +75,48 @@ public class ItemStructureCompass extends Item {
         if (!(stack.getItem() instanceof ItemStructureCompass) || structure.isEmpty() || structure.length() > MAX_ID_LENGTH) {
             return;
         }
+        point(player, stack, structure, ".message.found", ".message.found_predicted");
+    }
+
+    /**
+     * Searches from the player's position and stores the result, then tells the player with one of two messages
+     * depending on whether the result is certain or only predicted.
+     */
+    private static void point(EntityPlayerMP player, ItemStack stack, String structure, String foundKey, String predictedKey) {
         WorldServer world = player.getServerWorld();
         BlockPos position = RetroLocaterAPI.locateStructure(world, structure, player.getPosition());
-        CompassTarget.write(stack, structure, world.provider.getDimension(), position);
+        boolean predicted = position != null && RetroLocaterAPI.predictionStatus(world, structure, position) == PredictionStatus.UNCONFIRMED;
+        CompassTarget.write(stack, structure, world.provider.getDimension(), position, predicted);
         String name = StructureNames.displayName(structure);
         if (position == null) {
             player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.not_found", name), true);
         } else {
             int distance = (int) Math.sqrt(player.getDistanceSq(position.getX() + 0.5, player.posY, position.getZ() + 0.5));
-            player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.found", name, distance), true);
+            player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + (predicted ? predictedKey : foundKey), name, distance), true);
+        }
+    }
+
+    /**
+     * Every couple of seconds, a compass pointing at a predicted position checks whether the chunks there have
+     * generated meanwhile: if the structure appeared the target is confirmed, if it didn't the compass moves on
+     * to the next nearest one.
+     */
+    @Override
+    public void onUpdate(ItemStack stack, World world, Entity entity, int slot, boolean isSelected) {
+        if (world.isRemote || !(entity instanceof EntityPlayerMP) || world.getTotalWorldTime() % RECHECK_TICKS != 0) {
+            return;
+        }
+        CompassTarget target = CompassTarget.read(stack);
+        if (target == null || !target.isPredicted() || target.getPosition() == null || target.getDimension() != world.provider.getDimension()) {
+            return;
+        }
+        EntityPlayerMP player = (EntityPlayerMP) entity;
+        PredictionStatus status = RetroLocaterAPI.predictionStatus((WorldServer) world, target.getStructure(), target.getPosition());
+        if (status == PredictionStatus.CONTRADICTED) {
+            point(player, stack, target.getStructure(), ".message.moved_on", ".message.moved_on_predicted");
+        } else if (status != PredictionStatus.UNCONFIRMED) {
+            CompassTarget.write(stack, target.getStructure(), target.getDimension(), target.getPosition(), false);
+            player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.confirmed", StructureNames.displayName(target.getStructure())), true);
         }
     }
 
@@ -132,6 +171,9 @@ public class ItemStructureCompass extends Item {
         CompassTarget target = CompassTarget.read(stack);
         if (target != null) {
             tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.target", StructureNames.displayName(target.getStructure())));
+            if (target.isPredicted()) {
+                tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.predicted"));
+            }
             if (target.getPosition() == null) {
                 tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.not_found"));
             } else if (world != null && world.provider.getDimension() != target.getDimension()) {
