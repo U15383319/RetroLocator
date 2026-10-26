@@ -153,7 +153,8 @@ public class GuiStructureCompass extends GuiScreen {
         String filter = search.getText().trim().toLowerCase(Locale.ROOT);
         shown.clear();
         for (Row row : rows) {
-            if (filter.isEmpty() || row.name.toLowerCase(Locale.ROOT).contains(filter) || row.id.toLowerCase(Locale.ROOT).contains(filter)
+            if (filter.isEmpty() || row.name.toLowerCase(Locale.ROOT).contains(filter) || row.derivedName.toLowerCase(Locale.ROOT).contains(filter)
+                    || row.id.toLowerCase(Locale.ROOT).contains(filter)
                     || row.modName.toLowerCase(Locale.ROOT).contains(filter)) {
                 shown.add(row);
             }
@@ -179,12 +180,14 @@ public class GuiStructureCompass extends GuiScreen {
 
         final String id;
         final String name;
+        final String derivedName;
         final String modName;
         final boolean unexplored;
 
         Row(MessageOpenCompass.Entry entry) {
             id = entry.getId();
-            name = StructureNames.displayName(id);
+            name = ClientStructureNames.displayName(id);
+            derivedName = StructureNames.derivedName(id);
             String namespace = StructureNames.namespace(id);
             ModContainer mod = Loader.instance().getIndexedModList().get(namespace);
             modName = mod != null ? mod.getName() : namespace;

@@ -26,7 +26,12 @@ Minecraft 1.12.2 的结构罗盘：选一种结构，指针就指向离你最近
   - 罗盘每 2 秒检查一次：那片区域生成后，结构真的出现了就改为“已确认”，并改指它真正的位置（Roguelike 地牢的实际位置可能离预测点上百格）；没出现就**自动改指下一个**，并提示“没有在那里生成，已改为指向下一个”。
 - 没有目标、目标在其他维度、或者没找到时，指针像在下界的普通指南针一样乱转。
 - 列表里标着“仅限已探索区域”的结构是 Retro Locater 在生成时记录下来的，只能找到已经生成过的区块里的；没有这个标记的是按种子推算的，没去过的地方也能找到。
-- 结构名是从 id 推出来的可读名称，例如 `iceandfire:WorldGenFireDragonCave` 显示为 “Fire Dragon Cave”，下面一行灰字是模组名和完整 id。
+- **结构名**：列表、物品提示、左上角和快捷栏提示都显示可读的名称，下面一行灰字是模组名和完整 id。
+  - 名称来自语言文件里的 `structure.<结构 id>` 键，跟着游戏语言走。已经收录了原版、冰与火、Quark、Mowzie's Mobs、Roguelike Dungeons、匠魂、暮色森林和 Recurrent Complex 自带结构的中英文名称，例如 `structure.iceandfire:WorldGenFireDragonCave=火龙洞穴`。
+  - 没有收录的结构，名称从 id 推出来：去掉 `WorldGen`、`Generator` 这类词，再按大小写拆成单词，例如 `somemod:WorldGenRuinedTower` 显示为 “Ruined Tower”。
+  - 搜索框同时匹配显示的名称、推出来的英文名称、模组名和 id，所以中文界面下输入英文也能搜到。
+  - **自己起名或改名**：做一个资源包，在 `assets/retrostructurecompass/lang/zh_cn.lang`（或 `en_us.lang`）里写需要的 `structure.<id>=名称` 行即可，只写要改的那几行，游戏会和自带的合并，资源包里的优先。结构 id 可以在列表的灰字里或用 `/retrolocate structure list` 查到。
+  - 快捷栏提示是服务器发的：服务器自带的英文语言文件里有这个键时，发给客户端的是键，由每个玩家按自己的语言显示；没有时（比如只在客户端资源包里起的名字）发推出来的名称。
 
 ### 实现
 

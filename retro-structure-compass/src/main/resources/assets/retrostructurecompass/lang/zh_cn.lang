@@ -21,3 +21,158 @@ retrostructurecompass.tooltip.use=右键选择要寻找的结构
 retrostructurecompass.hud.distance=距离 %s 格
 retrostructurecompass.hud.position=坐标：%s, %s
 retrostructurecompass.gui.teleport=传送
+
+# Structure names: structure.<structure id>=name. Structures without one get a name derived from the id.
+
+# Minecraft
+structure.minecraft:Village=村庄
+structure.minecraft:Stronghold=要塞
+structure.minecraft:Mineshaft=废弃矿井
+structure.minecraft:Temple=神殿（沙漠神殿、丛林神殿、女巫小屋或雪屋）
+structure.minecraft:Monument=海底神殿
+structure.minecraft:Mansion=林地府邸
+structure.minecraft:Fortress=下界要塞
+structure.minecraft:EndCity=末地城
+
+# Ice and Fire
+structure.iceandfire:WorldGenFireDragonCave=火龙洞穴
+structure.iceandfire:WorldGenIceDragonCave=冰龙洞穴
+structure.iceandfire:WorldGenFireDragonRoosts=火龙巢
+structure.iceandfire:WorldGenIceDragonRoosts=冰龙巢
+structure.iceandfire:WorldGenGorgonTemple=蛇发女妖神殿
+structure.iceandfire:gorgon_temple=蛇发女妖神殿
+structure.iceandfire:WorldGenSirenIsland=塞壬岛
+structure.iceandfire:WorldGenCyclopsCave=独眼巨人洞穴
+structure.iceandfire:MapGenPixieVillage=小精灵村庄
+structure.iceandfire:MapGenSnowVillage=雪村
+structure.iceandfire:WorldGenMyrmexHive=巨蚁巢穴
+structure.iceandfire:WorldGenMausoleum=陵墓
+structure.iceandfire:WorldGenHydraCave=九头蛇洞穴
+
+# Quark
+structure.quark:PirateShipGenerator=海盗船
+structure.quark:pirate_ship=海盗船
+structure.quark:archaeologist_house=考古学家小屋
+structure.quark:ArchaeologistHouseGenerator=考古学家小屋
+structure.quark:NetherFossilGenerator=下界化石
+structure.quark:ObsidianSpikeGenerator=黑曜石尖刺
+structure.quark:VariedDungeons=变种地牢
+structure.quark:dungeon_0=变种地牢（样式 0）
+structure.quark:dungeon_1=变种地牢（样式 1）
+structure.quark:dungeon_2=变种地牢（样式 2）
+structure.quark:dungeon_3=变种地牢（样式 3）
+structure.quark:dungeon_4=变种地牢（样式 4）
+structure.quark:dungeon_5=变种地牢（样式 5）
+structure.quark:dungeon_6=变种地牢（样式 6）
+structure.quark:dungeon_7=变种地牢（样式 7）
+structure.quark:dungeon_8=变种地牢（样式 8）
+structure.quark:dungeon_9=变种地牢（样式 9）
+structure.quark:SakuraTreeGenerator=樱花树
+structure.quark:UndergroundBiomes=地下群系（任意）
+structure.quark:UndergroundBiomeLush=地下群系：繁茂
+structure.quark:UndergroundBiomeSandstone=地下群系：砂岩
+structure.quark:UndergroundBiomeSlime=地下群系：史莱姆
+structure.quark:UndergroundBiomePrismarine=地下群系：海晶石
+structure.quark:UndergroundBiomeSpiderNest=地下群系：蜘蛛巢
+structure.quark:UndergroundBiomeOvergrown=地下群系：杂草丛生
+structure.quark:UndergroundBiomeIcy=地下群系：冰冻
+structure.quark:UndergroundBiomeLava=地下群系：熔岩
+structure.quark:UndergroundBiomeGlowshroom=地下群系：荧光菇
+
+# Mowzie's Mobs
+structure.mowziesmobs:MowzieWorldGenerator=铁魔像房间
+structure.mowziesmobs:ServerEventHandler=巴拉科亚村庄
+
+# Roguelike Dungeons
+structure.roguelike:DungeonGenerator=Roguelike 地牢
+
+# Tinkers' Construct
+structure.tconstruct:SlimeIslandGenerator=粘液岛
+structure.tconstruct:MagmaSlimeIslandGenerator=岩浆粘液岛
+
+# The Twilight Forest
+structure.twilightforest:naga_courtyard=娜迦庭院
+structure.twilightforest:lich_tower=巫妖塔
+structure.twilightforest:labyrinth=迷宫
+structure.twilightforest:hydra_lair=九头蛇巢穴
+structure.twilightforest:knight_stronghold=骑士要塞
+structure.twilightforest:dark_tower=黑暗之塔
+structure.twilightforest:yeti_lairs=雪怪洞穴
+structure.twilightforest:ice_tower=极光宫殿
+structure.twilightforest:troll_lairs=巨魔洞穴
+structure.twilightforest:final_castle=最终城堡
+structure.twilightforest:hedge_maze=树篱迷宫
+structure.twilightforest:mushroom_tower=蘑菇塔
+structure.twilightforest:quest_grove=任务树林
+structure.twilightforest:small_hollow_hill=小型空心山丘
+structure.twilightforest:medium_hollow_hill=中型空心山丘
+structure.twilightforest:large_hollow_hill=大型空心山丘
+structure.twilightforest:TFHollowTree=空心树
+
+# Recurrent Complex
+structure.reccomplex:BlazeSpawnerCrystal=烈焰人刷怪笼晶簇
+structure.reccomplex:BrickHenge=砖石阵
+structure.reccomplex:ClayWaterMound=黏土水丘
+structure.reccomplex:ClayWaterMound1=黏土水丘 1
+structure.reccomplex:DesertBeacon=沙漠信标
+structure.reccomplex:DesertHut=沙漠小屋
+structure.reccomplex:DinosaurSkeleton=恐龙骨架
+structure.reccomplex:DinosaurSkull=恐龙头骨
+structure.reccomplex:ElvenPond=精灵池塘
+structure.reccomplex:FallenPalmTree=倒下的棕榈树
+structure.reccomplex:IceThorn=冰刺
+structure.reccomplex:IceThorn3=冰刺 3
+structure.reccomplex:JokerTower=小丑塔
+structure.reccomplex:MeteorSite=陨石坑
+structure.reccomplex:MysticalTree1=神秘之树 1
+structure.reccomplex:OldWatchtower=旧瞭望塔
+structure.reccomplex:ShrineSmallAir=小型风之神龛
+structure.reccomplex:ShrineSmallEarth=小型土之神龛
+structure.reccomplex:ShrineSmallFire=小型火之神龛
+structure.reccomplex:ShrineSmallWater=小型水之神龛
+structure.reccomplex:SmallAbandonedMine=小型废弃矿井
+structure.reccomplex:SmallAbandonedOutpost=小型废弃哨站
+structure.reccomplex:SmallFortRuinsJapanese=小型日式堡垒遗迹
+structure.reccomplex:SmallWoodenCottage=小木屋
+structure.reccomplex:SmallWoodenCottage1=小木屋 1
+structure.reccomplex:SmallWoodenCottage2=小木屋 2
+structure.reccomplex:SpiderPit=蜘蛛坑
+structure.reccomplex:StoneBoulder=巨石
+structure.reccomplex:StoneIceBoulder=冰石巨石
+structure.reccomplex:StoneIceBoulder1=冰石巨石 1
+structure.reccomplex:StoneLeafMound=石叶丘
+structure.reccomplex:StonePlantBoulder=长草的巨石
+structure.reccomplex:StonePlantMound=长草的石丘
+structure.reccomplex:StonePlantMound1=长草的石丘 1
+structure.reccomplex:StonePlantMound2=长草的石丘 2
+structure.reccomplex:StonePlantMound3=长草的石丘 3
+structure.reccomplex:StonePlantMound4=长草的石丘 4
+structure.reccomplex:StoneMaze=石迷宫
+structure.reccomplex:StoneMazeSmall=小型石迷宫
+structure.reccomplex:StoneMazeEndChest=石迷宫：宝箱室
+structure.reccomplex:StoneMazeFountain=石迷宫：喷泉
+structure.reccomplex:StoneMazeLitRoom=石迷宫：明亮房间
+structure.reccomplex:StoneMazePath=石迷宫：通道
+structure.reccomplex:StoneMazePathBig=石迷宫：宽通道
+structure.reccomplex:StoneMazeShootingRange=石迷宫：射击场
+structure.reccomplex:StoneMazeSpiderRoom=石迷宫：蜘蛛房
+structure.reccomplex:StoneMazeStudy=石迷宫：书房
+structure.reccomplex:UndergroundCrypt=地下墓穴
+structure.reccomplex:UndergroundCultChamber=地下邪教密室
+structure.reccomplex:UndergroundTreeoid=地下树洞
+structure.reccomplex:VillageForgeLarge=村庄：大铁匠铺
+structure.reccomplex:VillageGuardTower=村庄：守卫塔
+structure.reccomplex:VillageHouseRich1=村庄：富人房 1
+structure.reccomplex:VillageInn=村庄：旅店
+structure.reccomplex:VillageMarketplace=村庄：集市
+structure.reccomplex:VillageTriplets=村庄：三连屋
+structure.reccomplex:VillageWoodMill=村庄：锯木厂
+structure.reccomplex:VillageSavannaChandlery=热带草原村庄：蜡烛铺
+structure.reccomplex:VillageSavannaGlassworks=热带草原村庄：玻璃工坊
+structure.reccomplex:VillageSavannaKitchen=热带草原村庄：厨房
+structure.reccomplex:VillageSavannaLibrary=热带草原村庄：图书馆
+structure.reccomplex:VillageSavannaStonemason=热带草原村庄：石匠铺
+structure.reccomplex:VillageSavannaTannery=热带草原村庄：制革铺
+structure.reccomplex:WoodThorn=木刺
+structure.reccomplex:WoodThornBig=大木刺
+structure.reccomplex:WoodWallRemains=木墙残骸

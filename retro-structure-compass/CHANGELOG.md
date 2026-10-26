@@ -8,4 +8,6 @@
 - Target, coordinates and distance in the tooltip and in the top left corner while held
 - Teleport button for players allowed to use /tp: runs /tp as the player to the compass's target, landing on the surface (water included) or, without a sky, in the highest air pocket below the roof
 - Predicted targets are marked as possibly absent; once the area generates the compass confirms them, pointing at where the structure really is, or moves on to the next one by itself
+- Structure names from lang keys (`structure.<structure id>`), with English and Chinese names for vanilla, Ice and Fire, Quark, Mowzie's Mobs, Roguelike Dungeons, Tinkers' Construct, the Twilight Forest and Recurrent Complex's own structures; resource packs can add or change them, and other structures get a name derived from their id
+- The structure search also matches the derived English names
 - English and Chinese translations

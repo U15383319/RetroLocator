@@ -21,3 +21,158 @@ retrostructurecompass.tooltip.use=Right-click to choose a structure
 retrostructurecompass.hud.distance=%s blocks away
 retrostructurecompass.hud.position=Coordinates: %s, %s
 retrostructurecompass.gui.teleport=Teleport
+
+# Structure names: structure.<structure id>=name. Structures without one get a name derived from the id.
+
+# Minecraft
+structure.minecraft:Village=Village
+structure.minecraft:Stronghold=Stronghold
+structure.minecraft:Mineshaft=Mineshaft
+structure.minecraft:Temple=Temple (desert, jungle, witch hut or igloo)
+structure.minecraft:Monument=Ocean Monument
+structure.minecraft:Mansion=Woodland Mansion
+structure.minecraft:Fortress=Nether Fortress
+structure.minecraft:EndCity=End City
+
+# Ice and Fire
+structure.iceandfire:WorldGenFireDragonCave=Fire Dragon Cave
+structure.iceandfire:WorldGenIceDragonCave=Ice Dragon Cave
+structure.iceandfire:WorldGenFireDragonRoosts=Fire Dragon Roost
+structure.iceandfire:WorldGenIceDragonRoosts=Ice Dragon Roost
+structure.iceandfire:WorldGenGorgonTemple=Gorgon Temple
+structure.iceandfire:gorgon_temple=Gorgon Temple
+structure.iceandfire:WorldGenSirenIsland=Siren Island
+structure.iceandfire:WorldGenCyclopsCave=Cyclops Cave
+structure.iceandfire:MapGenPixieVillage=Pixie Village
+structure.iceandfire:MapGenSnowVillage=Snow Village
+structure.iceandfire:WorldGenMyrmexHive=Myrmex Hive
+structure.iceandfire:WorldGenMausoleum=Mausoleum
+structure.iceandfire:WorldGenHydraCave=Hydra Cave
+
+# Quark
+structure.quark:PirateShipGenerator=Pirate Ship
+structure.quark:pirate_ship=Pirate Ship
+structure.quark:archaeologist_house=Archaeologist House
+structure.quark:ArchaeologistHouseGenerator=Archaeologist House
+structure.quark:NetherFossilGenerator=Nether Fossil
+structure.quark:ObsidianSpikeGenerator=Obsidian Spike
+structure.quark:VariedDungeons=Varied Dungeon
+structure.quark:dungeon_0=Varied Dungeon (style 0)
+structure.quark:dungeon_1=Varied Dungeon (style 1)
+structure.quark:dungeon_2=Varied Dungeon (style 2)
+structure.quark:dungeon_3=Varied Dungeon (style 3)
+structure.quark:dungeon_4=Varied Dungeon (style 4)
+structure.quark:dungeon_5=Varied Dungeon (style 5)
+structure.quark:dungeon_6=Varied Dungeon (style 6)
+structure.quark:dungeon_7=Varied Dungeon (style 7)
+structure.quark:dungeon_8=Varied Dungeon (style 8)
+structure.quark:dungeon_9=Varied Dungeon (style 9)
+structure.quark:SakuraTreeGenerator=Sakura Tree
+structure.quark:UndergroundBiomes=Underground Biome (any)
+structure.quark:UndergroundBiomeLush=Underground Biome: Lush
+structure.quark:UndergroundBiomeSandstone=Underground Biome: Sandstone
+structure.quark:UndergroundBiomeSlime=Underground Biome: Slime
+structure.quark:UndergroundBiomePrismarine=Underground Biome: Prismarine
+structure.quark:UndergroundBiomeSpiderNest=Underground Biome: Spider Nest
+structure.quark:UndergroundBiomeOvergrown=Underground Biome: Overgrown
+structure.quark:UndergroundBiomeIcy=Underground Biome: Icy
+structure.quark:UndergroundBiomeLava=Underground Biome: Lava
+structure.quark:UndergroundBiomeGlowshroom=Underground Biome: Glowshroom
+
+# Mowzie's Mobs
+structure.mowziesmobs:MowzieWorldGenerator=Ferrous Wroughtnaut Chamber
+structure.mowziesmobs:ServerEventHandler=Barakoa Village
+
+# Roguelike Dungeons
+structure.roguelike:DungeonGenerator=Roguelike Dungeon
+
+# Tinkers' Construct
+structure.tconstruct:SlimeIslandGenerator=Slime Island
+structure.tconstruct:MagmaSlimeIslandGenerator=Magma Slime Island
+
+# The Twilight Forest
+structure.twilightforest:naga_courtyard=Naga Courtyard
+structure.twilightforest:lich_tower=Lich Tower
+structure.twilightforest:labyrinth=Labyrinth
+structure.twilightforest:hydra_lair=Hydra Lair
+structure.twilightforest:knight_stronghold=Knight Stronghold
+structure.twilightforest:dark_tower=Dark Tower
+structure.twilightforest:yeti_lairs=Yeti Lair
+structure.twilightforest:ice_tower=Aurora Palace
+structure.twilightforest:troll_lairs=Troll Caves
+structure.twilightforest:final_castle=Final Castle
+structure.twilightforest:hedge_maze=Hedge Maze
+structure.twilightforest:mushroom_tower=Mushroom Tower
+structure.twilightforest:quest_grove=Quest Grove
+structure.twilightforest:small_hollow_hill=Small Hollow Hill
+structure.twilightforest:medium_hollow_hill=Medium Hollow Hill
+structure.twilightforest:large_hollow_hill=Large Hollow Hill
+structure.twilightforest:TFHollowTree=Hollow Tree
+
+# Recurrent Complex
+structure.reccomplex:BlazeSpawnerCrystal=Blaze Spawner Crystal
+structure.reccomplex:BrickHenge=Brick Henge
+structure.reccomplex:ClayWaterMound=Clay Water Mound
+structure.reccomplex:ClayWaterMound1=Clay Water Mound 1
+structure.reccomplex:DesertBeacon=Desert Beacon
+structure.reccomplex:DesertHut=Desert Hut
+structure.reccomplex:DinosaurSkeleton=Dinosaur Skeleton
+structure.reccomplex:DinosaurSkull=Dinosaur Skull
+structure.reccomplex:ElvenPond=Elven Pond
+structure.reccomplex:FallenPalmTree=Fallen Palm Tree
+structure.reccomplex:IceThorn=Ice Thorn
+structure.reccomplex:IceThorn3=Ice Thorn 3
+structure.reccomplex:JokerTower=Joker Tower
+structure.reccomplex:MeteorSite=Meteor Site
+structure.reccomplex:MysticalTree1=Mystical Tree 1
+structure.reccomplex:OldWatchtower=Old Watchtower
+structure.reccomplex:ShrineSmallAir=Small Air Shrine
+structure.reccomplex:ShrineSmallEarth=Small Earth Shrine
+structure.reccomplex:ShrineSmallFire=Small Fire Shrine
+structure.reccomplex:ShrineSmallWater=Small Water Shrine
+structure.reccomplex:SmallAbandonedMine=Small Abandoned Mine
+structure.reccomplex:SmallAbandonedOutpost=Small Abandoned Outpost
+structure.reccomplex:SmallFortRuinsJapanese=Small Japanese Fort Ruins
+structure.reccomplex:SmallWoodenCottage=Small Wooden Cottage
+structure.reccomplex:SmallWoodenCottage1=Small Wooden Cottage 1
+structure.reccomplex:SmallWoodenCottage2=Small Wooden Cottage 2
+structure.reccomplex:SpiderPit=Spider Pit
+structure.reccomplex:StoneBoulder=Stone Boulder
+structure.reccomplex:StoneIceBoulder=Stone and Ice Boulder
+structure.reccomplex:StoneIceBoulder1=Stone and Ice Boulder 1
+structure.reccomplex:StoneLeafMound=Stone Leaf Mound
+structure.reccomplex:StonePlantBoulder=Overgrown Boulder
+structure.reccomplex:StonePlantMound=Overgrown Stone Mound
+structure.reccomplex:StonePlantMound1=Overgrown Stone Mound 1
+structure.reccomplex:StonePlantMound2=Overgrown Stone Mound 2
+structure.reccomplex:StonePlantMound3=Overgrown Stone Mound 3
+structure.reccomplex:StonePlantMound4=Overgrown Stone Mound 4
+structure.reccomplex:StoneMaze=Stone Maze
+structure.reccomplex:StoneMazeSmall=Small Stone Maze
+structure.reccomplex:StoneMazeEndChest=Stone Maze: Treasure Room
+structure.reccomplex:StoneMazeFountain=Stone Maze: Fountain
+structure.reccomplex:StoneMazeLitRoom=Stone Maze: Lit Room
+structure.reccomplex:StoneMazePath=Stone Maze: Path
+structure.reccomplex:StoneMazePathBig=Stone Maze: Big Path
+structure.reccomplex:StoneMazeShootingRange=Stone Maze: Shooting Range
+structure.reccomplex:StoneMazeSpiderRoom=Stone Maze: Spider Room
+structure.reccomplex:StoneMazeStudy=Stone Maze: Study
+structure.reccomplex:UndergroundCrypt=Underground Crypt
+structure.reccomplex:UndergroundCultChamber=Underground Cult Chamber
+structure.reccomplex:UndergroundTreeoid=Underground Treeoid
+structure.reccomplex:VillageForgeLarge=Village: Large Forge
+structure.reccomplex:VillageGuardTower=Village: Guard Tower
+structure.reccomplex:VillageHouseRich1=Village: Rich House 1
+structure.reccomplex:VillageInn=Village: Inn
+structure.reccomplex:VillageMarketplace=Village: Marketplace
+structure.reccomplex:VillageTriplets=Village: Triplet Houses
+structure.reccomplex:VillageWoodMill=Village: Wood Mill
+structure.reccomplex:VillageSavannaChandlery=Savanna Village: Chandlery
+structure.reccomplex:VillageSavannaGlassworks=Savanna Village: Glassworks
+structure.reccomplex:VillageSavannaKitchen=Savanna Village: Kitchen
+structure.reccomplex:VillageSavannaLibrary=Savanna Village: Library
+structure.reccomplex:VillageSavannaStonemason=Savanna Village: Stonemason
+structure.reccomplex:VillageSavannaTannery=Savanna Village: Tannery
+structure.reccomplex:WoodThorn=Wood Thorn
+structure.reccomplex:WoodThornBig=Big Wood Thorn
+structure.reccomplex:WoodWallRemains=Wooden Wall Remains

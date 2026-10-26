@@ -6,6 +6,7 @@ import com.cosmos.retrolocater.api.StructureEntry;
 import com.cosmos.retrostructurecompass.RetroStructureCompass;
 import com.cosmos.retrostructurecompass.StructureNames;
 import com.cosmos.retrostructurecompass.Tags;
+import com.cosmos.retrostructurecompass.client.ClientStructureNames;
 import com.cosmos.retrostructurecompass.network.MessageOpenCompass;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
@@ -19,6 +20,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
@@ -91,7 +93,7 @@ public class ItemStructureCompass extends Item {
         BlockPos position = RetroLocaterAPI.locateStructure(world, structure, player.getPosition());
         boolean predicted = position != null && RetroLocaterAPI.predictionStatus(world, structure, position) == PredictionStatus.UNCONFIRMED;
         CompassTarget.write(stack, structure, world.provider.getDimension(), position, predicted);
-        String name = StructureNames.displayName(structure);
+        ITextComponent name = StructureNames.component(structure);
         if (position == null) {
             player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.not_found", name), true);
         } else {
@@ -128,7 +130,7 @@ public class ItemStructureCompass extends Item {
                 }
             }
             CompassTarget.write(stack, target.getStructure(), target.getDimension(), position, false);
-            player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.confirmed", StructureNames.displayName(target.getStructure())), true);
+            player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.confirmed", StructureNames.component(target.getStructure())), true);
         }
     }
 
@@ -182,7 +184,7 @@ public class ItemStructureCompass extends Item {
     public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag) {
         CompassTarget target = CompassTarget.read(stack);
         if (target != null) {
-            tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.target", StructureNames.displayName(target.getStructure())));
+            tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.target", ClientStructureNames.displayName(target.getStructure())));
             if (target.isPredicted()) {
                 tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.predicted"));
             }

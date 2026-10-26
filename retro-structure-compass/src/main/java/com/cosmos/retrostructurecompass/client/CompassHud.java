@@ -1,7 +1,6 @@
 package com.cosmos.retrostructurecompass.client;
 
 import com.cosmos.retrostructurecompass.RetroStructureCompassConfig;
-import com.cosmos.retrostructurecompass.StructureNames;
 import com.cosmos.retrostructurecompass.Tags;
 import com.cosmos.retrostructurecompass.item.CompassTarget;
 import com.cosmos.retrostructurecompass.item.ItemStructureCompass;
@@ -39,7 +38,7 @@ public class CompassHud {
     }
 
     private static void addLines(List<String> lines, CompassTarget target, EntityPlayerSP player) {
-        lines.add(StructureNames.displayName(target.getStructure()));
+        lines.add(ClientStructureNames.displayName(target.getStructure()));
         if (target.isPredicted()) {
             lines.add(I18n.format(Tags.MOD_ID + ".tooltip.predicted"));
         }
