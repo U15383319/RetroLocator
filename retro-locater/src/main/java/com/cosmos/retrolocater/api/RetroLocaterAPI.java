@@ -4,6 +4,7 @@ import com.cosmos.retrolocater.compat.prediction.PredictionConfirmer;
 import com.cosmos.retrolocater.compat.prediction.Predictions;
 import com.cosmos.retrolocater.locate.StructureLocateHandler;
 import com.cosmos.retrolocater.record.StructureRecorder;
+import net.minecraft.command.ICommandSender;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
@@ -85,17 +86,34 @@ public final class RetroLocaterAPI {
     }
 
     /**
-     * Like {@link #locateStructure}, but when the config asks for it (compat.confirmByGenerating), an unreliable
-     * prediction is first settled by generating the chunks it is decided in, trying the next ones while the
-     * structure doesn't appear. The callback runs on the server thread, right away or a few ticks later, with the
-     * position (null if none) and its status.
+     * Like {@link #locateStructure}, but when the server asks for it (compat.confirmMode), a prediction is first
+     * settled by generating the chunks it is decided in, trying the next ones while the structure doesn't appear.
+     * The callback runs on the server thread, right away or a few ticks later, with the position (null if none) and
+     * its status.
      *
-     * @param owner a later call with the same owner replaces an unfinished one, e.g. one per player and hand
+     * @param owner     a later call with the same owner replaces an unfinished one, e.g. one per compass
+     * @param requester who searches; their choice only counts where the server lets them choose
+     * @param requested how they want predictions treated, see {@link #canChooseSearchMode}
      * @return whether chunks are being generated, i.e. the callback comes later
+     */
+    public static boolean locateStructureConfirmed(WorldServer world, String query, BlockPos origin, Object owner, @Nullable ICommandSender requester,
+                                                   SearchMode requested, BiConsumer<BlockPos, PredictionStatus> callback) {
+        return PredictionConfirmer.locate(world, query, origin, owner, PredictionConfirmer.effectiveMode(requester, requested), callback);
+    }
+
+    /**
+     * {@link #locateStructureConfirmed} as the server is set up, for searches no player chose a mode for
      */
     public static boolean locateStructureConfirmed(WorldServer world, String query, BlockPos origin, Object owner,
                                                    BiConsumer<BlockPos, PredictionStatus> callback) {
-        return PredictionConfirmer.locate(world, query, origin, owner, callback);
+        return locateStructureConfirmed(world, query, origin, owner, null, SearchMode.DEFAULT, callback);
+    }
+
+    /**
+     * Whether this player (or console) may choose a {@link SearchMode} for their searches
+     */
+    public static boolean canChooseSearchMode(ICommandSender requester) {
+        return PredictionConfirmer.canChoose(requester);
     }
 
     /**

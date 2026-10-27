@@ -4,6 +4,8 @@ import com.cosmos.retrolocater.RetroLocater;
 import com.cosmos.retrolocater.RetroLocaterConfig;
 import com.cosmos.retrolocater.api.PredictionReliability;
 import com.cosmos.retrolocater.api.PredictionStatus;
+import com.cosmos.retrolocater.api.SearchMode;
+import net.minecraft.command.ICommandSender;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldServer;
@@ -24,8 +26,8 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 
 /**
- * Optional (compat.confirmByGenerating): settles predictions of unreliable structures by really generating the
- * chunks they are decided in, before pointing anyone there. The nearest prediction's chunks are generated, a few
+ * Optional (compat.confirmMode): settles predictions by really generating the chunks they are decided in, before
+ * pointing anyone there. The nearest prediction's chunks are generated, a few
  * per tick; if the structure didn't appear the next nearest is tried, up to compat.confirmMaxCandidates. This
  * generates the world just like a player flying there would, permanently.
  */
@@ -44,9 +46,10 @@ public final class PredictionConfirmer {
      * @param owner a later request with the same owner replaces this one, e.g. one per player and hand
      * @return whether chunks are being generated, so the callback comes later
      */
-    public static boolean locate(WorldServer world, String query, BlockPos origin, Object owner, BiConsumer<BlockPos, PredictionStatus> callback) {
+    public static boolean locate(WorldServer world, String query, BlockPos origin, Object owner, SearchMode mode,
+                                 BiConsumer<BlockPos, PredictionStatus> callback) {
         JOBS.remove(owner);
-        Job job = new Job(world, query, origin, callback);
+        Job job = new Job(world, query, origin, mode, callback);
         if (job.start()) {
             return false;
         }
@@ -55,11 +58,38 @@ public final class PredictionConfirmer {
     }
 
     /**
+     * The mode a search really uses: the server's setting, or what the requester chose when they may choose
+     *
+     * @param requester who searches, null for other mods searching on their own
+     */
+    public static SearchMode effectiveMode(@Nullable ICommandSender requester, SearchMode requested) {
+        switch (RetroLocaterConfig.compat.confirmMode) {
+            case CONFIGURED:
+                return SearchMode.DEFAULT;
+            case PLAYER_CHOICE:
+                return canChoose(requester) ? requested : SearchMode.DEFAULT;
+            default:
+                return SearchMode.PREDICT;
+        }
+    }
+
+    /**
+     * Whether the requester may choose how their searches treat predictions
+     */
+    public static boolean canChoose(@Nullable ICommandSender requester) {
+        return RetroLocaterConfig.compat.confirmMode == RetroLocaterConfig.ConfirmMode.PLAYER_CHOICE && requester != null
+                && (!RetroLocaterConfig.compat.confirmChoiceOperatorsOnly || requester.canUseCommand(2, "locate"));
+    }
+
+    /**
      * Whether a prediction with this reliability is settled by generating before it is handed out
      */
-    public static boolean wouldConfirm(@Nullable PredictionReliability reliability) {
-        if (!RetroLocaterConfig.compat.confirmByGenerating || reliability == null) {
+    public static boolean wouldConfirm(@Nullable PredictionReliability reliability, SearchMode mode) {
+        if (reliability == null || mode == SearchMode.PREDICT) {
             return false;
+        }
+        if (mode == SearchMode.CONFIRM) {
+            return true;
         }
         String tier = reliability.getReliability().name().toLowerCase(Locale.ROOT);
         for (String confirmed : RetroLocaterConfig.compat.confirmReliabilities) {
@@ -102,6 +132,7 @@ public final class PredictionConfirmer {
         final WorldServer world;
         final String query;
         final BlockPos origin;
+        final SearchMode mode;
         final BiConsumer<BlockPos, PredictionStatus> callback;
         final Deque<ChunkPos> pending = new ArrayDeque<>();
         final List<ChunkPos> loadedByUs = new ArrayList<>();
@@ -109,10 +140,11 @@ public final class PredictionConfirmer {
         int candidates;
         boolean done;
 
-        Job(WorldServer world, String query, BlockPos origin, BiConsumer<BlockPos, PredictionStatus> callback) {
+        Job(WorldServer world, String query, BlockPos origin, SearchMode mode, BiConsumer<BlockPos, PredictionStatus> callback) {
             this.world = world;
             this.query = query;
             this.origin = origin;
+            this.mode = mode;
             this.callback = callback;
         }
 
@@ -128,7 +160,7 @@ public final class PredictionConfirmer {
             }
             PredictionStatus status = Predictions.status(world, query, position);
             PredictionReliability reliability = Predictions.reliabilityAt(world, query, position);
-            if (status != PredictionStatus.UNCONFIRMED || !wouldConfirm(reliability)) {
+            if (status != PredictionStatus.UNCONFIRMED || !wouldConfirm(reliability, mode)) {
                 finish(position, status);
                 return true;
             }

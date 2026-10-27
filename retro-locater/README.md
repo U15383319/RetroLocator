@@ -169,7 +169,19 @@
 
 验证用的指令：`/retrolocate structure verify <id> [半径] [维度]`，在已生成的区块里比对预测和实际记录，给出命中、漏报（以及其中有几个挨着“未知”区块）和多报（附坐标）。
 
-**生成来确认（可选，默认关）**：配置 `compat.confirmByGenerating = true` 后，`/locate` 和罗盘找到的如果是“低”档（可在 `confirmReliabilities` 里改）结构的预测，不直接给出，而是先把决定它的区块**真的生成出来**看结构有没有出现：
+**生成来确认（可选，默认关）**：可以让 `/locate` 和罗盘在给出预测之前，先把决定它的区块**真的生成出来**，看结构有没有出现。由配置 `compat.confirmMode` 决定，分三档：
+
+| 档位 | 行为 |
+| --- | --- |
+| `OFF`（默认） | 纯预测，从不生成，也没有任何选项 |
+| `CONFIGURED` | 只对 `confirmReliabilities` 列出的可信度（默认 `low`）自动生成确认，其他直接给预测；玩家不能选 |
+| `PLAYER_CHOICE` | 每次搜索自己选：**只预测**、**按服务器设置**（同 `CONFIGURED`，不选时默认是它）、**全部确认**（不管可信度都先生成确认） |
+
+- 选择的入口：罗盘结构列表右上角的按钮（只对能选的玩家显示，选择记在罗盘上）；`/locate structure <名字> predict|default|confirm`。服务器不是 `PLAYER_CHOICE` 时，`/locate` 的这个参数会被忽略并提示。
+- `confirmChoiceOperatorsOnly`（默认关）：开了以后只有管理员（权限等级 2，和 `/locate` 一样）能选，其他玩家按 `CONFIGURED` 搜索。
+- 下面的上限对所有档位都生效，玩家改不了。
+
+确认的过程：
 
 - 只生成必要的区块：一个区块要等它东、南、东南三个邻居都存在才会“装饰”（模组在这一步决定放不放结构），所以生成预测所在的区块和这三个邻居就够了。匠魂的岛例外：它要求周围 8 个区块都已加载，否则会推迟建岛，所以先把 3×3 都加载上，最后才让中间的区块装饰。
 - 结构出现了，就指向它真实的位置；没出现就换下一个最近的预测，最多试 `confirmMaxCandidates`（默认 8）个，还没有就照常给出下一个预测（标“可能不存在”）。
@@ -240,7 +252,7 @@
   - `predictStructures`：按种子预测上面那些结构（默认开，改动需重启）
   - `disabledPredictions`：不预测的结构 id，支持通配（如 `iceandfire:*`）。默认是命中率太低的五种，见上文（改动需重启）
   - `predictionSearchRadius`：预测结构的搜索半径，默认 4096 格
-  - `confirmByGenerating`（默认关）/ `confirmReliabilities`（默认 `low`）/ `confirmMaxCandidates`（默认 8）/ `confirmChunksPerTick`（默认 1）：生成来确认，见上文
+  - `confirmMode`（`OFF` / `CONFIGURED` / `PLAYER_CHOICE`，默认 `OFF`）/ `confirmChoiceOperatorsOnly`（默认关）/ `confirmReliabilities`（默认 `low`）/ `confirmMaxCandidates`（默认 8）/ `confirmChunksPerTick`（默认 1）：生成来确认，见上文
 
 > Forge 的配置文件只会给**缺失**的项写入默认值。已经生成过配置文件的旧存档，需要手动把新的默认项加进 `disabledGenerators`，或者删掉这一项让它重新生成。
 
@@ -266,9 +278,11 @@ RetroLocaterAPI.registerSource(new IStructureSource() { ... });
 List<StructureEntry> structures = RetroLocaterAPI.listStructures(worldServer);
 BlockPos nearest = RetroLocaterAPI.locateStructure(worldServer, "iceandfire:WorldGenFireDragonCave", player.getPosition());
 
-// 和 /locate 一样查找，配置要求时先生成区块确认不可靠的预测；回调在服务器线程上，可能立刻、也可能几个 tick 后
-RetroLocaterAPI.locateStructureConfirmed(worldServer, "iceandfire:WorldGenHydraCave", player.getPosition(), owner,
+// 和 /locate 一样查找，按服务器的 confirmMode（以及玩家能选时玩家选的 SearchMode）先生成区块确认预测；
+// 回调在服务器线程上，可能立刻、也可能几个 tick 后
+RetroLocaterAPI.locateStructureConfirmed(worldServer, "iceandfire:WorldGenHydraCave", player.getPosition(), owner, player, SearchMode.CONFIRM,
         (pos, status) -> { /* pos 为 null 表示没找到 */ });
+boolean canChoose = RetroLocaterAPI.canChooseSearchMode(player);
 
 // 查到的位置有多确定：NOT_PREDICTED（记录或可靠来源）、UNCONFIRMED（预测，还没生成）、CONFIRMED（预测并已生成）、CONTRADICTED（预测但没生成）
 PredictionStatus status = RetroLocaterAPI.predictionStatus(worldServer, "iceandfire:WorldGenFireDragonCave", nearest);

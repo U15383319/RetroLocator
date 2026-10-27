@@ -23,13 +23,22 @@ public class MessageOpenCompass implements IMessage {
 
     private EnumHand hand;
     private List<Entry> entries;
+    private boolean canChooseMode;
 
     public MessageOpenCompass() {
     }
 
-    public MessageOpenCompass(EnumHand hand, List<Entry> entries) {
+    public MessageOpenCompass(EnumHand hand, List<Entry> entries, boolean canChooseMode) {
         this.hand = hand;
         this.entries = entries;
+        this.canChooseMode = canChooseMode;
+    }
+
+    /**
+     * Whether the server lets this player choose how searches treat predictions
+     */
+    public boolean canChooseMode() {
+        return canChooseMode;
     }
 
     public EnumHand getHand() {
@@ -43,6 +52,7 @@ public class MessageOpenCompass implements IMessage {
     @Override
     public void fromBytes(ByteBuf buf) {
         hand = buf.readBoolean() ? EnumHand.OFF_HAND : EnumHand.MAIN_HAND;
+        canChooseMode = buf.readBoolean();
         int size = buf.readInt();
         entries = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
@@ -53,6 +63,7 @@ public class MessageOpenCompass implements IMessage {
     @Override
     public void toBytes(ByteBuf buf) {
         buf.writeBoolean(hand == EnumHand.OFF_HAND);
+        buf.writeBoolean(canChooseMode);
         buf.writeInt(entries.size());
         for (Entry entry : entries) {
             ByteBufUtils.writeUTF8String(buf, entry.getId());

@@ -1,5 +1,7 @@
 package com.cosmos.retrostructurecompass.network;
 
+import com.cosmos.retrolocater.api.SearchMode;
+import com.cosmos.retrostructurecompass.item.CompassSearchMode;
 import com.cosmos.retrostructurecompass.item.ItemStructureCompass;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -16,25 +18,29 @@ public class MessageLocate implements IMessage {
 
     private EnumHand hand;
     private String structure;
+    private SearchMode mode;
 
     public MessageLocate() {
     }
 
-    public MessageLocate(EnumHand hand, String structure) {
+    public MessageLocate(EnumHand hand, String structure, SearchMode mode) {
         this.hand = hand;
         this.structure = structure;
+        this.mode = mode;
     }
 
     @Override
     public void fromBytes(ByteBuf buf) {
         hand = buf.readBoolean() ? EnumHand.OFF_HAND : EnumHand.MAIN_HAND;
         structure = ByteBufUtils.readUTF8String(buf);
+        mode = CompassSearchMode.of(buf.readByte());
     }
 
     @Override
     public void toBytes(ByteBuf buf) {
         buf.writeBoolean(hand == EnumHand.OFF_HAND);
         ByteBufUtils.writeUTF8String(buf, structure);
+        buf.writeByte(mode.ordinal());
     }
 
     public static class Handler implements IMessageHandler<MessageLocate, IMessage> {
@@ -43,7 +49,7 @@ public class MessageLocate implements IMessage {
         public IMessage onMessage(MessageLocate message, MessageContext ctx) {
             EntityPlayerMP player = ctx.getServerHandler().player;
             // Network thread: the search touches the world, run it on the server thread
-            player.getServerWorld().addScheduledTask(() -> ItemStructureCompass.locate(player, message.hand, message.structure));
+            player.getServerWorld().addScheduledTask(() -> ItemStructureCompass.locate(player, message.hand, message.structure, message.mode));
             return null;
         }
 

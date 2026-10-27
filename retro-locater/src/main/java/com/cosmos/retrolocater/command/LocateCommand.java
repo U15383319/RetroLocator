@@ -4,6 +4,7 @@ import com.cosmos.retrolocater.RetroLocaterConfig;
 import com.cosmos.retrolocater.api.PredictionReliability;
 import com.cosmos.retrolocater.api.PredictionStatus;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
+import com.cosmos.retrolocater.api.SearchMode;
 import com.cosmos.retrolocater.locate.BiomeLocator;
 import com.cosmos.retrolocater.locate.StructureLocateHandler;
 import com.cosmos.retrolocater.locate.StructureQuery;
@@ -35,7 +36,7 @@ import java.util.Locale;
  * /locate like in later versions, keeping the 1.12 form:
  * <pre>
  * /locate &lt;structure&gt;
- * /locate structure &lt;structure&gt;
+ * /locate structure &lt;structure&gt; [predict|default|confirm]
  * /locate biome &lt;biome&gt;
  * </pre>
  * Replaces CommandLocate's behaviour through MixinCommandLocate, so the command keeps its name, permission level
@@ -44,7 +45,7 @@ import java.util.Locale;
  */
 public final class LocateCommand {
 
-    public static final String USAGE = "/locate <structure> | /locate structure <structure> | /locate biome <biome>";
+    public static final String USAGE = "/locate <structure> | /locate structure <structure> [predict|default|confirm] | /locate biome <biome>";
 
     private static final String STRUCTURE = "structure";
     private static final String BIOME = "biome";
@@ -55,18 +56,27 @@ public final class LocateCommand {
 
     public static void execute(ICommandSender sender, String[] args) throws CommandException {
         String mode = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
-        if (args.length == 2 && STRUCTURE.equals(mode)) {
-            locateStructure(sender, args[1]);
+        if ((args.length == 2 || args.length == 3) && STRUCTURE.equals(mode)) {
+            locateStructure(sender, args[1], args.length == 3 ? searchMode(args[2]) : SearchMode.DEFAULT);
         } else if (args.length == 2 && BIOME.equals(mode)) {
             locateBiome(sender, args[1]);
         } else if (args.length == 1 && !STRUCTURE.equals(mode) && !BIOME.equals(mode)) {
-            locateStructure(sender, args[0]);
+            locateStructure(sender, args[0], SearchMode.DEFAULT);
         } else {
             throw new WrongUsageException(USAGE);
         }
     }
 
-    private static void locateStructure(ICommandSender sender, String name) throws CommandException {
+    private static SearchMode searchMode(String argument) throws WrongUsageException {
+        for (SearchMode mode : SearchMode.values()) {
+            if (mode.name().equalsIgnoreCase(argument)) {
+                return mode;
+            }
+        }
+        throw new WrongUsageException(USAGE);
+    }
+
+    private static void locateStructure(ICommandSender sender, String name, SearchMode requested) throws CommandException {
         World world = sender.getEntityWorld();
         if (!(world instanceof WorldServer)) {
             // Vanilla's lookup, which Retro Locater extends with modded structures
@@ -78,8 +88,14 @@ public final class LocateCommand {
             return;
         }
         WorldServer server = (WorldServer) world;
-        // Unreliable predictions may be settled by generating their chunks first (compat.confirmByGenerating)
-        boolean later = RetroLocaterAPI.locateStructureConfirmed(server, name, sender.getPosition(), sender,
+        if (requested != SearchMode.DEFAULT && !RetroLocaterAPI.canChooseSearchMode(sender)) {
+            ITextComponent ignored = new TextComponentString(isChinese(sender) ? "（服务器没有开放选择搜索方式，已按服务器的设置搜索）"
+                    : "(choosing how to search isn't enabled on this server, searching as the server is set up)");
+            ignored.getStyle().setColor(TextFormatting.GRAY);
+            sender.sendMessage(ignored);
+        }
+        // Predictions may be settled by generating their chunks first (compat.confirmMode)
+        boolean later = RetroLocaterAPI.locateStructureConfirmed(server, name, sender.getPosition(), sender, sender, requested,
                 (pos, status) -> report(sender, server, name, pos, status));
         if (later) {
             ITextComponent wait = new TextComponentString(isChinese(sender) ? "正在生成预测位置附近的区块来确认，请稍候……"
@@ -158,6 +174,13 @@ public final class LocateCommand {
             if (BIOME.equals(mode)) {
                 return matching(args[1], BiomeLocator.biomeIds());
             }
+        }
+        if (args.length == 3 && STRUCTURE.equals(args[0].toLowerCase(Locale.ROOT)) && RetroLocaterAPI.canChooseSearchMode(sender)) {
+            List<String> modes = new ArrayList<>();
+            for (SearchMode mode : SearchMode.values()) {
+                modes.add(mode.name().toLowerCase(Locale.ROOT));
+            }
+            return matching(args[2], modes);
         }
         return Collections.emptyList();
     }

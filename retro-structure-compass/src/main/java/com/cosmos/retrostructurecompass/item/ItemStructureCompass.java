@@ -3,6 +3,7 @@ package com.cosmos.retrostructurecompass.item;
 import com.cosmos.retrolocater.api.PredictionReliability;
 import com.cosmos.retrolocater.api.PredictionStatus;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
+import com.cosmos.retrolocater.api.SearchMode;
 import com.cosmos.retrolocater.api.StructureEntry;
 import com.cosmos.retrostructurecompass.ReliabilityCodec;
 import com.cosmos.retrostructurecompass.RetroStructureCompass;
@@ -72,7 +73,7 @@ public class ItemStructureCompass extends Item {
             for (StructureEntry structure : RetroLocaterAPI.listStructures((WorldServer) world)) {
                 entries.add(new MessageOpenCompass.Entry(structure.getId(), structure.canFindUnexplored(), structure.getReliability()));
             }
-            RetroStructureCompass.NETWORK.sendTo(new MessageOpenCompass(hand, entries), (EntityPlayerMP) player);
+            RetroStructureCompass.NETWORK.sendTo(new MessageOpenCompass(hand, entries, RetroLocaterAPI.canChooseSearchMode(player)), (EntityPlayerMP) player);
         }
         return new ActionResult<>(EnumActionResult.SUCCESS, stack);
     }
@@ -80,10 +81,13 @@ public class ItemStructureCompass extends Item {
     /**
      * Runs the search the player picked on the server and points the compass in their hand at the result.
      */
-    public static void locate(EntityPlayerMP player, EnumHand hand, String structure) {
+    public static void locate(EntityPlayerMP player, EnumHand hand, String structure, SearchMode mode) {
         ItemStack stack = player.getHeldItem(hand);
         if (!(stack.getItem() instanceof ItemStructureCompass) || structure.isEmpty() || structure.length() > MAX_ID_LENGTH) {
             return;
+        }
+        if (RetroLocaterAPI.canChooseSearchMode(player)) {
+            CompassSearchMode.set(stack, mode);
         }
         point(player, stack, structure, ".message.found", ".message.found_predicted");
     }
@@ -95,8 +99,8 @@ public class ItemStructureCompass extends Item {
     private static void point(EntityPlayerMP player, ItemStack stack, String structure, String foundKey, String predictedKey) {
         WorldServer world = player.getServerWorld();
         int dimension = world.provider.getDimension();
-        // Unreliable predictions may first be settled by generating their area (Retro Locater's compat.confirmByGenerating)
-        boolean later = RetroLocaterAPI.locateStructureConfirmed(world, structure, player.getPosition(), stack,
+        // Predictions may first be settled by generating their area (Retro Locater's compat.confirmMode)
+        boolean later = RetroLocaterAPI.locateStructureConfirmed(world, structure, player.getPosition(), stack, player, CompassSearchMode.get(stack),
                 (position, status) -> show(player, stack, structure, dimension, position, status, foundKey, predictedKey));
         if (later) {
             CompassTarget.writeConfirming(stack, structure, dimension);

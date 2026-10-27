@@ -1,9 +1,11 @@
 package com.cosmos.retrostructurecompass.client;
 
 import com.cosmos.retrolocater.api.PredictionReliability;
+import com.cosmos.retrolocater.api.SearchMode;
 import com.cosmos.retrostructurecompass.RetroStructureCompass;
 import com.cosmos.retrostructurecompass.StructureNames;
 import com.cosmos.retrostructurecompass.Tags;
+import com.cosmos.retrostructurecompass.item.CompassSearchMode;
 import com.cosmos.retrostructurecompass.item.CompassTarget;
 import com.cosmos.retrostructurecompass.item.ItemStructureCompass;
 import com.cosmos.retrostructurecompass.network.MessageLocate;
@@ -37,8 +39,11 @@ public class GuiStructureCompass extends GuiScreen {
     private static final int TELEPORT = 1;
     private static final int SORT = 2;
     private static final int CANCEL = 3;
+    private static final int MODE = 4;
 
     private final EnumHand hand;
+    private final boolean canChooseMode;
+    private SearchMode mode;
     private final List<Row> rows = new ArrayList<>();
     private final List<Row> shown = new ArrayList<>();
     private boolean sortByMod;
@@ -49,9 +54,12 @@ public class GuiStructureCompass extends GuiScreen {
     private GuiButton locateButton;
     private GuiButton teleportButton;
     private GuiButton sortButton;
+    private GuiButton modeButton;
 
-    public GuiStructureCompass(EnumHand hand, List<MessageOpenCompass.Entry> entries) {
+    public GuiStructureCompass(EnumHand hand, List<MessageOpenCompass.Entry> entries, boolean canChooseMode) {
         this.hand = hand;
+        this.canChooseMode = canChooseMode;
+        mode = CompassSearchMode.get(Minecraft.getMinecraft().player.getHeldItem(hand));
         for (MessageOpenCompass.Entry entry : entries) {
             rows.add(new Row(entry));
         }
@@ -61,7 +69,8 @@ public class GuiStructureCompass extends GuiScreen {
     public void initGui() {
         Keyboard.enableRepeatEvents(true);
         String text = search != null ? search.getText() : "";
-        search = new GuiTextField(0, fontRenderer, width / 2 - 150, 22, 300, 18);
+        // The mode button, where the server lets this player choose, takes the right end of the search row
+        search = new GuiTextField(0, fontRenderer, width / 2 - 150, 22, canChooseMode ? 196 : 300, 18);
         search.setText(text);
         search.setFocused(true);
         list = new RowList(mc, width, height, 46, height - 36, 22);
@@ -79,6 +88,9 @@ public class GuiStructureCompass extends GuiScreen {
         for (int i = 0; i < buttonList.size(); i++) {
             buttonList.get(i).x = width / 2 - 154 + i * (buttonWidth + 4);
             buttonList.get(i).width = buttonWidth;
+        }
+        if (canChooseMode) {
+            modeButton = addButton(new GuiButton(MODE, width / 2 + 50, 21, 104, 20, modeLabel()));
         }
         refresh();
     }
@@ -128,6 +140,9 @@ public class GuiStructureCompass extends GuiScreen {
             refresh();
         } else if (button.id == CANCEL) {
             mc.displayGuiScreen(null);
+        } else if (button.id == MODE) {
+            mode = CompassSearchMode.next(mode);
+            modeButton.displayString = modeLabel();
         }
     }
 
@@ -144,6 +159,10 @@ public class GuiStructureCompass extends GuiScreen {
             drawCenteredString(fontRenderer, I18n.format(Tags.MOD_ID + key), width / 2, height / 2 - 4, 0xA0A0A0);
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
+        if (modeButton != null && modeButton.isMouseOver()) {
+            String description = I18n.format(Tags.MOD_ID + ".gui.mode." + mode.name().toLowerCase(Locale.ROOT) + ".desc");
+            drawHoveringText(fontRenderer.listFormattedStringToWidth(description, 200), mouseX, mouseY);
+        }
     }
 
     @Override
@@ -174,8 +193,12 @@ public class GuiStructureCompass extends GuiScreen {
         return target != null && target.getPosition() != null && target.getDimension() == mc.player.world.provider.getDimension();
     }
 
+    private String modeLabel() {
+        return I18n.format(Tags.MOD_ID + ".gui.mode." + mode.name().toLowerCase(Locale.ROOT));
+    }
+
     private void locate(Row row) {
-        RetroStructureCompass.NETWORK.sendToServer(new MessageLocate(hand, row.id));
+        RetroStructureCompass.NETWORK.sendToServer(new MessageLocate(hand, row.id, mode));
         mc.displayGuiScreen(null);
     }
 
