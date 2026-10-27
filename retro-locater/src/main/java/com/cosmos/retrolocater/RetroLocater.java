@@ -6,6 +6,7 @@ import com.cosmos.retrolocater.compat.prediction.IceAndFirePrediction;
 import com.cosmos.retrolocater.compat.prediction.IceAndFireRLCraftPrediction;
 import com.cosmos.retrolocater.compat.prediction.KnownStructures;
 import com.cosmos.retrolocater.compat.prediction.MowziesMobsPrediction;
+import com.cosmos.retrolocater.compat.prediction.PredictionConfirmer;
 import com.cosmos.retrolocater.compat.prediction.Predictions;
 import com.cosmos.retrolocater.compat.prediction.QuarkPrediction;
 import com.cosmos.retrolocater.compat.prediction.RoguelikeDungeonPrediction;
@@ -34,6 +35,7 @@ public class RetroLocater {
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(PredictionConfirmer.class);
     }
 
     @Mod.EventHandler
@@ -78,6 +80,7 @@ public class RetroLocater {
         MapGenStructureTracker.clear();
         RecurrentComplexCompat.clearCaches();
         Predictions.clearCaches();
+        PredictionConfirmer.clear();
     }
 
     @SubscribeEvent

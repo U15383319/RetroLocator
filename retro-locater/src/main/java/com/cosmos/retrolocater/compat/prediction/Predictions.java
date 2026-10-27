@@ -11,6 +11,7 @@ import com.cosmos.retrolocater.locate.StructureQuery;
 import com.cosmos.retrolocater.record.StructureRecordData;
 import com.cosmos.retrolocater.record.WorldGenCapture;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeProvider;
@@ -223,6 +224,38 @@ public final class Predictions {
             return PredictionStatus.CONFIRMED;
         }
         return isContradicted(registration, records, recorded, prediction.getAnchor()) ? PredictionStatus.CONTRADICTED : PredictionStatus.UNCONFIRMED;
+    }
+
+    /**
+     * The chunks to generate so that the prediction behind this position settles, in order: a chunk is decorated
+     * (where mods decide on their structures) once it and its east, south and south-east neighbours exist, so the
+     * anchor chunk and those three come last. Structures that wait for all their neighbours to be loaded (settle
+     * radius 1) get the whole square around the anchor first. Null if the position isn't a prediction.
+     */
+    @Nullable
+    public static List<ChunkPos> chunksToSettle(WorldServer world, String query, BlockPos position) {
+        Match match = find(world, query, position);
+        if (match == null) {
+            return null;
+        }
+        int anchorX = match.prediction.getAnchor().getX() >> 4;
+        int anchorZ = match.prediction.getAnchor().getZ() >> 4;
+        List<ChunkPos> last = new ArrayList<>();
+        for (int[] offset : new int[][]{{0, 0}, {1, 0}, {0, 1}, {1, 1}}) {
+            last.add(new ChunkPos(anchorX + offset[0], anchorZ + offset[1]));
+        }
+        List<ChunkPos> chunks = new ArrayList<>();
+        int radius = match.registration.settleRadius;
+        for (int dx = -radius; dx <= radius + 1; dx++) {
+            for (int dz = -radius; dz <= radius + 1; dz++) {
+                ChunkPos chunk = new ChunkPos(anchorX + dx, anchorZ + dz);
+                if (radius > 0 && !last.contains(chunk) && (dx <= radius && dz <= radius)) {
+                    chunks.add(chunk);
+                }
+            }
+        }
+        chunks.addAll(last);
+        return chunks;
     }
 
     @Nullable

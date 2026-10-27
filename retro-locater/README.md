@@ -169,6 +169,14 @@
 
 验证用的指令：`/retrolocate structure verify <id> [半径] [维度]`，在已生成的区块里比对预测和实际记录，给出命中、漏报（以及其中有几个挨着“未知”区块）和多报（附坐标）。
 
+**生成来确认（可选，默认关）**：配置 `compat.confirmByGenerating = true` 后，`/locate` 和罗盘找到的如果是“低”档（可在 `confirmReliabilities` 里改）结构的预测，不直接给出，而是先把决定它的区块**真的生成出来**看结构有没有出现：
+
+- 只生成必要的区块：一个区块要等它东、南、东南三个邻居都存在才会“装饰”（模组在这一步决定放不放结构），所以生成预测所在的区块和这三个邻居就够了。匠魂的岛例外：它要求周围 8 个区块都已加载，否则会推迟建岛，所以先把 3×3 都加载上，最后才让中间的区块装饰。
+- 结构出现了，就指向它真实的位置；没出现就换下一个最近的预测，最多试 `confirmMaxCandidates`（默认 8）个，还没有就照常给出下一个预测（标“可能不存在”）。
+- 生成分摊到多个 tick，所有查找加起来每 tick 最多 `confirmChunksPerTick`（默认 1）个区块；生成完不在玩家附近的区块会再卸载。
+- `/locate` 先回一句“正在生成预测位置附近的区块来确认，请稍候……”，确认完再给出结果；罗盘在这期间显示“正在确认预测位置……”，指针乱转。
+- **代价**：这些区块会永久生成进存档，结构、宝箱、生物（比如冰与火的龙）都会真的出现，和玩家亲自飞过去一样。装了很多模组时一个区块要几十毫秒，确认期间服务器会短暂掉 tick。实测（冰与火九头蛇洞，默认配置）：前 3 个预测没生成、第 4 个确认，大约 1 秒；独眼巨人洞第 3 个确认，同样约 1 秒。
+
 **RLCraft 用的分支**：RLCraft 及其衍生整合包用的不是原版冰与火和 Roguelike Dungeons，而是两个分支，生成逻辑都重写过，所以各有一套单独的预测（按加载的是哪个自动选择）：
 
 - **I&F: RLCraft Edition 2.2.9**：生成器换成了 `StructureGenerator`，顺序全变，大多数结构**先掷骰子再看群系**，新增雷龙巢、雷龙穴，龙的种类和龙巢、龙穴的几率可以按群系名配置（通过分支自己的公开方法读取）。结构 id 也有变化：龙巢是单数的 `iceandfire:WorldGenFireDragonRoost` 等，蛇发女妖神殿只有模板 `iceandfire:gorgon_temple`。同样假设“离上一个同类够远”，以及龙穴的位置看不到天空、游荡独眼巨人不站在水里。
@@ -232,6 +240,7 @@
   - `predictStructures`：按种子预测上面那些结构（默认开，改动需重启）
   - `disabledPredictions`：不预测的结构 id，支持通配（如 `iceandfire:*`）。默认是命中率太低的五种，见上文（改动需重启）
   - `predictionSearchRadius`：预测结构的搜索半径，默认 4096 格
+  - `confirmByGenerating`（默认关）/ `confirmReliabilities`（默认 `low`）/ `confirmMaxCandidates`（默认 8）/ `confirmChunksPerTick`（默认 1）：生成来确认，见上文
 
 > Forge 的配置文件只会给**缺失**的项写入默认值。已经生成过配置文件的旧存档，需要手动把新的默认项加进 `disabledGenerators`，或者删掉这一项让它重新生成。
 
@@ -256,6 +265,10 @@ RetroLocaterAPI.registerSource(new IStructureSource() { ... });
 // 查询：当前维度能定位的所有结构（id、来源、能否找到未探索区域），以及和 /locate structure 相同的查找
 List<StructureEntry> structures = RetroLocaterAPI.listStructures(worldServer);
 BlockPos nearest = RetroLocaterAPI.locateStructure(worldServer, "iceandfire:WorldGenFireDragonCave", player.getPosition());
+
+// 和 /locate 一样查找，配置要求时先生成区块确认不可靠的预测；回调在服务器线程上，可能立刻、也可能几个 tick 后
+RetroLocaterAPI.locateStructureConfirmed(worldServer, "iceandfire:WorldGenHydraCave", player.getPosition(), owner,
+        (pos, status) -> { /* pos 为 null 表示没找到 */ });
 
 // 查到的位置有多确定：NOT_PREDICTED（记录或可靠来源）、UNCONFIRMED（预测，还没生成）、CONFIRMED（预测并已生成）、CONTRADICTED（预测但没生成）
 PredictionStatus status = RetroLocaterAPI.predictionStatus(worldServer, "iceandfire:WorldGenFireDragonCave", nearest);

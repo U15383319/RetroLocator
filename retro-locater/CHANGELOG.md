@@ -31,6 +31,7 @@
 - Structures of supported mods are recorded in full whenever the mod is loaded, also when predictions are off or the version isn't supported
 - A version other than the tested one keeps its reliability when the methods a prediction replays decide exactly as before (compared by a fingerprint of their instructions); the note then says the version differs but the logic is the same
 - Default `disabledPredictions` also lists the RLCraft edition's gorgon temples, which its terrain check almost never lets generate
+- Optional `confirmByGenerating`: before handing out a low-reliability prediction, generate the chunks it is decided in (the anchor and its east, south and south-east neighbours, or the whole square around it for structures that wait for their neighbours), a few per tick, and move on to the next prediction while the structure doesn't appear; `RetroLocaterAPI.locateStructureConfirmed` does the same for other mods
 - Chunks populated while installed are remembered, and predictions there without a recorded structure are skipped
 - `/retrolocate structure verify <id> [radius] [dimension]` compares predictions with recorded structures
 - `/locate` marks results that are only predicted, in the player's language; `RetroLocaterAPI.predictionStatus` tells whether a position is unconfirmed, confirmed or contradicted

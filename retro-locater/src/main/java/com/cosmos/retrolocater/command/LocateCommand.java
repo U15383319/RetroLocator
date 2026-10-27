@@ -23,6 +23,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.Biome;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -66,17 +67,40 @@ public final class LocateCommand {
     }
 
     private static void locateStructure(ICommandSender sender, String name) throws CommandException {
-        // Vanilla's lookup, which Retro Locater extends with modded structures
-        BlockPos pos = sender.getEntityWorld().findNearestStructure(name, sender.getPosition(), false);
+        World world = sender.getEntityWorld();
+        if (!(world instanceof WorldServer)) {
+            // Vanilla's lookup, which Retro Locater extends with modded structures
+            BlockPos pos = world.findNearestStructure(name, sender.getPosition(), false);
+            if (pos == null) {
+                throw new CommandException("commands.locate.failure", name);
+            }
+            sender.sendMessage(located(name, pos));
+            return;
+        }
+        WorldServer server = (WorldServer) world;
+        // Unreliable predictions may be settled by generating their chunks first (compat.confirmByGenerating)
+        boolean later = RetroLocaterAPI.locateStructureConfirmed(server, name, sender.getPosition(), sender,
+                (pos, status) -> report(sender, server, name, pos, status));
+        if (later) {
+            ITextComponent wait = new TextComponentString(isChinese(sender) ? "正在生成预测位置附近的区块来确认，请稍候……"
+                    : "Generating the area around the predicted position to see whether it is really there...");
+            wait.getStyle().setColor(TextFormatting.GRAY);
+            sender.sendMessage(wait);
+        }
+    }
+
+    private static void report(ICommandSender sender, WorldServer world, String name, @Nullable BlockPos pos, PredictionStatus status) {
         if (pos == null) {
-            throw new CommandException("commands.locate.failure", name);
+            ITextComponent failure = new TextComponentTranslation("commands.locate.failure", name);
+            failure.getStyle().setColor(TextFormatting.RED);
+            sender.sendMessage(failure);
+            return;
         }
         ITextComponent message = located(name, pos);
-        World world = sender.getEntityWorld();
-        if (world instanceof WorldServer && RetroLocaterAPI.predictionStatus((WorldServer) world, name, pos) == PredictionStatus.UNCONFIRMED) {
+        if (status == PredictionStatus.UNCONFIRMED) {
             // Plain text in the player's language: clients without this mod have no translations for it
             boolean chinese = isChinese(sender);
-            PredictionReliability reliability = RetroLocaterAPI.predictionReliability((WorldServer) world, name, pos);
+            PredictionReliability reliability = RetroLocaterAPI.predictionReliability(world, name, pos);
             String tier = reliability == null ? "" : (chinese ? "；" : "; ") + ReliabilityText.describe(reliability, chinese);
             ITextComponent note = new TextComponentString(chinese ? "（预测位置，那里还没生成，可能不存在" + tier + "）"
                     : " (predicted, not generated yet, may not exist" + tier + ")");

@@ -46,6 +46,10 @@ public class CompassHud {
             }
         }
         BlockPos position = target.getPosition();
+        if (target.isConfirming()) {
+            lines.add(I18n.format(Tags.MOD_ID + ".tooltip.confirming"));
+            return;
+        }
         if (position == null) {
             lines.add(I18n.format(Tags.MOD_ID + ".tooltip.not_found"));
             return;

@@ -94,10 +94,22 @@ public class ItemStructureCompass extends Item {
      */
     private static void point(EntityPlayerMP player, ItemStack stack, String structure, String foundKey, String predictedKey) {
         WorldServer world = player.getServerWorld();
-        BlockPos position = RetroLocaterAPI.locateStructure(world, structure, player.getPosition());
-        boolean predicted = position != null && RetroLocaterAPI.predictionStatus(world, structure, position) == PredictionStatus.UNCONFIRMED;
+        int dimension = world.provider.getDimension();
+        // Unreliable predictions may first be settled by generating their area (Retro Locater's compat.confirmByGenerating)
+        boolean later = RetroLocaterAPI.locateStructureConfirmed(world, structure, player.getPosition(), stack,
+                (position, status) -> show(player, stack, structure, dimension, position, status, foundKey, predictedKey));
+        if (later) {
+            CompassTarget.writeConfirming(stack, structure, dimension);
+            player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.confirming", StructureNames.component(structure)), true);
+        }
+    }
+
+    private static void show(EntityPlayerMP player, ItemStack stack, String structure, int dimension, @Nullable BlockPos position, PredictionStatus status,
+                             String foundKey, String predictedKey) {
+        WorldServer world = player.getServerWorld();
+        boolean predicted = position != null && status == PredictionStatus.UNCONFIRMED;
         PredictionReliability reliability = predicted ? RetroLocaterAPI.predictionReliability(world, structure, position) : null;
-        CompassTarget.write(stack, structure, world.provider.getDimension(), position, predicted, reliability);
+        CompassTarget.write(stack, structure, dimension, position, predicted, reliability);
         ITextComponent name = StructureNames.component(structure);
         if (position == null) {
             player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.not_found", name), true);
@@ -125,10 +137,15 @@ public class ItemStructureCompass extends Item {
             return;
         }
         CompassTarget target = CompassTarget.read(stack);
+        EntityPlayerMP player = (EntityPlayerMP) entity;
+        if (target != null && target.isConfirming() && !RetroLocaterAPI.isConfirming(stack) && target.getDimension() == world.provider.getDimension()) {
+            // Left busy by a search that no longer runs, e.g. across a restart
+            point(player, stack, target.getStructure(), ".message.found", ".message.found_predicted");
+            return;
+        }
         if (target == null || !target.isPredicted() || target.getPosition() == null || target.getDimension() != world.provider.getDimension()) {
             return;
         }
-        EntityPlayerMP player = (EntityPlayerMP) entity;
         PredictionStatus status = RetroLocaterAPI.predictionStatus((WorldServer) world, target.getStructure(), target.getPosition());
         if (status == PredictionStatus.CONTRADICTED || status == PredictionStatus.NOT_PREDICTED) {
             point(player, stack, target.getStructure(), ".message.moved_on", ".message.moved_on_predicted");
@@ -201,7 +218,9 @@ public class ItemStructureCompass extends Item {
                     tooltip.add(ClientReliability.format(target.getReliability()));
                 }
             }
-            if (target.getPosition() == null) {
+            if (target.isConfirming()) {
+                tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.confirming"));
+            } else if (target.getPosition() == null) {
                 tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.not_found"));
             } else if (world != null && world.provider.getDimension() != target.getDimension()) {
                 tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.other_dimension"));

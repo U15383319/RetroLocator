@@ -1,0 +1,204 @@
+package com.cosmos.retrolocater.compat.prediction;
+
+import com.cosmos.retrolocater.RetroLocater;
+import com.cosmos.retrolocater.RetroLocaterConfig;
+import com.cosmos.retrolocater.api.PredictionReliability;
+import com.cosmos.retrolocater.api.PredictionStatus;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.WorldServer;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.gen.ChunkProviderServer;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
+
+import javax.annotation.Nullable;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.BiConsumer;
+
+/**
+ * Optional (compat.confirmByGenerating): settles predictions of unreliable structures by really generating the
+ * chunks they are decided in, before pointing anyone there. The nearest prediction's chunks are generated, a few
+ * per tick; if the structure didn't appear the next nearest is tried, up to compat.confirmMaxCandidates. This
+ * generates the world just like a player flying there would, permanently.
+ */
+public final class PredictionConfirmer {
+
+    private static final Map<Object, Job> JOBS = new LinkedHashMap<>();
+
+    private PredictionConfirmer() {
+    }
+
+    /**
+     * Locates the structure like /locate structure and calls back on the server thread with the position and how
+     * sure it is, right away or after generating chunks. Without the option, or for structures whose predictions
+     * are reliable enough, the callback runs before this returns.
+     *
+     * @param owner a later request with the same owner replaces this one, e.g. one per player and hand
+     * @return whether chunks are being generated, so the callback comes later
+     */
+    public static boolean locate(WorldServer world, String query, BlockPos origin, Object owner, BiConsumer<BlockPos, PredictionStatus> callback) {
+        JOBS.remove(owner);
+        Job job = new Job(world, query, origin, callback);
+        if (job.start()) {
+            return false;
+        }
+        JOBS.put(owner, job);
+        return true;
+    }
+
+    /**
+     * Whether a prediction with this reliability is settled by generating before it is handed out
+     */
+    public static boolean wouldConfirm(@Nullable PredictionReliability reliability) {
+        if (!RetroLocaterConfig.compat.confirmByGenerating || reliability == null) {
+            return false;
+        }
+        String tier = reliability.getReliability().name().toLowerCase(Locale.ROOT);
+        for (String confirmed : RetroLocaterConfig.compat.confirmReliabilities) {
+            if (confirmed.trim().toLowerCase(Locale.ROOT).equals(tier)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean isRunning(Object owner) {
+        return JOBS.containsKey(owner);
+    }
+
+    public static void clear() {
+        JOBS.clear();
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || JOBS.isEmpty()) {
+            return;
+        }
+        int budget = Math.max(1, RetroLocaterConfig.compat.confirmChunksPerTick);
+        Iterator<Job> jobs = new ArrayList<>(JOBS.values()).iterator();
+        while (budget > 0 && jobs.hasNext()) {
+            Job job = jobs.next();
+            try {
+                budget -= job.step(budget);
+            } catch (RuntimeException e) {
+                RetroLocater.LOGGER.warn("Confirming a prediction of {} failed", job.query, e);
+                job.finish(job.position, PredictionStatus.UNCONFIRMED);
+            }
+        }
+        JOBS.values().removeIf(job -> job.done);
+    }
+
+    private static final class Job {
+
+        final WorldServer world;
+        final String query;
+        final BlockPos origin;
+        final BiConsumer<BlockPos, PredictionStatus> callback;
+        final Deque<ChunkPos> pending = new ArrayDeque<>();
+        final List<ChunkPos> loadedByUs = new ArrayList<>();
+        BlockPos position;
+        int candidates;
+        boolean done;
+
+        Job(WorldServer world, String query, BlockPos origin, BiConsumer<BlockPos, PredictionStatus> callback) {
+            this.world = world;
+            this.query = query;
+            this.origin = origin;
+            this.callback = callback;
+        }
+
+        /**
+         * Locates the next candidate; true if the job is already finished
+         */
+        boolean start() {
+            BlockPos previous = position;
+            position = world.findNearestStructure(query, origin, false);
+            if (position == null) {
+                finish(null, PredictionStatus.NOT_PREDICTED);
+                return true;
+            }
+            PredictionStatus status = Predictions.status(world, query, position);
+            PredictionReliability reliability = Predictions.reliabilityAt(world, query, position);
+            if (status != PredictionStatus.UNCONFIRMED || !wouldConfirm(reliability)) {
+                finish(position, status);
+                return true;
+            }
+            // The same candidate again means generating didn't settle it; don't loop on it
+            if (position.equals(previous) || candidates >= RetroLocaterConfig.compat.confirmMaxCandidates) {
+                finish(position, PredictionStatus.UNCONFIRMED);
+                return true;
+            }
+            List<ChunkPos> chunks = Predictions.chunksToSettle(world, query, position);
+            if (chunks == null) {
+                finish(position, status);
+                return true;
+            }
+            candidates++;
+            pending.addAll(chunks);
+            return false;
+        }
+
+        /**
+         * Generates up to budget chunks, then checks the candidate once all are there
+         *
+         * @return how many chunks were generated
+         */
+        int step(int budget) {
+            ChunkProviderServer provider = world.getChunkProvider();
+            int generated = 0;
+            while (generated < budget && !pending.isEmpty()) {
+                ChunkPos chunk = pending.poll();
+                if (provider.getLoadedChunk(chunk.x, chunk.z) == null) {
+                    loadedByUs.add(chunk);
+                }
+                provider.provideChunk(chunk.x, chunk.z);
+                generated++;
+            }
+            if (pending.isEmpty()) {
+                PredictionStatus status = Predictions.status(world, query, position);
+                releaseChunks();
+                if (status == PredictionStatus.CONFIRMED) {
+                    // Point at the structure that generated, the nearest one to the prediction
+                    BlockPos recorded = world.findNearestStructure(query, position, false);
+                    finish(recorded != null ? recorded : position, PredictionStatus.CONFIRMED);
+                } else {
+                    start();
+                }
+            }
+            return generated;
+        }
+
+        /**
+         * Lets the chunks this job loaded unload again unless a player is near them
+         */
+        void releaseChunks() {
+            ChunkProviderServer provider = world.getChunkProvider();
+            for (ChunkPos chunk : loadedByUs) {
+                Chunk loaded = provider.getLoadedChunk(chunk.x, chunk.z);
+                if (loaded != null && !world.getPlayerChunkMap().contains(chunk.x, chunk.z)) {
+                    provider.queueUnload(loaded);
+                }
+            }
+            loadedByUs.clear();
+        }
+
+        void finish(@Nullable BlockPos result, PredictionStatus status) {
+            if (!done) {
+                done = true;
+                releaseChunks();
+                callback.accept(result, status);
+            }
+        }
+
+    }
+
+}

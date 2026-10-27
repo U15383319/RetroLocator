@@ -1,5 +1,6 @@
 package com.cosmos.retrolocater.api;
 
+import com.cosmos.retrolocater.compat.prediction.PredictionConfirmer;
 import com.cosmos.retrolocater.compat.prediction.Predictions;
 import com.cosmos.retrolocater.locate.StructureLocateHandler;
 import com.cosmos.retrolocater.record.StructureRecorder;
@@ -14,6 +15,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 
 /**
  * Entry points for mods (or compat code) that want their structures to work with /locate
@@ -80,6 +82,27 @@ public final class RetroLocaterAPI {
     @Nullable
     public static BlockPos locateStructure(WorldServer world, String query, BlockPos origin) {
         return world.findNearestStructure(query, origin, false);
+    }
+
+    /**
+     * Like {@link #locateStructure}, but when the config asks for it (compat.confirmByGenerating), an unreliable
+     * prediction is first settled by generating the chunks it is decided in, trying the next ones while the
+     * structure doesn't appear. The callback runs on the server thread, right away or a few ticks later, with the
+     * position (null if none) and its status.
+     *
+     * @param owner a later call with the same owner replaces an unfinished one, e.g. one per player and hand
+     * @return whether chunks are being generated, i.e. the callback comes later
+     */
+    public static boolean locateStructureConfirmed(WorldServer world, String query, BlockPos origin, Object owner,
+                                                   BiConsumer<BlockPos, PredictionStatus> callback) {
+        return PredictionConfirmer.locate(world, query, origin, owner, callback);
+    }
+
+    /**
+     * Whether a {@link #locateStructureConfirmed} call with this owner is still generating chunks
+     */
+    public static boolean isConfirming(Object owner) {
+        return PredictionConfirmer.isRunning(owner);
     }
 
     /**

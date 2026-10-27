@@ -22,13 +22,16 @@ public final class CompassTarget {
     private final boolean predicted;
     @Nullable
     private final PredictionReliability reliability;
+    private final boolean confirming;
 
-    private CompassTarget(String structure, int dimension, @Nullable BlockPos position, boolean predicted, @Nullable PredictionReliability reliability) {
+    private CompassTarget(String structure, int dimension, @Nullable BlockPos position, boolean predicted, @Nullable PredictionReliability reliability,
+                          boolean confirming) {
         this.structure = structure;
         this.dimension = dimension;
         this.position = position;
         this.predicted = predicted;
         this.reliability = reliability;
+        this.confirming = confirming;
     }
 
     @Nullable
@@ -40,7 +43,8 @@ public final class CompassTarget {
         NBTTagCompound tag = root.getCompoundTag(TAG);
         BlockPos position = tag.getBoolean("Found") ? new BlockPos(tag.getInteger("X"), 0, tag.getInteger("Z")) : null;
         PredictionReliability reliability = tag.hasKey("Reliability") ? ReliabilityCodec.fromNBT(tag.getCompoundTag("Reliability")) : null;
-        return new CompassTarget(tag.getString("Structure"), tag.getInteger("Dimension"), position, tag.getBoolean("Predicted"), reliability);
+        return new CompassTarget(tag.getString("Structure"), tag.getInteger("Dimension"), position, tag.getBoolean("Predicted"), reliability,
+                tag.getBoolean("Confirming"));
     }
 
     /**
@@ -66,6 +70,19 @@ public final class CompassTarget {
             stack.setTagCompound(new NBTTagCompound());
         }
         stack.getTagCompound().setTag(TAG, tag);
+    }
+
+    /**
+     * Marks the compass as busy: the server is generating the area around a prediction to see whether the
+     * structure is really there, the result comes a few ticks later
+     */
+    public static void writeConfirming(ItemStack stack, String structure, int dimension) {
+        write(stack, structure, dimension, null, false, null);
+        stack.getTagCompound().getCompoundTag(TAG).setBoolean("Confirming", true);
+    }
+
+    public boolean isConfirming() {
+        return confirming;
     }
 
     /**

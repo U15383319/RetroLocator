@@ -127,6 +127,22 @@ public class RetroLocaterConfig {
         public String[] disabledPredictions = {"quark:archaeologist_house", "quark:NetherFossilGenerator", "mowziesmobs:MowzieWorldGenerator",
                 "tconstruct:MagmaSlimeIslandGenerator", "iceandfire:gorgon_temple"};
 
+        @Config.Comment({"Before pointing /locate or a compass at a prediction whose reliability is listed in confirmReliabilities, really generate",
+                "the chunks it is decided in and see whether the structure appears; if not, try the next nearest prediction. This generates",
+                "the world there for good, exactly as a player flying there would, a few chunks per tick."})
+        public boolean confirmByGenerating = false;
+
+        @Config.Comment("Reliabilities whose predictions are confirmed by generating: high, medium, low, unknown")
+        public String[] confirmReliabilities = {"low"};
+
+        @Config.Comment("How many predictions one search generates before giving up and handing out the next one unconfirmed")
+        @Config.RangeInt(min = 1, max = 64)
+        public int confirmMaxCandidates = 8;
+
+        @Config.Comment("How many chunks confirming generates per tick, for all searches together")
+        @Config.RangeInt(min = 1, max = 16)
+        public int confirmChunksPerTick = 1;
+
         @Config.Comment("How far predicted structures are searched for, in blocks")
         @Config.RangeInt(min = 256, max = 32000)
         public int predictionSearchRadius = 4096;
