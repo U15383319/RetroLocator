@@ -1,5 +1,6 @@
 package com.cosmos.retrolocater.compat.prediction;
 
+import com.cosmos.retrolocater.api.Reliability;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.Biome;
@@ -27,6 +28,8 @@ public final class MowziesMobsPrediction {
     public static final String WROUGHTNAUT_ID = "mowziesmobs:MowzieWorldGenerator";
     public static final String BARAKOA_ID = "mowziesmobs:ServerEventHandler";
 
+    private static final String MOD_ID = "mowziesmobs";
+    private static final String TESTED_VERSION = "1.5.8";
     private static final String BOP_GENERATOR = "biomesoplenty.common.world.ChunkGeneratorOverworldBOP";
 
     private final Object mobs;
@@ -48,9 +51,11 @@ public final class MowziesMobsPrediction {
     public static void register() {
         try {
             MowziesMobsPrediction wroughtnaut = new MowziesMobsPrediction("FERROUS_WROUGHTNAUT", "FERROUS_WROUGHTNAUT_BIOMES");
-            Predictions.define(WROUGHTNAUT_ID).matchDistance(40).possibleIn(wroughtnaut::wroughtnautPossibleIn).register(wroughtnaut::predictWroughtnaut);
+            Predictions.define(WROUGHTNAUT_ID).matchDistance(40).reliability(Reliability.LOW).testedWith(MOD_ID, TESTED_VERSION)
+                    .possibleIn(wroughtnaut::wroughtnautPossibleIn).register(wroughtnaut::predictWroughtnaut);
             MowziesMobsPrediction barakoa = new MowziesMobsPrediction("BARAKO", "BARAKO_BIOMES");
-            Predictions.define(BARAKOA_ID).matchDistance(40).possibleIn(barakoa::barakoaPossibleIn).register(barakoa::predictBarakoa);
+            Predictions.define(BARAKOA_ID).matchDistance(40).reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION)
+                    .possibleIn(barakoa::barakoaPossibleIn).register(barakoa::predictBarakoa);
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
             Predictions.warnUnsupported("Mowzie's Mobs", e);
         }

@@ -41,6 +41,9 @@ public class CompassHud {
         lines.add(ClientStructureNames.displayName(target.getStructure()));
         if (target.isPredicted()) {
             lines.add(I18n.format(Tags.MOD_ID + ".tooltip.predicted"));
+            if (target.getReliability() != null) {
+                lines.add(ClientReliability.format(target.getReliability()));
+            }
         }
         BlockPos position = target.getPosition();
         if (position == null) {

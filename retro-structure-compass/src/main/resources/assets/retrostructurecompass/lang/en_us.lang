@@ -9,10 +9,10 @@ retrostructurecompass.gui.empty=No structures are known in this dimension yet
 retrostructurecompass.gui.no_match=Nothing matches the search
 retrostructurecompass.message.found=Found %s, %s blocks away
 retrostructurecompass.message.not_found=Could not find %s
-retrostructurecompass.message.found_predicted=Predicted %s %s blocks away, it may not exist
+retrostructurecompass.message.found_predicted=Predicted %s %s blocks away, it may not exist (%s)
 retrostructurecompass.message.confirmed=Confirmed: %s is really there
 retrostructurecompass.message.moved_on=%s did not generate there, now pointing at the next one, %s blocks away
-retrostructurecompass.message.moved_on_predicted=%s did not generate there, now pointing at the next predicted one, %s blocks away
+retrostructurecompass.message.moved_on_predicted=%s did not generate there, now pointing at the next predicted one, %s blocks away (%s)
 retrostructurecompass.tooltip.predicted=Predicted position, not generated yet: it may not exist
 retrostructurecompass.tooltip.target=Target: %s
 retrostructurecompass.tooltip.not_found=Not found
@@ -21,6 +21,14 @@ retrostructurecompass.tooltip.use=Right-click to choose a structure
 retrostructurecompass.hud.distance=%s blocks away
 retrostructurecompass.hud.position=Coordinates: %s, %s
 retrostructurecompass.gui.teleport=Teleport
+
+retrostructurecompass.reliability=Reliability: %s
+retrostructurecompass.reliability.exploration=%s, depends on how the area is explored
+retrostructurecompass.reliability.version=Reliability unknown: %1$s %3$s is not the tested %2$s
+retrostructurecompass.tier.high=high
+retrostructurecompass.tier.medium=medium
+retrostructurecompass.tier.low=low
+retrostructurecompass.tier.unknown=unknown
 
 # Structure names: structure.<structure id>=name. Structures without one get a name derived from the id.
 

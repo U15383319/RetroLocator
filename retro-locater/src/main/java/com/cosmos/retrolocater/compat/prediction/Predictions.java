@@ -3,7 +3,9 @@ package com.cosmos.retrolocater.compat.prediction;
 import com.cosmos.retrolocater.RetroLocater;
 import com.cosmos.retrolocater.RetroLocaterConfig;
 import com.cosmos.retrolocater.api.IStructureLocator;
+import com.cosmos.retrolocater.api.PredictionReliability;
 import com.cosmos.retrolocater.api.PredictionStatus;
+import com.cosmos.retrolocater.api.Reliability;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
 import com.cosmos.retrolocater.locate.StructureQuery;
 import com.cosmos.retrolocater.record.StructureRecordData;
@@ -13,9 +15,12 @@ import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeProvider;
 import net.minecraft.world.biome.BiomeProviderSingle;
+import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.fml.common.ModContainer;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -76,6 +81,15 @@ public final class Predictions {
     @Nullable
     public static synchronized Registration get(String id) {
         return PREDICTORS.get(id);
+    }
+
+    /**
+     * How far a predicted structure can be trusted, null if it isn't predicted
+     */
+    @Nullable
+    public static PredictionReliability reliability(String id) {
+        Registration registration = get(id);
+        return registration == null ? null : registration.reliability;
     }
 
     public static synchronized void clearCaches() {
@@ -188,28 +202,80 @@ public final class Predictions {
      * sure that prediction is now.
      */
     public static PredictionStatus status(WorldServer world, String query, BlockPos position) {
+        Match match = find(world, query, position);
+        return match == null ? PredictionStatus.NOT_PREDICTED : status(world, match.registration, match.prediction);
+    }
+
+    /**
+     * How far the prediction that put a structure the query names at this position can be trusted, null if no
+     * prediction did
+     */
+    @Nullable
+    public static PredictionReliability reliabilityAt(WorldServer world, String query, BlockPos position) {
+        Match match = find(world, query, position);
+        return match == null ? null : match.registration.reliability;
+    }
+
+    private static PredictionStatus status(WorldServer world, Registration registration, Prediction prediction) {
+        StructureRecordData records = StructureRecordData.get(world);
+        List<BlockPos> recorded = records.centersOf(registration.recordedId);
+        if (isConfirmed(registration, recorded, prediction.getAnchor())) {
+            return PredictionStatus.CONFIRMED;
+        }
+        return isContradicted(registration, records, recorded, prediction.getAnchor()) ? PredictionStatus.CONTRADICTED : PredictionStatus.UNCONFIRMED;
+    }
+
+    @Nullable
+    private static Match find(WorldServer world, String query, BlockPos position) {
         StructureQuery parsed = StructureQuery.parse(query);
         Map<String, Registration> registrations;
         synchronized (Predictions.class) {
             registrations = new LinkedHashMap<>(PREDICTORS);
         }
-        StructureRecordData records = StructureRecordData.get(world);
         for (Map.Entry<String, Registration> entry : registrations.entrySet()) {
-            if (!parsed.matches(entry.getKey())) {
-                continue;
+            if (parsed.matches(entry.getKey())) {
+                Prediction prediction = findPredictionAt(entry.getKey(), entry.getValue(), world, position);
+                if (prediction != null) {
+                    return new Match(entry.getValue(), prediction);
+                }
             }
-            Registration registration = entry.getValue();
-            Prediction prediction = findPredictionAt(entry.getKey(), registration, world, position);
-            if (prediction == null) {
-                continue;
-            }
-            List<BlockPos> recorded = records.centersOf(registration.recordedId);
-            if (isConfirmed(registration, recorded, prediction.getAnchor())) {
-                return PredictionStatus.CONFIRMED;
-            }
-            return isContradicted(registration, records, recorded, prediction.getAnchor()) ? PredictionStatus.CONTRADICTED : PredictionStatus.UNCONFIRMED;
         }
-        return PredictionStatus.NOT_PREDICTED;
+        return null;
+    }
+
+    /**
+     * The predictions nearest to a position, whatever became of them, with their status: for checking how many
+     * predictions turn out to be there
+     */
+    public static List<Listed> nearest(String id, WorldServer world, BlockPos origin, int count, int radius) {
+        List<Listed> found = new ArrayList<>();
+        Registration registration = get(id);
+        if (registration == null) {
+            return found;
+        }
+        int originChunkX = origin.getX() >> 4;
+        int originChunkZ = origin.getZ() >> 4;
+        for (int ring = 0; ring <= radius / 16; ring++) {
+            if (found.size() >= count) {
+                long ringDistance = Math.max(0, (ring - 1) * 16L - registration.reach);
+                if (ringDistance * ringDistance > found.get(count - 1).distanceSq) {
+                    break;
+                }
+            }
+            for (int dx = -ring; dx <= ring; dx++) {
+                for (int dz = -ring; dz <= ring; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) {
+                        continue;
+                    }
+                    Prediction prediction = predict(id, world, originChunkX + dx, originChunkZ + dz);
+                    if (prediction.getPosition() != null) {
+                        found.add(new Listed(prediction.getPosition(), status(world, registration, prediction), origin));
+                    }
+                }
+            }
+            found.sort(Comparator.comparingLong(listed -> listed.distanceSq));
+        }
+        return found.size() > count ? new ArrayList<>(found.subList(0, count)) : found;
     }
 
     /**
@@ -264,6 +330,45 @@ public final class Predictions {
         return true;
     }
 
+    private static final class Match {
+
+        final Registration registration;
+        final Prediction prediction;
+
+        Match(Registration registration, Prediction prediction) {
+            this.registration = registration;
+            this.prediction = prediction;
+        }
+
+    }
+
+    /**
+     * One prediction from {@link #nearest}
+     */
+    public static final class Listed {
+
+        private final BlockPos position;
+        private final PredictionStatus status;
+        private final long distanceSq;
+
+        Listed(BlockPos position, PredictionStatus status, BlockPos origin) {
+            this.position = position;
+            this.status = status;
+            long x = position.getX() - origin.getX();
+            long z = position.getZ() - origin.getZ();
+            distanceSq = x * x + z * z;
+        }
+
+        public BlockPos getPosition() {
+            return position;
+        }
+
+        public PredictionStatus getStatus() {
+            return status;
+        }
+
+    }
+
     static void warnUnsupported(String mod, Throwable e) {
         RetroLocater.LOGGER.warn("Unsupported {} version, its structures can only be found where they already generated", mod, e);
     }
@@ -278,6 +383,7 @@ public final class Predictions {
         private final int reach;
         private final int settleRadius;
         private final Predicate<WorldServer> possibleIn;
+        private final PredictionReliability reliability;
         private final ChunkPredictor predictor;
 
         private Registration(Builder builder, ChunkPredictor predictor) {
@@ -286,6 +392,9 @@ public final class Predictions {
             reach = builder.reach;
             settleRadius = builder.settleRadius;
             possibleIn = builder.possibleIn;
+            ModContainer mod = Loader.instance().getIndexedModList().get(builder.modId);
+            reliability = new PredictionReliability(builder.reliability, builder.dependsOnExploration, mod != null ? mod.getName() : builder.modId,
+                    builder.testedVersion, mod != null ? mod.getVersion() : null);
             this.predictor = predictor;
         }
 
@@ -307,10 +416,16 @@ public final class Predictions {
         private int reach;
         private int settleRadius;
         private Predicate<WorldServer> possibleIn = world -> true;
+        private Reliability reliability = Reliability.UNKNOWN;
+        private boolean dependsOnExploration;
+        private String modId;
+        @Nullable
+        private String testedVersion;
 
         private Builder(String id) {
             this.id = id;
             recordedId = id;
+            modId = id.substring(0, Math.max(0, id.indexOf(':')));
         }
 
         /**
@@ -351,6 +466,31 @@ public final class Predictions {
          */
         public Builder possibleIn(Predicate<WorldServer> possibleIn) {
             this.possibleIn = possibleIn;
+            return this;
+        }
+
+        /**
+         * How often the structure was really there in testing; unknown when not set
+         */
+        public Builder reliability(Reliability reliability) {
+            this.reliability = reliability;
+            return this;
+        }
+
+        /**
+         * How often it is really there depends on the order chunks generate in, i.e. on how the world is explored
+         */
+        public Builder dependsOnExploration() {
+            dependsOnExploration = true;
+            return this;
+        }
+
+        /**
+         * The version of the mod the prediction was written and tested for, as Forge reports it
+         */
+        public Builder testedWith(String modId, String version) {
+            this.modId = modId;
+            testedVersion = version;
             return this;
         }
 

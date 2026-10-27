@@ -1,5 +1,6 @@
 package com.cosmos.retrolocater.compat.prediction;
 
+import com.cosmos.retrolocater.api.Reliability;
 import net.minecraft.init.Biomes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -37,6 +38,8 @@ public final class QuarkPrediction {
     public static final String NETHER_FOSSIL_ID = "quark:NetherFossilGenerator";
     public static final String UNDERGROUND_BIOMES_ID = "quark:UndergroundBiomes";
 
+    private static final String MOD_ID = "quark";
+    private static final String TESTED_VERSION = "r1.6-179";
     private static final String FEATURE_PACKAGE = "vazkii.quark.world.feature.";
 
     private QuarkPrediction() {
@@ -45,11 +48,14 @@ public final class QuarkPrediction {
     public static void register() {
         try {
             PirateShips pirateShips = new PirateShips();
-            Predictions.define(PIRATE_SHIP_ID).matchDistance(40).possibleIn(pirateShips::canGenerateIn).register(pirateShips);
+            Predictions.define(PIRATE_SHIP_ID).matchDistance(40).reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION)
+                    .possibleIn(pirateShips::canGenerateIn).register(pirateShips);
             ArchaeologistHouses houses = new ArchaeologistHouses();
-            Predictions.define(ARCHAEOLOGIST_HOUSE_ID).matchDistance(48).possibleIn(houses::canGenerateIn).register(houses);
+            Predictions.define(ARCHAEOLOGIST_HOUSE_ID).matchDistance(48).reliability(Reliability.LOW).testedWith(MOD_ID, TESTED_VERSION)
+                    .possibleIn(houses::canGenerateIn).register(houses);
             NetherFossils fossils = new NetherFossils();
-            Predictions.define(NETHER_FOSSIL_ID).possibleIn(fossils::canGenerateIn).register(fossils);
+            Predictions.define(NETHER_FOSSIL_ID).reliability(Reliability.LOW).testedWith(MOD_ID, TESTED_VERSION)
+                    .possibleIn(fossils::canGenerateIn).register(fossils);
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
             Predictions.warnUnsupported("Quark", e);
         }
@@ -59,9 +65,11 @@ public final class QuarkPrediction {
             for (UndergroundBiome kind : biomes.kinds) {
                 largest = Math.max(largest, kind.radius);
                 Predictions.define("quark:" + kind.name).recordedAs(UNDERGROUND_BIOMES_ID).matchDistance(kind.radius)
+                        .reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION)
                         .possibleIn(world -> biomes.canGenerateIn(world, kind)).register((world, x, z) -> biomes.predict(world, x, z, kind));
             }
-            Predictions.define(UNDERGROUND_BIOMES_ID).matchDistance(largest).possibleIn(world -> biomes.canGenerateIn(world, null))
+            Predictions.define(UNDERGROUND_BIOMES_ID).matchDistance(largest).reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION)
+                    .possibleIn(world -> biomes.canGenerateIn(world, null))
                     .register((world, x, z) -> biomes.predict(world, x, z, null));
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
             Predictions.warnUnsupported("Quark", e);

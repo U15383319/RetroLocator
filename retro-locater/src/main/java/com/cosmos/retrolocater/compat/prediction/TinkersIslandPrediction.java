@@ -1,5 +1,6 @@
 package com.cosmos.retrolocater.compat.prediction;
 
+import com.cosmos.retrolocater.api.Reliability;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldProviderHell;
 import net.minecraft.world.WorldServer;
@@ -17,6 +18,9 @@ public final class TinkersIslandPrediction implements ChunkPredictor {
     public static final String SLIME_ID = "tconstruct:SlimeIslandGenerator";
     public static final String MAGMA_ID = "tconstruct:MagmaSlimeIslandGenerator";
 
+    private static final String MOD_ID = "tconstruct";
+    private static final String TESTED_VERSION = "1.12.2-2.13.0.183";
+
     private final Reflect config;
     private final boolean magma;
     private volatile Settings settings;
@@ -32,9 +36,11 @@ public final class TinkersIslandPrediction implements ChunkPredictor {
     public static void register() {
         try {
             TinkersIslandPrediction slime = new TinkersIslandPrediction(false);
-            Predictions.define(SLIME_ID).settleRadius(1).possibleIn(slime::canGenerateIn).register(slime);
+            Predictions.define(SLIME_ID).settleRadius(1).reliability(Reliability.MEDIUM).dependsOnExploration().testedWith(MOD_ID, TESTED_VERSION)
+                    .possibleIn(slime::canGenerateIn).register(slime);
             TinkersIslandPrediction magma = new TinkersIslandPrediction(true);
-            Predictions.define(MAGMA_ID).settleRadius(1).possibleIn(magma::canGenerateIn).register(magma);
+            Predictions.define(MAGMA_ID).settleRadius(1).reliability(Reliability.LOW).dependsOnExploration().testedWith(MOD_ID, TESTED_VERSION)
+                    .possibleIn(magma::canGenerateIn).register(magma);
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
             Predictions.warnUnsupported("Tinkers' Construct", e);
         }

@@ -1,5 +1,6 @@
 package com.cosmos.retrostructurecompass.client;
 
+import com.cosmos.retrolocater.api.PredictionReliability;
 import com.cosmos.retrostructurecompass.RetroStructureCompass;
 import com.cosmos.retrostructurecompass.StructureNames;
 import com.cosmos.retrostructurecompass.Tags;
@@ -15,11 +16,13 @@ import net.minecraft.client.gui.GuiSlot;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
 import org.lwjgl.input.Keyboard;
 
 import java.io.IOException;
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -183,6 +186,8 @@ public class GuiStructureCompass extends GuiScreen {
         final String derivedName;
         final String modName;
         final boolean unexplored;
+        @Nullable
+        final PredictionReliability reliability;
 
         Row(MessageOpenCompass.Entry entry) {
             id = entry.getId();
@@ -192,6 +197,7 @@ public class GuiStructureCompass extends GuiScreen {
             ModContainer mod = Loader.instance().getIndexedModList().get(namespace);
             modName = mod != null ? mod.getName() : namespace;
             unexplored = entry.canFindUnexplored();
+            reliability = entry.getReliability();
         }
 
     }
@@ -232,6 +238,8 @@ public class GuiStructureCompass extends GuiScreen {
             String detail = row.modName + "  " + row.id;
             if (!row.unexplored) {
                 detail += "  " + I18n.format(Tags.MOD_ID + ".gui.explored_only");
+            } else if (row.reliability != null) {
+                detail += "  " + ClientReliability.format(row.reliability) + TextFormatting.GRAY;
             }
             fontRenderer.drawString(fontRenderer.trimStringToWidth(detail, getListWidth() - 8), x + 2, y + 11, 0x909090);
         }

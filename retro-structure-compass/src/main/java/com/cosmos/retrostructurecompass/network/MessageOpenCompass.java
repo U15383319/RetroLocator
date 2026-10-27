@@ -1,5 +1,7 @@
 package com.cosmos.retrostructurecompass.network;
 
+import com.cosmos.retrolocater.api.PredictionReliability;
+import com.cosmos.retrostructurecompass.ReliabilityCodec;
 import com.cosmos.retrostructurecompass.RetroStructureCompass;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.util.EnumHand;
@@ -8,6 +10,7 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -43,7 +46,7 @@ public class MessageOpenCompass implements IMessage {
         int size = buf.readInt();
         entries = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
-            entries.add(new Entry(ByteBufUtils.readUTF8String(buf), buf.readBoolean()));
+            entries.add(new Entry(ByteBufUtils.readUTF8String(buf), buf.readBoolean(), ReliabilityCodec.read(buf)));
         }
     }
 
@@ -54,6 +57,7 @@ public class MessageOpenCompass implements IMessage {
         for (Entry entry : entries) {
             ByteBufUtils.writeUTF8String(buf, entry.getId());
             buf.writeBoolean(entry.canFindUnexplored());
+            ReliabilityCodec.write(buf, entry.getReliability());
         }
     }
 
@@ -61,10 +65,13 @@ public class MessageOpenCompass implements IMessage {
 
         private final String id;
         private final boolean unexplored;
+        @Nullable
+        private final PredictionReliability reliability;
 
-        public Entry(String id, boolean unexplored) {
+        public Entry(String id, boolean unexplored, @Nullable PredictionReliability reliability) {
             this.id = id;
             this.unexplored = unexplored;
+            this.reliability = reliability;
         }
 
         public String getId() {
@@ -76,6 +83,14 @@ public class MessageOpenCompass implements IMessage {
          */
         public boolean canFindUnexplored() {
             return unexplored;
+        }
+
+        /**
+         * For structures Retro Locater predicts through its compat, how far the predictions can be trusted
+         */
+        @Nullable
+        public PredictionReliability getReliability() {
+            return reliability;
         }
 
     }

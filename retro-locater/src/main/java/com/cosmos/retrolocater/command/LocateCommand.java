@@ -1,6 +1,7 @@
 package com.cosmos.retrolocater.command;
 
 import com.cosmos.retrolocater.RetroLocaterConfig;
+import com.cosmos.retrolocater.api.PredictionReliability;
 import com.cosmos.retrolocater.api.PredictionStatus;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
 import com.cosmos.retrolocater.locate.BiomeLocator;
@@ -74,7 +75,11 @@ public final class LocateCommand {
         World world = sender.getEntityWorld();
         if (world instanceof WorldServer && RetroLocaterAPI.predictionStatus((WorldServer) world, name, pos) == PredictionStatus.UNCONFIRMED) {
             // Plain text in the player's language: clients without this mod have no translations for it
-            ITextComponent note = new TextComponentString(isChinese(sender) ? "（预测位置，那里还没生成，可能不存在）" : " (predicted, not generated yet, may not exist)");
+            boolean chinese = isChinese(sender);
+            PredictionReliability reliability = RetroLocaterAPI.predictionReliability((WorldServer) world, name, pos);
+            String tier = reliability == null ? "" : (chinese ? "；" : "; ") + ReliabilityText.describe(reliability, chinese);
+            ITextComponent note = new TextComponentString(chinese ? "（预测位置，那里还没生成，可能不存在" + tier + "）"
+                    : " (predicted, not generated yet, may not exist" + tier + ")");
             note.getStyle().setColor(TextFormatting.GRAY);
             message.appendSibling(note);
         }

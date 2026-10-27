@@ -1,5 +1,7 @@
 package com.cosmos.retrostructurecompass.item;
 
+import com.cosmos.retrolocater.api.PredictionReliability;
+import com.cosmos.retrostructurecompass.ReliabilityCodec;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.math.BlockPos;
@@ -18,12 +20,15 @@ public final class CompassTarget {
     @Nullable
     private final BlockPos position;
     private final boolean predicted;
+    @Nullable
+    private final PredictionReliability reliability;
 
-    private CompassTarget(String structure, int dimension, @Nullable BlockPos position, boolean predicted) {
+    private CompassTarget(String structure, int dimension, @Nullable BlockPos position, boolean predicted, @Nullable PredictionReliability reliability) {
         this.structure = structure;
         this.dimension = dimension;
         this.position = position;
         this.predicted = predicted;
+        this.reliability = reliability;
     }
 
     @Nullable
@@ -34,14 +39,17 @@ public final class CompassTarget {
         }
         NBTTagCompound tag = root.getCompoundTag(TAG);
         BlockPos position = tag.getBoolean("Found") ? new BlockPos(tag.getInteger("X"), 0, tag.getInteger("Z")) : null;
-        return new CompassTarget(tag.getString("Structure"), tag.getInteger("Dimension"), position, tag.getBoolean("Predicted"));
+        PredictionReliability reliability = tag.hasKey("Reliability") ? ReliabilityCodec.fromNBT(tag.getCompoundTag("Reliability")) : null;
+        return new CompassTarget(tag.getString("Structure"), tag.getInteger("Dimension"), position, tag.getBoolean("Predicted"), reliability);
     }
 
     /**
      * @param position  null when no such structure was found
-     * @param predicted whether the position is only predicted from the seed and may not exist
+     * @param predicted   whether the position is only predicted from the seed and may not exist
+     * @param reliability for a predicted position, how far the prediction can be trusted
      */
-    public static void write(ItemStack stack, String structure, int dimension, @Nullable BlockPos position, boolean predicted) {
+    public static void write(ItemStack stack, String structure, int dimension, @Nullable BlockPos position, boolean predicted,
+                             @Nullable PredictionReliability reliability) {
         NBTTagCompound tag = new NBTTagCompound();
         tag.setString("Structure", structure);
         tag.setInteger("Dimension", dimension);
@@ -50,6 +58,9 @@ public final class CompassTarget {
         if (position != null) {
             tag.setInteger("X", position.getX());
             tag.setInteger("Z", position.getZ());
+        }
+        if (position != null && predicted && reliability != null) {
+            tag.setTag("Reliability", ReliabilityCodec.toNBT(reliability));
         }
         if (!stack.hasTagCompound()) {
             stack.setTagCompound(new NBTTagCompound());
@@ -63,6 +74,14 @@ public final class CompassTarget {
      */
     public boolean isPredicted() {
         return predicted;
+    }
+
+    /**
+     * For a predicted position, how far the prediction can be trusted
+     */
+    @Nullable
+    public PredictionReliability getReliability() {
+        return predicted ? reliability : null;
     }
 
     public String getStructure() {

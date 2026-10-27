@@ -1,5 +1,6 @@
 package com.cosmos.retrolocater.compat.prediction;
 
+import com.cosmos.retrolocater.api.Reliability;
 import net.minecraft.entity.passive.EntitySheep;
 import net.minecraft.init.Biomes;
 import net.minecraft.util.math.BlockPos;
@@ -38,27 +39,43 @@ public final class IceAndFirePrediction {
      * the point it is generated at.
      */
     private enum Kind {
-        GORGON_TEMPLE("WorldGenGorgonTemple", 48),
-        SIREN_ISLAND("WorldGenSirenIsland", 40),
-        CYCLOPS_CAVE("WorldGenCyclopsCave", 40),
-        PIXIE_VILLAGE("MapGenPixieVillage", 48),
-        FIRE_DRAGON_ROOST("WorldGenFireDragonRoosts", 40),
-        ICE_DRAGON_ROOST("WorldGenIceDragonRoosts", 40),
-        FIRE_DRAGON_CAVE("WorldGenFireDragonCave", Predictions.MATCH_DISTANCE),
-        ICE_DRAGON_CAVE("WorldGenIceDragonCave", Predictions.MATCH_DISTANCE),
-        MYRMEX_HIVE("WorldGenMyrmexHive", 48),
-        MAUSOLEUM("WorldGenMausoleum", 48),
-        HYDRA_CAVE("WorldGenHydraCave", 40);
+        GORGON_TEMPLE("WorldGenGorgonTemple", 48, Reliability.HIGH),
+        SIREN_ISLAND("WorldGenSirenIsland", 40, Reliability.HIGH),
+        CYCLOPS_CAVE("WorldGenCyclopsCave", 40, Reliability.LOW),
+        PIXIE_VILLAGE("MapGenPixieVillage", 48, Reliability.HIGH),
+        FIRE_DRAGON_ROOST("WorldGenFireDragonRoosts", 40, Reliability.HIGH),
+        ICE_DRAGON_ROOST("WorldGenIceDragonRoosts", 40, Reliability.HIGH),
+        FIRE_DRAGON_CAVE("WorldGenFireDragonCave", Predictions.MATCH_DISTANCE, Reliability.MEDIUM),
+        ICE_DRAGON_CAVE("WorldGenIceDragonCave", Predictions.MATCH_DISTANCE, Reliability.MEDIUM),
+        MYRMEX_HIVE("WorldGenMyrmexHive", 48, Reliability.LOW, true),
+        MAUSOLEUM("WorldGenMausoleum", 48, Reliability.HIGH),
+        HYDRA_CAVE("WorldGenHydraCave", 40, Reliability.LOW);
 
         final String id;
         final int matchDistance;
+        /**
+         * How often predictions were really there in testing, see the README
+         */
+        final Reliability reliability;
+        /**
+         * Myrmex hives: only the first of the candidates within 500 blocks of each other generates
+         */
+        final boolean dependsOnExploration;
 
-        Kind(String name, int matchDistance) {
+        Kind(String name, int matchDistance, Reliability reliability) {
+            this(name, matchDistance, reliability, false);
+        }
+
+        Kind(String name, int matchDistance, Reliability reliability, boolean dependsOnExploration) {
             this.id = "iceandfire:" + name;
             this.matchDistance = matchDistance;
+            this.reliability = reliability;
+            this.dependsOnExploration = dependsOnExploration;
         }
     }
 
+    private static final String MOD_ID = "iceandfire";
+    private static final String TESTED_VERSION = "1.9.1";
     private static final Kind[] KINDS = Kind.values();
     private static final Prediction[] NOTHING = new Prediction[KINDS.length];
     private static final int CACHED_REGIONS = 4096;
@@ -87,8 +104,12 @@ public final class IceAndFirePrediction {
         try {
             IceAndFirePrediction prediction = new IceAndFirePrediction();
             for (Kind kind : KINDS) {
-                Predictions.define(kind.id).matchDistance(kind.matchDistance).possibleIn(world -> prediction.canGenerateIn(world, kind))
-                        .register((world, x, z) -> prediction.predict(world, x, z, kind));
+                Predictions.Builder builder = Predictions.define(kind.id).matchDistance(kind.matchDistance).reliability(kind.reliability)
+                        .testedWith(MOD_ID, TESTED_VERSION).possibleIn(world -> prediction.canGenerateIn(world, kind));
+                if (kind.dependsOnExploration) {
+                    builder.dependsOnExploration();
+                }
+                builder.register((world, x, z) -> prediction.predict(world, x, z, kind));
             }
             Predictions.onClearCaches(prediction::clearCache);
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {

@@ -1,5 +1,6 @@
 package com.cosmos.retrolocater.compat.prediction;
 
+import com.cosmos.retrolocater.api.Reliability;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.Biome;
@@ -55,7 +56,8 @@ public final class RoguelikeDungeonPrediction implements ChunkPredictor {
     public static void register() {
         try {
             RoguelikeDungeonPrediction dungeons = new RoguelikeDungeonPrediction();
-            Predictions.define(ID).matchDistance(MAX_DISTANCE + DUNGEON_SIZE).reach(MAX_DISTANCE).possibleIn(dungeons::canGenerateIn).register(dungeons);
+            Predictions.define(ID).matchDistance(MAX_DISTANCE + DUNGEON_SIZE).reach(MAX_DISTANCE).reliability(Reliability.MEDIUM)
+                    .testedWith("roguelike", "1.8.0").possibleIn(dungeons::canGenerateIn).register(dungeons);
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
             Predictions.warnUnsupported("Roguelike Dungeons", e);
         }

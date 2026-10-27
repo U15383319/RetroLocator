@@ -1,5 +1,6 @@
 package com.cosmos.retrolocater.api;
 
+import javax.annotation.Nullable;
 import java.util.Collections;
 import java.util.List;
 
@@ -10,10 +11,17 @@ public final class StructureEntry {
 
     private final String id;
     private final List<String> sources;
+    @Nullable
+    private final PredictionReliability reliability;
 
     public StructureEntry(String id, List<String> sources) {
+        this(id, sources, null);
+    }
+
+    public StructureEntry(String id, List<String> sources, @Nullable PredictionReliability reliability) {
         this.id = id;
         this.sources = Collections.unmodifiableList(sources);
+        this.reliability = reliability;
     }
 
     /**
@@ -37,6 +45,15 @@ public final class StructureEntry {
      */
     public boolean canFindUnexplored() {
         return sources.contains(RetroLocaterAPI.SOURCE_PREDICTED);
+    }
+
+    /**
+     * For structures predicted by Retro Locater's own compat: how far the predictions can be trusted. Null for
+     * everything else, including predictions of vanilla structures, which are exact.
+     */
+    @Nullable
+    public PredictionReliability getReliability() {
+        return reliability;
     }
 
 }

@@ -1,11 +1,14 @@
 package com.cosmos.retrostructurecompass.item;
 
+import com.cosmos.retrolocater.api.PredictionReliability;
 import com.cosmos.retrolocater.api.PredictionStatus;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
 import com.cosmos.retrolocater.api.StructureEntry;
+import com.cosmos.retrostructurecompass.ReliabilityCodec;
 import com.cosmos.retrostructurecompass.RetroStructureCompass;
 import com.cosmos.retrostructurecompass.StructureNames;
 import com.cosmos.retrostructurecompass.Tags;
+import com.cosmos.retrostructurecompass.client.ClientReliability;
 import com.cosmos.retrostructurecompass.client.ClientStructureNames;
 import com.cosmos.retrostructurecompass.network.MessageOpenCompass;
 import net.minecraft.client.resources.I18n;
@@ -21,6 +24,7 @@ import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
@@ -66,7 +70,7 @@ public class ItemStructureCompass extends Item {
         if (!world.isRemote && player instanceof EntityPlayerMP) {
             List<MessageOpenCompass.Entry> entries = new ArrayList<>();
             for (StructureEntry structure : RetroLocaterAPI.listStructures((WorldServer) world)) {
-                entries.add(new MessageOpenCompass.Entry(structure.getId(), structure.canFindUnexplored()));
+                entries.add(new MessageOpenCompass.Entry(structure.getId(), structure.canFindUnexplored(), structure.getReliability()));
             }
             RetroStructureCompass.NETWORK.sendTo(new MessageOpenCompass(hand, entries), (EntityPlayerMP) player);
         }
@@ -92,20 +96,28 @@ public class ItemStructureCompass extends Item {
         WorldServer world = player.getServerWorld();
         BlockPos position = RetroLocaterAPI.locateStructure(world, structure, player.getPosition());
         boolean predicted = position != null && RetroLocaterAPI.predictionStatus(world, structure, position) == PredictionStatus.UNCONFIRMED;
-        CompassTarget.write(stack, structure, world.provider.getDimension(), position, predicted);
+        PredictionReliability reliability = predicted ? RetroLocaterAPI.predictionReliability(world, structure, position) : null;
+        CompassTarget.write(stack, structure, world.provider.getDimension(), position, predicted, reliability);
         ITextComponent name = StructureNames.component(structure);
         if (position == null) {
             player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.not_found", name), true);
         } else {
             int distance = (int) Math.sqrt(player.getDistanceSq(position.getX() + 0.5, player.posY, position.getZ() + 0.5));
-            player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + (predicted ? predictedKey : foundKey), name, distance), true);
+            if (predicted) {
+                // Vanilla structures are predicted exactly and have no reliability
+                ITextComponent trust = reliability != null ? ReliabilityCodec.component(reliability) : new TextComponentString("");
+                player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + predictedKey, name, distance, trust), true);
+            } else {
+                player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + foundKey, name, distance), true);
+            }
         }
     }
 
     /**
      * Every couple of seconds, a compass pointing at a predicted position checks whether the chunks there have
      * generated meanwhile: if the structure appeared the target is confirmed, if it didn't the compass moves on
-     * to the next nearest one.
+     * to the next nearest one. It also moves on when the position stopped being predicted at all, e.g. a myrmex
+     * hive ruled out because another one generated nearby meanwhile.
      */
     @Override
     public void onUpdate(ItemStack stack, World world, Entity entity, int slot, boolean isSelected) {
@@ -118,18 +130,16 @@ public class ItemStructureCompass extends Item {
         }
         EntityPlayerMP player = (EntityPlayerMP) entity;
         PredictionStatus status = RetroLocaterAPI.predictionStatus((WorldServer) world, target.getStructure(), target.getPosition());
-        if (status == PredictionStatus.CONTRADICTED) {
+        if (status == PredictionStatus.CONTRADICTED || status == PredictionStatus.NOT_PREDICTED) {
             point(player, stack, target.getStructure(), ".message.moved_on", ".message.moved_on_predicted");
-        } else if (status != PredictionStatus.UNCONFIRMED) {
+        } else if (status == PredictionStatus.CONFIRMED) {
             BlockPos position = target.getPosition();
-            if (status == PredictionStatus.CONFIRMED) {
-                // The structure that generated is the one nearest to the prediction; point at where it really is
-                BlockPos recorded = RetroLocaterAPI.locateStructure((WorldServer) world, target.getStructure(), position);
-                if (recorded != null && recorded.distanceSq(position.getX(), recorded.getY(), position.getZ()) <= CONFIRMED_DISTANCE * CONFIRMED_DISTANCE) {
-                    position = recorded;
-                }
+            // The structure that generated is the one nearest to the prediction; point at where it really is
+            BlockPos recorded = RetroLocaterAPI.locateStructure((WorldServer) world, target.getStructure(), position);
+            if (recorded != null && recorded.distanceSq(position.getX(), recorded.getY(), position.getZ()) <= CONFIRMED_DISTANCE * CONFIRMED_DISTANCE) {
+                position = recorded;
             }
-            CompassTarget.write(stack, target.getStructure(), target.getDimension(), position, false);
+            CompassTarget.write(stack, target.getStructure(), target.getDimension(), position, false, null);
             player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.confirmed", StructureNames.component(target.getStructure())), true);
         }
     }
@@ -187,6 +197,9 @@ public class ItemStructureCompass extends Item {
             tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.target", ClientStructureNames.displayName(target.getStructure())));
             if (target.isPredicted()) {
                 tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.predicted"));
+                if (target.getReliability() != null) {
+                    tooltip.add(ClientReliability.format(target.getReliability()));
+                }
             }
             if (target.getPosition() == null) {
                 tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.not_found"));

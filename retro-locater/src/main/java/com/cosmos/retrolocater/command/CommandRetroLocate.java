@@ -2,6 +2,9 @@ package com.cosmos.retrolocater.command;
 
 import com.cosmos.retrolocater.RetroLocaterConfig;
 import com.cosmos.retrolocater.compat.prediction.Prediction;
+import com.cosmos.retrolocater.api.PredictionReliability;
+import com.cosmos.retrolocater.api.PredictionStatus;
+import com.cosmos.retrolocater.api.RetroLocaterAPI;
 import com.cosmos.retrolocater.compat.prediction.Predictions;
 import com.cosmos.retrolocater.locate.BiomeLocator;
 import com.cosmos.retrolocater.locate.StructureLocateHandler;
@@ -39,6 +42,7 @@ import java.util.Map;
  * /retrolocate structure list [filter] [dimension]   structure ids /locate structure can answer
  * /retrolocate biome list [filter] [dimension]       biomes found around you, nearest first
  * /retrolocate structure verify &lt;id&gt; [radius] [dimension]   compares a structure's predictions with where it really generated
+ * /retrolocate structure predictions &lt;id&gt; [count] [dimension]   the nearest predictions and whether they turned out to be there
  * </pre>
  */
 public class CommandRetroLocate extends CommandBase {
@@ -47,6 +51,11 @@ public class CommandRetroLocate extends CommandBase {
     private static final String BIOME = "biome";
     private static final String LIST = "list";
     private static final String VERIFY = "verify";
+    private static final String PREDICTIONS = "predictions";
+    /**
+     * How far /retrolocate structure predictions looks, in blocks
+     */
+    private static final int PREDICTIONS_RADIUS = 16000;
     private static final int VERIFY_EXAMPLES = 5;
 
     @Override
@@ -56,7 +65,8 @@ public class CommandRetroLocate extends CommandBase {
 
     @Override
     public String getUsage(ICommandSender sender) {
-        return "/retrolocate <structure|biome> list [filter] [dimension] | /retrolocate structure verify <id> [radius] [dimension]";
+        return "/retrolocate <structure|biome> list [filter] [dimension] | /retrolocate structure verify <id> [radius] [dimension]"
+                + " | /retrolocate structure predictions <id> [count] [dimension]";
     }
 
     @Override
@@ -71,6 +81,11 @@ public class CommandRetroLocate extends CommandBase {
         if (args.length >= 3 && args.length <= 5 && STRUCTURE.equals(mode) && VERIFY.equalsIgnoreCase(args[1])) {
             WorldServer world = args.length > 4 ? worldOf(server, parseInt(args[4])) : worldOf(sender);
             verifyStructure(sender, world, args[2], args.length > 3 ? parseInt(args[3], 16, 16000) : 2048);
+            return;
+        }
+        if (args.length >= 3 && args.length <= 5 && STRUCTURE.equals(mode) && PREDICTIONS.equalsIgnoreCase(args[1])) {
+            WorldServer world = args.length > 4 ? worldOf(server, parseInt(args[4])) : worldOf(sender);
+            listPredictions(sender, world, args[2], args.length > 3 ? parseInt(args[3], 1, 200) : 20);
             return;
         }
         if (args.length < 2 || args.length > 4 || !LIST.equalsIgnoreCase(args[1]) || !STRUCTURE.equals(mode) && !BIOME.equals(mode)) {
@@ -94,7 +109,9 @@ public class CommandRetroLocate extends CommandBase {
         }
         sender.sendMessage(new TextComponentString(shown.size() + " structure ids known to Retro Locater in " + describe(world) + filtered(filter) + ":"));
         for (Map.Entry<String, List<String>> entry : shown) {
-            sender.sendMessage(line(entry.getKey(), String.join(", ", entry.getValue())));
+            PredictionReliability reliability = entry.getValue().contains(RetroLocaterAPI.SOURCE_PREDICTED) ? Predictions.reliability(entry.getKey()) : null;
+            String detail = String.join(", ", entry.getValue()) + (reliability != null ? " (" + ReliabilityText.describe(reliability, false) + ")" : "");
+            sender.sendMessage(line(entry.getKey(), detail));
         }
     }
 
@@ -120,6 +137,40 @@ public class CommandRetroLocate extends CommandBase {
                 + describe(world) + filtered(filter) + ", nearest first:"));
         for (int i = 0; i < lines.size(); i++) {
             sender.sendMessage(line(lines.get(i), details.get(i)));
+        }
+    }
+
+    /**
+     * The predictions nearest to the sender and what became of them: generating the area around each one and
+     * listing them again tells how many predictions of the structure are really there
+     */
+    private static void listPredictions(ICommandSender sender, WorldServer world, String id, int count) throws CommandException {
+        PredictionReliability reliability = Predictions.reliability(id);
+        if (reliability == null) {
+            throw new CommandException("No prediction for " + id);
+        }
+        BlockPos origin = sender.getPosition();
+        long start = System.nanoTime();
+        List<Predictions.Listed> listed = Predictions.nearest(id, world, origin, count, PREDICTIONS_RADIUS);
+        int confirmed = 0;
+        int contradicted = 0;
+        for (Predictions.Listed prediction : listed) {
+            if (prediction.getStatus() == PredictionStatus.CONFIRMED) {
+                confirmed++;
+            } else if (prediction.getStatus() == PredictionStatus.CONTRADICTED) {
+                contradicted++;
+            }
+        }
+        long millis = (System.nanoTime() - start) / 1_000_000;
+        sender.sendMessage(new TextComponentString(id + " (" + ReliabilityText.describe(reliability, false) + "): " + listed.size()
+                + " nearest predictions from (" + origin.getX() + ", " + origin.getZ() + ") in " + describe(world) + ", found in " + millis + " ms"));
+        sender.sendMessage(new TextComponentString("  there: " + confirmed + ", not there: " + contradicted + ", not generated yet: "
+                + (listed.size() - confirmed - contradicted)));
+        for (Predictions.Listed prediction : listed) {
+            BlockPos position = prediction.getPosition();
+            String status = prediction.getStatus() == PredictionStatus.CONFIRMED ? "there"
+                    : prediction.getStatus() == PredictionStatus.CONTRADICTED ? "not there" : "not generated yet";
+            sender.sendMessage(line(position.getX() + " " + position.getZ(), status));
         }
     }
 
@@ -270,7 +321,8 @@ public class CommandRetroLocate extends CommandBase {
             return getListOfStringsMatchingLastWord(args, STRUCTURE, BIOME);
         }
         if (args.length == 2) {
-            return STRUCTURE.equals(args[0].toLowerCase(Locale.ROOT)) ? getListOfStringsMatchingLastWord(args, LIST, VERIFY) : getListOfStringsMatchingLastWord(args, LIST);
+            return STRUCTURE.equals(args[0].toLowerCase(Locale.ROOT)) ? getListOfStringsMatchingLastWord(args, LIST, VERIFY, PREDICTIONS)
+                    : getListOfStringsMatchingLastWord(args, LIST);
         }
         String mode = args[0].toLowerCase(Locale.ROOT);
         if (args.length == 3) {

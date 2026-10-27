@@ -65,7 +65,8 @@ public final class RetroLocaterAPI {
     public static List<StructureEntry> listStructures(WorldServer world) {
         List<StructureEntry> entries = new ArrayList<>();
         for (Map.Entry<String, List<String>> entry : StructureLocateHandler.describeIds(world).entrySet()) {
-            entries.add(new StructureEntry(entry.getKey(), entry.getValue()));
+            PredictionReliability reliability = entry.getValue().contains(SOURCE_PREDICTED) ? Predictions.reliability(entry.getKey()) : null;
+            entries.add(new StructureEntry(entry.getKey(), entry.getValue(), reliability));
         }
         return entries;
     }
@@ -90,6 +91,17 @@ public final class RetroLocaterAPI {
      */
     public static PredictionStatus predictionStatus(WorldServer world, String query, BlockPos position) {
         return Predictions.status(world, query, position);
+    }
+
+    /**
+     * How far the seed-based prediction behind a position returned by {@link #locateStructure} can be trusted,
+     * null if the position isn't a prediction
+     *
+     * @param query the same query that was passed to locateStructure
+     */
+    @Nullable
+    public static PredictionReliability predictionReliability(WorldServer world, String query, BlockPos position) {
+        return Predictions.reliabilityAt(world, query, position);
     }
 
     public static synchronized Map<String, IStructureLocator> getLocators() {
