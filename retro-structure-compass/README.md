@@ -54,11 +54,12 @@ Minecraft 1.12.2 的结构罗盘：选一种结构，指针就指向离你最近
 
 #### 开发环境里的测试模组
 
-`gradle.properties` 里 `use_dev_test_mods = true`（默认）时，`runClient` / `runServer` 会额外加载一批带结构的热门模组，方便直接看罗盘在模组世界里的效果：暮色森林、冰与火、Quark、Recurrent Complex、Roguelike Dungeons、Mowzie's Mobs、匠魂、Biomes O' Plenty，以及它们的前置（LLibrary、AutoRegLib、IvToolkit、Mantle）和 JEI。
+`gradle.properties` 里 `use_dev_test_mods = true`（默认）时，`runClient` / `runServer` 会额外加载一批带结构的热门模组，方便直接看罗盘在模组世界里的效果：暮色森林、冰与火（RLCraft 版 2.2.9）、Quark、Recurrent Complex、Roguelike Dungeons（Fnar 版 2.4.6）、Mowzie's Mobs、匠魂、Biomes O' Plenty，以及它们的前置（LLibrary、AutoRegLib、IvToolkit、Mantle、XaeroLib）、JEI 和 Xaero 的世界地图（方便对照结构在地图上的位置）。
 
 - 只影响开发环境，**不会打进罗盘的 jar**。设为 `false` 回到干净的环境。
 - 第一次运行要下载并反混淆约 100 MB 的模组，之后有缓存。
 - LLibrary 把自己的核心模组嵌在 jar 里，开发环境不会自动解开，`unpackNestedDevMods` 任务负责把它解出来放进运行时。
 - 暮色森林和匠魂会在日志里报几个缺失的物品模型（`trans_door`、龙钢流体），是这些版本自身的问题，不影响使用。
+- 换过测试模组后要新建世界：旧世界是用别的版本生成的，Forge 打开时会询问缺失的方块/物品。
 - 试罗盘：新建一个开启作弊的创造世界，从 JEI 里拿“结构罗盘”，先探索一会儿再右键（记录类结构只有生成过才找得到）。
 
