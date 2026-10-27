@@ -16,7 +16,8 @@ import org.apache.logging.log4j.Logger;
 public class RetroStructureCompass {
 
     public static final Logger LOGGER = LogManager.getLogger(Tags.MOD_NAME);
-    public static final SimpleNetworkWrapper NETWORK = NetworkRegistry.INSTANCE.newSimpleChannel(Tags.MOD_ID);
+    // Channel names are at most 20 characters, which the mod id is over; dedicated servers drop the connection otherwise
+    public static final SimpleNetworkWrapper NETWORK = NetworkRegistry.INSTANCE.newSimpleChannel("retrostructcompass");
 
     @SidedProxy(clientSide = "com.cosmos.retrostructurecompass.client.ClientProxy", serverSide = "com.cosmos.retrostructurecompass.CommonProxy")
     public static CommonProxy proxy;
