@@ -20,12 +20,15 @@ public final class ClientReliability {
      */
     public static String format(PredictionReliability reliability) {
         String text;
-        if (reliability.versionDiffers()) {
+        if (reliability.versionDiffers() && !reliability.hasSameLogic()) {
             text = I18n.format(Tags.MOD_ID + ".reliability.version", reliability.getModName(), reliability.getTestedVersion(), reliability.getLoadedVersion());
         } else {
             text = I18n.format(Tags.MOD_ID + ".reliability", I18n.format(Tags.MOD_ID + ".tier." + ReliabilityCodec.key(reliability.getReliability())));
             if (reliability.dependsOnExploration()) {
                 text = I18n.format(Tags.MOD_ID + ".reliability.exploration", text);
+            }
+            if (reliability.hasSameLogic()) {
+                text = I18n.format(Tags.MOD_ID + ".reliability.same_logic", text, reliability.getTestedVersion(), reliability.getLoadedVersion());
             }
         }
         return color(reliability.getReliability()) + text + TextFormatting.RESET;

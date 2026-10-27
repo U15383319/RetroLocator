@@ -10,7 +10,8 @@
 - Predicted targets are marked as possibly absent; once the area generates the compass confirms them, pointing at where the structure really is, or moves on to the next one by itself
 - Structure names from lang keys (`structure.<structure id>`), with English and Chinese names for vanilla, Ice and Fire, Quark, Mowzie's Mobs, Roguelike Dungeons, Tinkers' Construct, the Twilight Forest and Recurrent Complex's own structures; resource packs can add or change them, and other structures get a name derived from their id
 - The structure search also matches the derived English names
+- Names for the RLCraft edition of Ice and Fire (lightning dragon roosts and caves) and Fnar's Roguelike Dungeons
 - The list leaves out predicted structures that can't generate in the current dimension
-- Predicted targets and list entries show how reliable the prediction is (high, medium, low or unknown, coloured)
+- Predicted targets and list entries show how reliable the prediction is (high, medium, low or unknown, coloured), and say when another version of the mod works the same way as the tested one
 - A predicted target that stops being predicted (e.g. a myrmex hive ruled out by one that generated nearby) makes the compass move on instead of counting as confirmed
 - English and Chinese translations

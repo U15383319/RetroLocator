@@ -13,7 +13,7 @@ final class ReliabilityText {
     }
 
     static String describe(PredictionReliability reliability, boolean chinese) {
-        if (reliability.versionDiffers()) {
+        if (reliability.versionDiffers() && !reliability.hasSameLogic()) {
             return chinese
                     ? String.format("可信度未知：%s 的版本与实测不同（实测于 %s，当前 %s）", reliability.getModName(), reliability.getTestedVersion(), reliability.getLoadedVersion())
                     : String.format("reliability unknown: %s %s differs from the tested %s", reliability.getModName(), reliability.getLoadedVersion(), reliability.getTestedVersion());
@@ -21,6 +21,11 @@ final class ReliabilityText {
         String text = chinese ? "可信度：" + tier(reliability.getReliability(), true) : "reliability: " + tier(reliability.getReliability(), false);
         if (reliability.dependsOnExploration()) {
             text += chinese ? "，取决于探索方式" : ", depends on how the area is explored";
+        }
+        if (reliability.hasSameLogic()) {
+            text += chinese
+                    ? String.format("；版本与实测不同（实测于 %s，当前 %s），但逻辑相同", reliability.getTestedVersion(), reliability.getLoadedVersion())
+                    : String.format("; version differs (tested %s, now %s) but same logic", reliability.getTestedVersion(), reliability.getLoadedVersion());
         }
         return text;
     }

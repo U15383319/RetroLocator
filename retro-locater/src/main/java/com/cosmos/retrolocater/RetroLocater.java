@@ -3,10 +3,13 @@ package com.cosmos.retrolocater;
 import com.cosmos.retrolocater.command.CommandRetroLocate;
 import com.cosmos.retrolocater.compat.RecurrentComplexCompat;
 import com.cosmos.retrolocater.compat.prediction.IceAndFirePrediction;
+import com.cosmos.retrolocater.compat.prediction.IceAndFireRLCraftPrediction;
+import com.cosmos.retrolocater.compat.prediction.KnownStructures;
 import com.cosmos.retrolocater.compat.prediction.MowziesMobsPrediction;
 import com.cosmos.retrolocater.compat.prediction.Predictions;
 import com.cosmos.retrolocater.compat.prediction.QuarkPrediction;
 import com.cosmos.retrolocater.compat.prediction.RoguelikeDungeonPrediction;
+import com.cosmos.retrolocater.compat.prediction.RoguelikeFnarPrediction;
 import com.cosmos.retrolocater.compat.prediction.TinkersIslandPrediction;
 import com.cosmos.retrolocater.locate.MapGenStructureTracker;
 import net.minecraftforge.common.MinecraftForge;
@@ -36,12 +39,17 @@ public class RetroLocater {
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
         RecurrentComplexCompat.init();
+        KnownStructures.markLoadedMods();
         if (RetroLocaterConfig.compat.predictStructures) {
             if (Loader.isModLoaded("tconstruct")) {
                 TinkersIslandPrediction.register();
             }
             if (Loader.isModLoaded("iceandfire")) {
-                IceAndFirePrediction.register();
+                if (IceAndFireRLCraftPrediction.isPresent()) {
+                    IceAndFireRLCraftPrediction.register();
+                } else {
+                    IceAndFirePrediction.register();
+                }
             }
             if (Loader.isModLoaded("quark")) {
                 QuarkPrediction.register();
@@ -50,7 +58,11 @@ public class RetroLocater {
                 MowziesMobsPrediction.register();
             }
             if (Loader.isModLoaded("roguelike")) {
-                RoguelikeDungeonPrediction.register();
+                if (RoguelikeFnarPrediction.isPresent()) {
+                    RoguelikeFnarPrediction.register();
+                } else {
+                    RoguelikeDungeonPrediction.register();
+                }
             }
         }
     }

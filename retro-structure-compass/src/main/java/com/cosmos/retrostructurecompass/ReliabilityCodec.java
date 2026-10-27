@@ -30,6 +30,7 @@ public final class ReliabilityCodec {
             ByteBufUtils.writeUTF8String(buf, reliability.getModName());
             ByteBufUtils.writeUTF8String(buf, orEmpty(reliability.getTestedVersion()));
             ByteBufUtils.writeUTF8String(buf, orEmpty(reliability.getLoadedVersion()));
+            buf.writeBoolean(reliability.hasSameLogic());
         }
     }
 
@@ -40,8 +41,10 @@ public final class ReliabilityCodec {
         }
         Reliability rated = tier(buf.readByte());
         boolean exploration = buf.readBoolean();
-        return new PredictionReliability(rated, exploration, ByteBufUtils.readUTF8String(buf), orNull(ByteBufUtils.readUTF8String(buf)),
-                orNull(ByteBufUtils.readUTF8String(buf)));
+        String mod = ByteBufUtils.readUTF8String(buf);
+        String tested = orNull(ByteBufUtils.readUTF8String(buf));
+        String loaded = orNull(ByteBufUtils.readUTF8String(buf));
+        return new PredictionReliability(rated, exploration, mod, tested, loaded, buf.readBoolean());
     }
 
     public static NBTTagCompound toNBT(PredictionReliability reliability) {
@@ -51,25 +54,30 @@ public final class ReliabilityCodec {
         tag.setString("Mod", reliability.getModName());
         tag.setString("Tested", orEmpty(reliability.getTestedVersion()));
         tag.setString("Loaded", orEmpty(reliability.getLoadedVersion()));
+        tag.setBoolean("SameLogic", reliability.hasSameLogic());
         return tag;
     }
 
     public static PredictionReliability fromNBT(NBTTagCompound tag) {
         return new PredictionReliability(tier(tag.getByte("Rated")), tag.getBoolean("Exploration"), tag.getString("Mod"),
-                orNull(tag.getString("Tested")), orNull(tag.getString("Loaded")));
+                orNull(tag.getString("Tested")), orNull(tag.getString("Loaded")), tag.getBoolean("SameLogic"));
     }
 
     /**
      * "Reliability: medium", translated by each client
      */
     public static ITextComponent component(PredictionReliability reliability) {
-        if (reliability.versionDiffers()) {
+        if (reliability.versionDiffers() && !reliability.hasSameLogic()) {
             return new TextComponentTranslation(Tags.MOD_ID + ".reliability.version", reliability.getModName(), reliability.getTestedVersion(),
                     reliability.getLoadedVersion());
         }
         ITextComponent text = new TextComponentTranslation(Tags.MOD_ID + ".reliability",
                 new TextComponentTranslation(Tags.MOD_ID + ".tier." + key(reliability.getReliability())));
-        return reliability.dependsOnExploration() ? new TextComponentTranslation(Tags.MOD_ID + ".reliability.exploration", text) : text;
+        if (reliability.dependsOnExploration()) {
+            text = new TextComponentTranslation(Tags.MOD_ID + ".reliability.exploration", text);
+        }
+        return reliability.hasSameLogic()
+                ? new TextComponentTranslation(Tags.MOD_ID + ".reliability.same_logic", text, reliability.getTestedVersion(), reliability.getLoadedVersion()) : text;
     }
 
     public static String key(Reliability reliability) {

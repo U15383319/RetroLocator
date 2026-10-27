@@ -24,6 +24,20 @@ public final class RoguelikeDungeonPrediction implements ChunkPredictor {
 
     public static final String ID = "roguelike:DungeonGenerator";
 
+    /**
+     * The methods replayed below and their fingerprint in the tested version, see LogicFingerprint
+     */
+    private static final String TESTED_LOGIC = "b56faf2e5f14df59";
+    private static final String[] TESTED_METHODS = {
+            "greymerk.roguelike.DungeonGenerator#generate",
+            "greymerk.roguelike.dungeon.Dungeon#spawnInChunk",
+            "greymerk.roguelike.dungeon.Dungeon#canSpawnInChunk",
+            "greymerk.roguelike.dungeon.Dungeon#isVillageChunk",
+            "greymerk.roguelike.dungeon.Dungeon#generateNear",
+            "greymerk.roguelike.dungeon.Dungeon#getNearbyCoord",
+            "greymerk.roguelike.dungeon.Dungeon#validLocation"
+    };
+
     private static final int ATTEMPTS = 50;
     private static final int MIN_DISTANCE = 40;
     private static final int MAX_DISTANCE = 100;
@@ -57,8 +71,8 @@ public final class RoguelikeDungeonPrediction implements ChunkPredictor {
         try {
             RoguelikeDungeonPrediction dungeons = new RoguelikeDungeonPrediction();
             Predictions.define(ID).matchDistance(MAX_DISTANCE + DUNGEON_SIZE).reach(MAX_DISTANCE).reliability(Reliability.MEDIUM)
-                    .testedWith("roguelike", "1.8.0").possibleIn(dungeons::canGenerateIn).register(dungeons);
-        } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+                    .testedWith("roguelike", "1.8.0").logic(TESTED_LOGIC, TESTED_METHODS).possibleIn(dungeons::canGenerateIn).register(dungeons);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             Predictions.warnUnsupported("Roguelike Dungeons", e);
         }
     }

@@ -40,6 +40,43 @@ public final class QuarkPrediction {
 
     private static final String MOD_ID = "quark";
     private static final String TESTED_VERSION = "r1.6-179";
+
+    /**
+     * The methods replayed below and their fingerprint in the tested version, see LogicFingerprint
+     */
+    private static final String PIRATE_LOGIC = "05c5aaea7a13294c";
+    private static final String[] PIRATE_METHODS = {
+            "vazkii.quark.world.world.PirateShipGenerator#generate"
+    };
+
+    /**
+     * The methods replayed below and their fingerprint in the tested version, see LogicFingerprint
+     */
+    private static final String HOUSE_LOGIC = "e3583245bd341b18";
+    private static final String[] HOUSE_METHODS = {
+            "vazkii.quark.world.world.ArchaeologistHouseGenerator#generate"
+    };
+
+    /**
+     * The methods replayed below and their fingerprint in the tested version, see LogicFingerprint
+     */
+    private static final String FOSSIL_LOGIC = "2b357f1e057eacbd";
+    private static final String[] FOSSIL_METHODS = {
+            "vazkii.quark.world.world.NetherFossilGenerator#generate"
+    };
+
+    /**
+     * The methods replayed below and their fingerprint in the tested version, see LogicFingerprint
+     */
+    private static final String BIOME_LOGIC = "2bd85c7f40362e13";
+    private static final String[] BIOME_METHODS = {
+            "vazkii.quark.world.world.MultiChunkFeatureGenerator#generate",
+            "vazkii.quark.world.world.UndergroundBiomeGenerator#canGenerate",
+            "vazkii.quark.world.world.UndergroundBiomeGenerator#getSourcesInChunk",
+            "vazkii.quark.world.world.UndergroundBiomeGenerator#modifyWorldSeed",
+            "vazkii.quark.world.world.UndergroundBiomeGenerator#isSourceValid"
+    };
+
     private static final String FEATURE_PACKAGE = "vazkii.quark.world.feature.";
 
     private QuarkPrediction() {
@@ -48,15 +85,15 @@ public final class QuarkPrediction {
     public static void register() {
         try {
             PirateShips pirateShips = new PirateShips();
-            Predictions.define(PIRATE_SHIP_ID).matchDistance(40).reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION)
+            Predictions.define(PIRATE_SHIP_ID).matchDistance(40).reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION).logic(PIRATE_LOGIC, PIRATE_METHODS)
                     .possibleIn(pirateShips::canGenerateIn).register(pirateShips);
             ArchaeologistHouses houses = new ArchaeologistHouses();
-            Predictions.define(ARCHAEOLOGIST_HOUSE_ID).matchDistance(48).reliability(Reliability.LOW).testedWith(MOD_ID, TESTED_VERSION)
+            Predictions.define(ARCHAEOLOGIST_HOUSE_ID).matchDistance(48).reliability(Reliability.LOW).testedWith(MOD_ID, TESTED_VERSION).logic(HOUSE_LOGIC, HOUSE_METHODS)
                     .possibleIn(houses::canGenerateIn).register(houses);
             NetherFossils fossils = new NetherFossils();
-            Predictions.define(NETHER_FOSSIL_ID).reliability(Reliability.LOW).testedWith(MOD_ID, TESTED_VERSION)
+            Predictions.define(NETHER_FOSSIL_ID).reliability(Reliability.LOW).testedWith(MOD_ID, TESTED_VERSION).logic(FOSSIL_LOGIC, FOSSIL_METHODS)
                     .possibleIn(fossils::canGenerateIn).register(fossils);
-        } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             Predictions.warnUnsupported("Quark", e);
         }
         try {
@@ -65,13 +102,13 @@ public final class QuarkPrediction {
             for (UndergroundBiome kind : biomes.kinds) {
                 largest = Math.max(largest, kind.radius);
                 Predictions.define("quark:" + kind.name).recordedAs(UNDERGROUND_BIOMES_ID).matchDistance(kind.radius)
-                        .reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION)
+                        .reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION).logic(BIOME_LOGIC, BIOME_METHODS)
                         .possibleIn(world -> biomes.canGenerateIn(world, kind)).register((world, x, z) -> biomes.predict(world, x, z, kind));
             }
-            Predictions.define(UNDERGROUND_BIOMES_ID).matchDistance(largest).reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION)
+            Predictions.define(UNDERGROUND_BIOMES_ID).matchDistance(largest).reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION).logic(BIOME_LOGIC, BIOME_METHODS)
                     .possibleIn(world -> biomes.canGenerateIn(world, null))
                     .register((world, x, z) -> biomes.predict(world, x, z, null));
-        } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             Predictions.warnUnsupported("Quark", e);
         }
     }

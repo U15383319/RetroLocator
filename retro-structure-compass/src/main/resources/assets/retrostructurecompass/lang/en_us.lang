@@ -24,6 +24,7 @@ retrostructurecompass.gui.teleport=Teleport
 
 retrostructurecompass.reliability=Reliability: %s
 retrostructurecompass.reliability.exploration=%s, depends on how the area is explored
+retrostructurecompass.reliability.same_logic=%1$s; version differs (tested %2$s, now %3$s) but same logic
 retrostructurecompass.reliability.version=Reliability unknown: %1$s %3$s is not the tested %2$s
 retrostructurecompass.tier.high=high
 retrostructurecompass.tier.medium=medium
@@ -45,8 +46,12 @@ structure.minecraft:EndCity=End City
 # Ice and Fire
 structure.iceandfire:WorldGenFireDragonCave=Fire Dragon Cave
 structure.iceandfire:WorldGenIceDragonCave=Ice Dragon Cave
+structure.iceandfire:WorldGenLightningDragonCave=Lightning Dragon Cave
 structure.iceandfire:WorldGenFireDragonRoosts=Fire Dragon Roost
 structure.iceandfire:WorldGenIceDragonRoosts=Ice Dragon Roost
+structure.iceandfire:WorldGenFireDragonRoost=Fire Dragon Roost
+structure.iceandfire:WorldGenIceDragonRoost=Ice Dragon Roost
+structure.iceandfire:WorldGenLightningDragonRoost=Lightning Dragon Roost
 structure.iceandfire:WorldGenGorgonTemple=Gorgon Temple
 structure.iceandfire:gorgon_temple=Gorgon Temple
 structure.iceandfire:WorldGenSirenIsland=Siren Island
@@ -93,6 +98,7 @@ structure.mowziesmobs:ServerEventHandler=Barakoa Village
 
 # Roguelike Dungeons
 structure.roguelike:DungeonGenerator=Roguelike Dungeon
+structure.roguelike:DungeonGenerator1_12=Roguelike Dungeon
 
 # Tinkers' Construct
 structure.tconstruct:SlimeIslandGenerator=Slime Island

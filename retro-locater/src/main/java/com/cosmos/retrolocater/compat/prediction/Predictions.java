@@ -384,6 +384,8 @@ public final class Predictions {
         private final int settleRadius;
         private final Predicate<WorldServer> possibleIn;
         private final PredictionReliability reliability;
+        @Nullable
+        private final String fingerprint;
         private final ChunkPredictor predictor;
 
         private Registration(Builder builder, ChunkPredictor predictor) {
@@ -393,8 +395,11 @@ public final class Predictions {
             settleRadius = builder.settleRadius;
             possibleIn = builder.possibleIn;
             ModContainer mod = Loader.instance().getIndexedModList().get(builder.modId);
+            fingerprint = builder.logic.length > 0 ? LogicFingerprint.of(builder.logic) : null;
+            boolean sameLogic = fingerprint != null && fingerprint.equals(builder.testedFingerprint);
             reliability = new PredictionReliability(builder.reliability, builder.dependsOnExploration, mod != null ? mod.getName() : builder.modId,
-                    builder.testedVersion, mod != null ? mod.getVersion() : null);
+                    builder.testedVersion, mod != null ? mod.getVersion() : null, sameLogic);
+            RetroLocater.LOGGER.debug("Logic fingerprint of {}: {} (tested {})", builder.id, fingerprint, builder.testedFingerprint);
             this.predictor = predictor;
         }
 
@@ -404,6 +409,14 @@ public final class Predictions {
 
         public int getMatchDistance() {
             return matchDistance;
+        }
+
+        /**
+         * See {@link Builder#logic}; null if the mod's methods couldn't be read
+         */
+        @Nullable
+        public String getFingerprint() {
+            return fingerprint;
         }
 
     }
@@ -421,6 +434,9 @@ public final class Predictions {
         private String modId;
         @Nullable
         private String testedVersion;
+        @Nullable
+        private String testedFingerprint;
+        private String[] logic = new String[0];
 
         private Builder(String id) {
             this.id = id;
@@ -491,6 +507,17 @@ public final class Predictions {
         public Builder testedWith(String modId, String version) {
             this.modId = modId;
             testedVersion = version;
+            return this;
+        }
+
+        /**
+         * The mod methods the prediction replays ("pkg.Class#method"), and their fingerprint in the tested version
+         * as a real installation has it. Another version whose methods have the same fingerprint keeps the rated
+         * reliability.
+         */
+        public Builder logic(String testedFingerprint, String... methods) {
+            this.testedFingerprint = testedFingerprint;
+            logic = methods;
             return this;
         }
 

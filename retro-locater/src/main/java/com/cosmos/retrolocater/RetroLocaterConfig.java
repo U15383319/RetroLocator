@@ -122,10 +122,10 @@ public class RetroLocaterConfig {
         @Config.Comment({"Predicted structures to leave out, by id; '*' is a wildcard, e.g. \"iceandfire:*\". They are still found where they already generated.",
                 "The defaults are predicted correctly but are rarely really there, the terrain rules most of them out: in testing fewer than",
                 "1 in 5 of their predictions had the structure (archaeologist houses need a cave at a random height, nether fossils lava below,",
-                "Wroughtnaut chambers a cave wall, magma islands open lava)."})
+                "Wroughtnaut chambers a cave wall, magma islands open lava, and the RLCraft edition's gorgon temples solid ground under all four corners)."})
         @Config.RequiresMcRestart
         public String[] disabledPredictions = {"quark:archaeologist_house", "quark:NetherFossilGenerator", "mowziesmobs:MowzieWorldGenerator",
-                "tconstruct:MagmaSlimeIslandGenerator"};
+                "tconstruct:MagmaSlimeIslandGenerator", "iceandfire:gorgon_temple"};
 
         @Config.Comment("How far predicted structures are searched for, in blocks")
         @Config.RangeInt(min = 256, max = 32000)

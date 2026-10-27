@@ -46,7 +46,7 @@ public final class IceAndFirePrediction {
         FIRE_DRAGON_ROOST("WorldGenFireDragonRoosts", 40, Reliability.HIGH),
         ICE_DRAGON_ROOST("WorldGenIceDragonRoosts", 40, Reliability.HIGH),
         FIRE_DRAGON_CAVE("WorldGenFireDragonCave", Predictions.MATCH_DISTANCE, Reliability.MEDIUM),
-        ICE_DRAGON_CAVE("WorldGenIceDragonCave", Predictions.MATCH_DISTANCE, Reliability.MEDIUM),
+        ICE_DRAGON_CAVE("WorldGenIceDragonCave", Predictions.MATCH_DISTANCE, Reliability.HIGH),
         MYRMEX_HIVE("WorldGenMyrmexHive", 48, Reliability.LOW, true),
         MAUSOLEUM("WorldGenMausoleum", 48, Reliability.HIGH),
         HYDRA_CAVE("WorldGenHydraCave", 40, Reliability.LOW);
@@ -73,6 +73,16 @@ public final class IceAndFirePrediction {
             this.dependsOnExploration = dependsOnExploration;
         }
     }
+
+    /**
+     * The methods replayed below and their fingerprint in the tested version, see LogicFingerprint
+     */
+    private static final String TESTED_LOGIC = "43a7a2633d0ed5c5";
+    private static final String[] TESTED_METHODS = {
+            "com.github.alexthe666.iceandfire.event.WorldGenEvents#generate",
+            "com.github.alexthe666.iceandfire.event.WorldGenEvents#isDimensionBlacklisted",
+            "com.github.alexthe666.iceandfire.event.WorldGenEvents#isFarEnoughFromSpawn"
+    };
 
     private static final String MOD_ID = "iceandfire";
     private static final String TESTED_VERSION = "1.9.1";
@@ -105,14 +115,14 @@ public final class IceAndFirePrediction {
             IceAndFirePrediction prediction = new IceAndFirePrediction();
             for (Kind kind : KINDS) {
                 Predictions.Builder builder = Predictions.define(kind.id).matchDistance(kind.matchDistance).reliability(kind.reliability)
-                        .testedWith(MOD_ID, TESTED_VERSION).possibleIn(world -> prediction.canGenerateIn(world, kind));
+                        .testedWith(MOD_ID, TESTED_VERSION).logic(TESTED_LOGIC, TESTED_METHODS).possibleIn(world -> prediction.canGenerateIn(world, kind));
                 if (kind.dependsOnExploration) {
                     builder.dependsOnExploration();
                 }
                 builder.register((world, x, z) -> prediction.predict(world, x, z, kind));
             }
             Predictions.onClearCaches(prediction::clearCache);
-        } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             Predictions.warnUnsupported("Ice and Fire", e);
         }
     }

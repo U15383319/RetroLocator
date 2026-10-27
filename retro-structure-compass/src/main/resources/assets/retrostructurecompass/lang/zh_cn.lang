@@ -24,6 +24,7 @@ retrostructurecompass.gui.teleport=传送
 
 retrostructurecompass.reliability=可信度：%s
 retrostructurecompass.reliability.exploration=%s，取决于探索方式
+retrostructurecompass.reliability.same_logic=%1$s；版本与实测不同（实测于 %2$s，当前 %3$s），但逻辑相同
 retrostructurecompass.reliability.version=可信度未知：%1$s 的版本与实测不同（实测于 %2$s，当前 %3$s）
 retrostructurecompass.tier.high=高
 retrostructurecompass.tier.medium=中
@@ -45,8 +46,12 @@ structure.minecraft:EndCity=末地城
 # Ice and Fire
 structure.iceandfire:WorldGenFireDragonCave=火龙洞穴
 structure.iceandfire:WorldGenIceDragonCave=冰龙洞穴
+structure.iceandfire:WorldGenLightningDragonCave=雷龙洞穴
 structure.iceandfire:WorldGenFireDragonRoosts=火龙巢
 structure.iceandfire:WorldGenIceDragonRoosts=冰龙巢
+structure.iceandfire:WorldGenFireDragonRoost=火龙巢
+structure.iceandfire:WorldGenIceDragonRoost=冰龙巢
+structure.iceandfire:WorldGenLightningDragonRoost=雷龙巢
 structure.iceandfire:WorldGenGorgonTemple=蛇发女妖神殿
 structure.iceandfire:gorgon_temple=蛇发女妖神殿
 structure.iceandfire:WorldGenSirenIsland=塞壬岛
@@ -93,6 +98,7 @@ structure.mowziesmobs:ServerEventHandler=巴拉科亚村庄
 
 # Roguelike Dungeons
 structure.roguelike:DungeonGenerator=Roguelike 地牢
+structure.roguelike:DungeonGenerator1_12=Roguelike 地牢
 
 # Tinkers' Construct
 structure.tconstruct:SlimeIslandGenerator=粘液岛

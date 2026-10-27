@@ -165,7 +165,7 @@ public class CommandRetroLocate extends CommandBase {
         sender.sendMessage(new TextComponentString(id + " (" + ReliabilityText.describe(reliability, false) + "): " + listed.size()
                 + " nearest predictions from (" + origin.getX() + ", " + origin.getZ() + ") in " + describe(world) + ", found in " + millis + " ms"));
         sender.sendMessage(new TextComponentString("  there: " + confirmed + ", not there: " + contradicted + ", not generated yet: "
-                + (listed.size() - confirmed - contradicted)));
+                + (listed.size() - confirmed - contradicted) + "; logic fingerprint " + Predictions.get(id).getFingerprint()));
         for (Predictions.Listed prediction : listed) {
             BlockPos position = prediction.getPosition();
             String status = prediction.getStatus() == PredictionStatus.CONFIRMED ? "there"

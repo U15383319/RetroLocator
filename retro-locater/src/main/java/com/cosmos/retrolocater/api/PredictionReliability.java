@@ -15,21 +15,31 @@ public final class PredictionReliability {
     private final String testedVersion;
     @Nullable
     private final String loadedVersion;
+    private final boolean sameLogic;
 
     public PredictionReliability(Reliability rated, boolean dependsOnExploration, String modName, @Nullable String testedVersion,
                                  @Nullable String loadedVersion) {
+        this(rated, dependsOnExploration, modName, testedVersion, loadedVersion, false);
+    }
+
+    /**
+     * @param sameLogic whether the loaded version decides where the structure goes exactly as the tested one did
+     */
+    public PredictionReliability(Reliability rated, boolean dependsOnExploration, String modName, @Nullable String testedVersion,
+                                 @Nullable String loadedVersion, boolean sameLogic) {
         this.rated = rated;
         this.dependsOnExploration = dependsOnExploration;
         this.modName = modName;
         this.testedVersion = testedVersion;
         this.loadedVersion = loadedVersion;
+        this.sameLogic = sameLogic;
     }
 
     /**
-     * The tier to show: the rated one, or unknown for another version of the mod
+     * The tier to show: the rated one, or unknown for another version of the mod unless it decides the same way
      */
     public Reliability getReliability() {
-        return versionDiffers() ? Reliability.UNKNOWN : rated;
+        return versionDiffers() && !sameLogic ? Reliability.UNKNOWN : rated;
     }
 
     /**
@@ -44,6 +54,14 @@ public final class PredictionReliability {
      */
     public boolean versionDiffers() {
         return testedVersion != null && loadedVersion != null && !testedVersion.equals(loadedVersion);
+    }
+
+    /**
+     * Whether the loaded version, though not the tested one, decides where the structure goes exactly as the
+     * tested version did, so the rated tier still holds
+     */
+    public boolean hasSameLogic() {
+        return versionDiffers() && sameLogic;
     }
 
     /**

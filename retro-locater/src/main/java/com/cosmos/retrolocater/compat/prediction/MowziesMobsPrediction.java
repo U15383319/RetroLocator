@@ -30,6 +30,27 @@ public final class MowziesMobsPrediction {
 
     private static final String MOD_ID = "mowziesmobs";
     private static final String TESTED_VERSION = "1.5.8";
+
+    /**
+     * The methods replayed below and their fingerprint in the tested version, see LogicFingerprint
+     */
+    private static final String WROUGHTNAUT_LOGIC = "d69465de9de7ea30";
+    private static final String[] WROUGHTNAUT_METHODS = {
+            "com.bobmowzie.mowziesmobs.server.world.MowzieWorldGenerator#generate",
+            "com.bobmowzie.mowziesmobs.server.world.MowzieWorldGenerator#canSpawnStructureAtCoords",
+            "com.bobmowzie.mowziesmobs.server.world.structure.StructureWroughtnautRoom#tryWroughtChamber"
+    };
+
+    /**
+     * The methods replayed below and their fingerprint in the tested version, see LogicFingerprint
+     */
+    private static final String BARAKOA_LOGIC = "d27aefe63ca5a20c";
+    private static final String[] BARAKOA_METHODS = {
+            "com.bobmowzie.mowziesmobs.server.world.MowzieWorldGenerator#generatePrePopulate",
+            "com.bobmowzie.mowziesmobs.server.world.MowzieWorldGenerator#canSpawnStructureAtCoords",
+            "com.bobmowzie.mowziesmobs.server.world.structure.StructureBarakoaVillage#generateVillage"
+    };
+
     private static final String BOP_GENERATOR = "biomesoplenty.common.world.ChunkGeneratorOverworldBOP";
 
     private final Object mobs;
@@ -51,12 +72,12 @@ public final class MowziesMobsPrediction {
     public static void register() {
         try {
             MowziesMobsPrediction wroughtnaut = new MowziesMobsPrediction("FERROUS_WROUGHTNAUT", "FERROUS_WROUGHTNAUT_BIOMES");
-            Predictions.define(WROUGHTNAUT_ID).matchDistance(40).reliability(Reliability.LOW).testedWith(MOD_ID, TESTED_VERSION)
+            Predictions.define(WROUGHTNAUT_ID).matchDistance(40).reliability(Reliability.LOW).testedWith(MOD_ID, TESTED_VERSION).logic(WROUGHTNAUT_LOGIC, WROUGHTNAUT_METHODS)
                     .possibleIn(wroughtnaut::wroughtnautPossibleIn).register(wroughtnaut::predictWroughtnaut);
             MowziesMobsPrediction barakoa = new MowziesMobsPrediction("BARAKO", "BARAKO_BIOMES");
-            Predictions.define(BARAKOA_ID).matchDistance(40).reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION)
+            Predictions.define(BARAKOA_ID).matchDistance(40).reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION).logic(BARAKOA_LOGIC, BARAKOA_METHODS)
                     .possibleIn(barakoa::barakoaPossibleIn).register(barakoa::predictBarakoa);
-        } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             Predictions.warnUnsupported("Mowzie's Mobs", e);
         }
     }

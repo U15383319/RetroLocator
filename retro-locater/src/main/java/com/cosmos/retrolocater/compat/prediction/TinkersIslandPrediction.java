@@ -21,6 +21,28 @@ public final class TinkersIslandPrediction implements ChunkPredictor {
     private static final String MOD_ID = "tconstruct";
     private static final String TESTED_VERSION = "1.12.2-2.13.0.183";
 
+    /**
+     * The methods replayed below and their fingerprint in the tested version, see LogicFingerprint
+     */
+    private static final String SLIME_LOGIC = "1edeabc73bb3aa2d";
+    private static final String[] SLIME_METHODS = {
+            "slimeknights.tconstruct.world.worldgen.SlimeIslandGenerator#generate",
+            "slimeknights.tconstruct.world.worldgen.SlimeIslandGenerator#markChunkForIslandGenerationAndGenerateMarked",
+            "slimeknights.tconstruct.world.worldgen.SlimeIslandGenerator#generateIslandInChunk",
+            "slimeknights.tconstruct.world.worldgen.SlimeIslandGenerator#getGenerationChance"
+    };
+
+    /**
+     * The methods replayed below and their fingerprint in the tested version, see LogicFingerprint
+     */
+    private static final String MAGMA_LOGIC = "94a4e378ab07f946";
+    private static final String[] MAGMA_METHODS = {
+            "slimeknights.tconstruct.world.worldgen.MagmaSlimeIslandGenerator#generate",
+            "slimeknights.tconstruct.world.worldgen.MagmaSlimeIslandGenerator#generateIslandInChunk",
+            "slimeknights.tconstruct.world.worldgen.MagmaSlimeIslandGenerator#getGenerationChance",
+            "slimeknights.tconstruct.world.worldgen.SlimeIslandGenerator#markChunkForIslandGenerationAndGenerateMarked"
+    };
+
     private final Reflect config;
     private final boolean magma;
     private volatile Settings settings;
@@ -36,12 +58,12 @@ public final class TinkersIslandPrediction implements ChunkPredictor {
     public static void register() {
         try {
             TinkersIslandPrediction slime = new TinkersIslandPrediction(false);
-            Predictions.define(SLIME_ID).settleRadius(1).reliability(Reliability.MEDIUM).dependsOnExploration().testedWith(MOD_ID, TESTED_VERSION)
+            Predictions.define(SLIME_ID).settleRadius(1).reliability(Reliability.MEDIUM).dependsOnExploration().testedWith(MOD_ID, TESTED_VERSION).logic(SLIME_LOGIC, SLIME_METHODS)
                     .possibleIn(slime::canGenerateIn).register(slime);
             TinkersIslandPrediction magma = new TinkersIslandPrediction(true);
-            Predictions.define(MAGMA_ID).settleRadius(1).reliability(Reliability.LOW).dependsOnExploration().testedWith(MOD_ID, TESTED_VERSION)
+            Predictions.define(MAGMA_ID).settleRadius(1).reliability(Reliability.LOW).dependsOnExploration().testedWith(MOD_ID, TESTED_VERSION).logic(MAGMA_LOGIC, MAGMA_METHODS)
                     .possibleIn(magma::canGenerateIn).register(magma);
-        } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             Predictions.warnUnsupported("Tinkers' Construct", e);
         }
     }

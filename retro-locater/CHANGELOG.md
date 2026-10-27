@@ -27,6 +27,10 @@
 - `IStructureLocator#canGenerateIn`: predicted structures are only listed and searched for in dimensions where the mod's config and the biomes let them generate
 - Reliability tiers (high, medium, low, unknown) for every predicted structure, from testing: shown in `/locate`'s note, `/retrolocate structure list` and through `RetroLocaterAPI.predictionReliability` and `StructureEntry#getReliability`; predictions for a mod version other than the tested one keep working but show as unknown
 - `/retrolocate structure predictions <id> [count] [dimension]` lists the nearest predictions and whether they turned out to be there
+- Predictions for the forks RLCraft ships: I&F RLCraft Edition 2.2.9 (its own generation order, lightning dragon roosts and caves, dragon biomes from its config) and Roguelike Dungeons Fnar's Edition 2.4.6; the matching predictor is picked for the loaded version
+- Structures of supported mods are recorded in full whenever the mod is loaded, also when predictions are off or the version isn't supported
+- A version other than the tested one keeps its reliability when the methods a prediction replays decide exactly as before (compared by a fingerprint of their instructions); the note then says the version differs but the logic is the same
+- Default `disabledPredictions` also lists the RLCraft edition's gorgon temples, which its terrain check almost never lets generate
 - Chunks populated while installed are remembered, and predictions there without a recorded structure are skipped
 - `/retrolocate structure verify <id> [radius] [dimension]` compares predictions with recorded structures
 - `/locate` marks results that are only predicted, in the player's language; `RetroLocaterAPI.predictionStatus` tells whether a position is unconfirmed, confirmed or contradicted
