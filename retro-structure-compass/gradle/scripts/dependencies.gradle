@@ -78,13 +78,23 @@ dependencies {
         runtimeOnly rfg.deobf('curse.maven:waystones-245755:2859589')
         runtimeOnly rfg.deobf('curse.maven:astral-sorcery-241721:3044416')
         runtimeOnly rfg.deobf('curse.maven:baubles-227083:2518667')
+        // Dimension mods: The Aether 1.5.4.1, Atum 2 2.0.20, The Betweenlands 3.9.6, AbyssalCraft 1.11.3,
+        // and YUNG's Better Mineshafts 2.2.1
+        runtimeOnly rfg.deobf('curse.maven:aether-legacy-255308:6316434')
+        runtimeOnly rfg.deobf('curse.maven:atum-59621:3116599')
+        runtimeOnly rfg.deobf('curse.maven:the-betweenlands-243363:4479688')
+        runtimeOnly rfg.deobf('curse.maven:abyssalcraft-53686:7253998')
+        runtimeOnly rfg.deobf('curse.maven:bettermineshafts-389665:3247154')
     }
 
     if (propertyBool('use_dev_test_mods')) {
-        // LLibrary (Ice and Fire, Mowzie's Mobs) ships its coremod as a jar inside its jar ("ContainedDeps"), which
-        // FML only unpacks from the mods folder. Mods are on the classpath in the dev environment, so unpack it here
+        // LLibrary (Ice and Fire, Mowzie's Mobs) and the Betweenlands ship their coremods as a jar inside their jar
+        // ("ContainedDeps"), which FML only unpacks from the mods folder. Mods are on the classpath in the dev
+        // environment, so unpack them here
         devNestedMods 'curse.maven:llibrary-243298:3116493'
+        devNestedMods 'curse.maven:the-betweenlands-243363:4479688'
         runtimeOnly rfg.deobf(files(layout.buildDirectory.file('dev-mods/llibrary-core-1.0.11-1.12.2.jar')).builtBy(unpackNestedDevMods))
+        runtimeOnly rfg.deobf(files(layout.buildDirectory.file('dev-mods/TheBetweenlands-3.9.6-core.jar')).builtBy(unpackNestedDevMods))
     }
     // Include OSXNarratorBlocker by default for the dev env, for M1+ Macs
     runtimeOnly 'com.cleanroommc:osxnarratorblocker:1.0'
