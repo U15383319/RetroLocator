@@ -19,16 +19,25 @@ public final class ClientReliability {
      * "Reliability: medium", coloured by tier
      */
     public static String format(PredictionReliability reliability) {
+        return format(reliability, false);
+    }
+
+    /**
+     * @param brief leave out the versions, for the structure list where the line is short
+     */
+    public static String format(PredictionReliability reliability, boolean brief) {
         String text;
         if (reliability.versionDiffers() && !reliability.hasSameLogic()) {
-            text = I18n.format(Tags.MOD_ID + ".reliability.version", reliability.getModName(), reliability.getTestedVersion(), reliability.getLoadedVersion());
+            text = brief ? I18n.format(Tags.MOD_ID + ".reliability.version.brief")
+                    : I18n.format(Tags.MOD_ID + ".reliability.version", reliability.getModName(), reliability.getTestedVersion(), reliability.getLoadedVersion());
         } else {
             text = I18n.format(Tags.MOD_ID + ".reliability", I18n.format(Tags.MOD_ID + ".tier." + ReliabilityCodec.key(reliability.getReliability())));
             if (reliability.dependsOnExploration()) {
                 text = I18n.format(Tags.MOD_ID + ".reliability.exploration", text);
             }
             if (reliability.hasSameLogic()) {
-                text = I18n.format(Tags.MOD_ID + ".reliability.same_logic", text, reliability.getTestedVersion(), reliability.getLoadedVersion());
+                text = brief ? I18n.format(Tags.MOD_ID + ".reliability.same_logic.brief", text)
+                        : I18n.format(Tags.MOD_ID + ".reliability.same_logic", text, reliability.getTestedVersion(), reliability.getLoadedVersion());
             }
         }
         return color(reliability.getReliability()) + text + TextFormatting.RESET;

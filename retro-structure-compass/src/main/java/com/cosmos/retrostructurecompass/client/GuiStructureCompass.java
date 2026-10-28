@@ -73,7 +73,8 @@ public class GuiStructureCompass extends GuiScreen {
         search = new GuiTextField(0, fontRenderer, width / 2 - 150, 22, canChooseMode ? 196 : 300, 18);
         search.setText(text);
         search.setFocused(true);
-        list = new RowList(mc, width, height, 46, height - 36, 22);
+        // With advanced tooltips (F3+H) each row gets a third line for the full structure id
+        list = new RowList(mc, width, height, 46, height - 36, mc.gameSettings.advancedItemTooltips ? 32 : 22);
         buttonList.clear();
         locateButton = addButton(new GuiButton(LOCATE, 0, height - 28, 0, 20, I18n.format(Tags.MOD_ID + ".gui.locate")));
         // Ops only, like /tp. Goes to the structure the compass already points at
@@ -258,13 +259,17 @@ public class GuiStructureCompass extends GuiScreen {
         protected void drawSlot(int slotIndex, int x, int y, int height, int mouseX, int mouseY, float partialTicks) {
             Row row = shown.get(slotIndex);
             fontRenderer.drawString(row.name, x + 2, y + 1, 0xFFFFFF);
-            String detail = row.modName + "  " + row.id;
+            String detail = row.modName;
             if (!row.unexplored) {
                 detail += "  " + I18n.format(Tags.MOD_ID + ".gui.explored_only");
             } else if (row.reliability != null) {
-                detail += "  " + ClientReliability.format(row.reliability) + TextFormatting.GRAY;
+                // The versions are in the tooltip and the HUD once it is the target
+                detail += "  " + ClientReliability.format(row.reliability, true) + TextFormatting.GRAY;
             }
             fontRenderer.drawString(fontRenderer.trimStringToWidth(detail, getListWidth() - 8), x + 2, y + 11, 0x909090);
+            if (mc.gameSettings.advancedItemTooltips) {
+                fontRenderer.drawString(row.id, x + 2, y + 21, 0x606060);
+            }
         }
 
         @Override
