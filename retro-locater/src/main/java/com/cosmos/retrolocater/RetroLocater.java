@@ -18,6 +18,7 @@ import com.cosmos.retrolocater.compat.prediction.RoguelikeDungeonPrediction;
 import com.cosmos.retrolocater.compat.prediction.RoguelikeFnarPrediction;
 import com.cosmos.retrolocater.compat.prediction.TinkersIslandPrediction;
 import com.cosmos.retrolocater.compat.prediction.WizardryPrediction;
+import com.cosmos.retrolocater.locate.MapGenReplay;
 import com.cosmos.retrolocater.locate.MapGenStructureTracker;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Config;
@@ -92,6 +93,7 @@ public class RetroLocater {
     public void serverStopped(FMLServerStoppedEvent event) {
         // MapGenStructure instances belong to the save that was just closed
         MapGenStructureTracker.clear();
+        MapGenReplay.clear();
         RecurrentComplexCompat.clearCaches();
         VillageComponentSource.clearCaches();
         Predictions.clearCaches();

@@ -13,6 +13,7 @@
     "MixinChunk",
     "MixinCommandLocate",
     "MixinGameRegistry",
+    "MixinMapGenMineshaft",
     "MixinMapGenStructure",
     "MixinTemplate",
     "MixinTemplateManager",

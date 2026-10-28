@@ -3,6 +3,7 @@ package com.cosmos.retrolocater.mixin;
 import com.cosmos.retrolocater.RetroLocater;
 import com.cosmos.retrolocater.locate.MapGenStructureTracker;
 import com.cosmos.retrolocater.locate.StructureLocateHandler;
+import com.cosmos.retrolocater.locate.StructureQuery;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,6 +24,28 @@ public abstract class MixinWorldServer {
             MapGenStructureTracker.bindWorld((WorldServer) (Object) this);
         } catch (Exception e) {
             RetroLocater.LOGGER.debug("Could not prepare structure generators", e);
+        }
+    }
+
+    /**
+     * A modded structure whose generation Retro Locater replays is answered before vanilla asks the chunk generator,
+     * which would only pass on the structure's own, possibly wrong, answer (see MapGenReplay)
+     */
+    @Inject(method = "findNearestStructure", at = @At(value = "HEAD"), cancellable = true)
+    private void retrolocater$replayModdedStructures(String structureName, BlockPos position, boolean findUnexplored, CallbackInfoReturnable<BlockPos> cir) {
+        if (structureName == null || structureName.trim().isEmpty()) {
+            return;
+        }
+        try {
+            WorldServer world = (WorldServer) (Object) this;
+            if (MapGenStructureTracker.replaysQuery(world, StructureQuery.parse(structureName))) {
+                BlockPos found = StructureLocateHandler.locate(world, structureName, position, findUnexplored);
+                if (found != null) {
+                    cir.setReturnValue(found);
+                }
+            }
+        } catch (Exception e) {
+            RetroLocater.LOGGER.warn("Could not locate {}", structureName, e);
         }
     }
 

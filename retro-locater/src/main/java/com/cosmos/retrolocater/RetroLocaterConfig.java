@@ -77,8 +77,13 @@ public class RetroLocaterConfig {
         public int largeStructureBlocks = 2000;
 
         @Config.Comment({"Generators to ignore, by structure id (modid:ClassName) or fully qualified class name.", "'*' is a wildcard. Example: \"somemod:*\", \"com.example.gen.*\"",
-                "The defaults are decorations that were mistaken for structures in testing: Quark stalactites and the boulders around Ice and Fire dragon roosts."})
-        public String[] disabledGenerators = {"quark:SpeleothemGenerator", "iceandfire:WorldGenRoostBoulder"};
+                "The defaults are decorations that were mistaken for structures in testing: Quark stalactites, the boulders around Ice and Fire dragon",
+                "roosts, Aether clouds, Atum's dead trees and springs, Betweenlands trees, mushrooms, logs and ores, and AbyssalCraft's Abyssal lakes."})
+        public String[] disabledGenerators = {"quark:SpeleothemGenerator", "iceandfire:WorldGenRoostBoulder", "aether_legacy:AetherGenClouds",
+                "atum:WorldGenDeadwood", "atum:WorldGenSpring", "thebetweenlands:WorldGenWeedwoodTree", "thebetweenlands:WorldGenRottenWeedwoodTree",
+                "thebetweenlands:WorldGenHearthgroveTree", "thebetweenlands:WorldGenNibbletwigTree", "thebetweenlands:WorldGenSapTree",
+                "thebetweenlands:WorldGenRubberTree", "thebetweenlands:WorldGenBigBulbCappedMushroom", "thebetweenlands:WorldGenRottenLogs",
+                "thebetweenlands:WorldGenBLMinable", "abyssalcraft:WorldGenAbyLake"};
 
         @Config.Comment({"Generators whose every non-air block counts, including terrain-like blocks (dirt, grass, leaves...) that are normally ignored.",
                 "For structures made of natural blocks, e.g. \"tconstruct:SlimeIslandGenerator\". Same id/class/wildcard format as disabledGenerators."})

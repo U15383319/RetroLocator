@@ -359,3 +359,127 @@ structure.astralsorcery:small_ruin=Small Ruin
 
 # Waystones
 structure.waystones:village_waystone=Village Waystone
+
+# AbyssalCraft
+structure.abyssalcraft:AbyStronghold=Abyssal Stronghold
+structure.abyssalcraft:Dreadlands_Mineshaft=Dreadlands Mineshaft
+structure.abyssalcraft:Omothol=Omothol
+structure.abyssalcraft:StructureCity=Omothol Building
+structure.abyssalcraft:StructureJzaharTemple=J'zahar's Temple
+structure.abyssalcraft:StructureTemple=Omothol Temple
+structure.abyssalcraft:StructureTower=Omothol Tower
+structure.abyssalcraft:StructureStorage=Omothol Storage
+structure.abyssalcraft:chagarothlair=Chagaroth's Lair
+structure.abyssalcraft:StructureShoggothPit=Shoggoth Pit
+structure.abyssalcraft:Abyruin=Abyssal Ruin
+structure.abyssalcraft:Chains=Chains
+structure.abyssalcraft:AChouse1=Darklands House 1
+structure.abyssalcraft:AChouse2=Darklands House 2
+structure.abyssalcraft:ACscion1=Darklands Ruin 1
+structure.abyssalcraft:ACscion2=Darklands Ruin 2
+structure.abyssalcraft:StructureCircularShrine=Circular Shrine
+structure.abyssalcraft:StructureCircularShrineColumns=Circular Shrine with Columns
+structure.abyssalcraft:StructureElevatedShrine=Elevated Shrine
+structure.abyssalcraft:StructureElevatedShrineLarge=Large Elevated Shrine
+structure.abyssalcraft:StructureRitualGrounds=Ritual Grounds
+structure.abyssalcraft:StructureRitualGroundsColumns=Ritual Grounds with Columns
+structure.abyssalcraft:omothol/bar=Omothol: Bar
+structure.abyssalcraft:omothol/blacksmith=Omothol: Blacksmith
+structure.abyssalcraft:omothol/church=Omothol: Church
+structure.abyssalcraft:omothol/farm=Omothol: Farm
+structure.abyssalcraft:omothol/farmhouse=Omothol: Farmhouse
+structure.abyssalcraft:omothol/house=Omothol: House
+structure.abyssalcraft:omothol/library=Omothol: Library
+structure.abyssalcraft:omothol/storage=Omothol: Storage
+structure.abyssalcraft:omothol/temple=Omothol: Temple
+structure.abyssalcraft:omothol/tower_1=Omothol: Tower 1
+structure.abyssalcraft:omothol/tower_2=Omothol: Tower 2
+structure.abyssalcraft:omothol/crates_1=Omothol: Crates 1
+structure.abyssalcraft:omothol/crates_2=Omothol: Crates 2
+structure.abyssalcraft:omothol/crates_3=Omothol: Crates 3
+structure.abyssalcraft:omothol/crates_4=Omothol: Crates 4
+structure.abyssalcraft:temple/jzahartemple_back=J'zahar's Temple: Back
+structure.abyssalcraft:temple/jzahartemple_front_left=J'zahar's Temple: Front Left
+structure.abyssalcraft:temple/jzahartemple_front_middle=J'zahar's Temple: Front Middle
+structure.abyssalcraft:temple/jzahartemple_front_right=J'zahar's Temple: Front Right
+structure.abyssalcraft:temple/jzahartemple_middle_left=J'zahar's Temple: Middle Left
+structure.abyssalcraft:temple/jzahartemple_middle_middle=J'zahar's Temple: Centre
+structure.abyssalcraft:temple/jzahartemple_middle_right=J'zahar's Temple: Middle Right
+structure.abyssalcraft:chagarothlair/chagarothlair_back=Chagaroth's Lair: Back
+structure.abyssalcraft:chagarothlair/chagarothlair_front=Chagaroth's Lair: Front
+structure.abyssalcraft:chagarothlair/chagarothlair_middle=Chagaroth's Lair: Middle
+structure.abyssalcraft:chagarothlair/chagarothlair_middle_left=Chagaroth's Lair: Middle Left
+structure.abyssalcraft:chagarothlair/chagarothlair_middle_right=Chagaroth's Lair: Middle Right
+structure.abyssalcraft:shoggothlair/shoggothlair_1=Shoggoth Lair 1
+structure.abyssalcraft:shoggothlair/shoggothlair_2=Shoggoth Lair 2
+structure.abyssalcraft:shoggothlair/shoggothlair_3=Shoggoth Lair 3
+
+# The Aether
+structure.aether_legacy:GoldDungeon=Gold Dungeon
+structure.aether_legacy:SilverDungeon=Silver Dungeon
+structure.aether_legacy:cold_aercloud=Large Cold Aercloud
+
+# Atum 2
+structure.atum:pyramid=Pyramid
+structure.atum:tomb=Tomb
+structure.atum:ruin=Ruins
+structure.atum:lighthouse=Lighthouse
+structure.atum:girafi_tomb=Girafi's Tomb
+structure.atum:tent_small=Small Tent
+structure.atum:WorldGenAtumDungeons=Atum Dungeon
+structure.atum:ruins/ruin1=Ruin 1
+structure.atum:ruins/ruin2=Ruin 2
+structure.atum:ruins/ruin3=Ruin 3
+structure.atum:ruins/ruin4=Ruin 4
+structure.atum:ruins/ruin5=Ruin 5
+structure.atum:ruins/ruin6=Ruin 6
+structure.atum:ruins/ruin7=Ruin 7
+structure.atum:ruins/ruin8=Ruin 8
+structure.atum:ruins/ruin9=Ruin 9
+structure.atum:ruins/ruin10=Ruin 10
+structure.atum:ruins/ruin11=Ruin 11
+structure.atum:ruins/ruin12=Ruin 12
+structure.atum:ruins/ruin13=Ruin 13
+structure.atum:ruins/ruin14=Ruin 14
+structure.atum:ruins/ruin15=Ruin 15
+structure.atum:ruins/ruin16=Ruin 16
+structure.atum:ruins/ruin17=Ruin 17
+structure.atum:ruins/ruin18=Ruin 18
+structure.atum:ruins/ruin19=Ruin 19
+structure.atum:fossils/fossil_1=Fossil 1
+structure.atum:fossils/fossil_2=Fossil 2
+structure.atum:fossils/fossil_3=Fossil 3
+structure.atum:fossils/fossil_4=Fossil 4
+structure.atum:fossils/fossil_5=Fossil 5
+structure.atum:fossils/fossil_6=Fossil 6
+structure.atum:fossils/fossil_7=Fossil 7
+structure.atum:fossils/fossil_8=Fossil 8
+structure.atum:fossils/fossil_9=Fossil 9
+structure.atum:fossils/fossil_10=Fossil 10
+structure.atum:fossils/fossil_11=Fossil 11
+structure.atum:fossils/fossil_12=Fossil 12
+structure.atum:fossils/fossil_13=Fossil 13
+structure.atum:fossils/fossil_14=Fossil 14
+structure.atum:fossils/fossil_15=Fossil 15
+structure.atum:fossils/fossil_16=Fossil 16
+
+# YUNG's Better Mineshafts
+structure.bettermineshafts:Mineshaft=Mineshaft
+
+# The Betweenlands
+structure.thebetweenlands:WorldGenSludgeWormDungeon=Sludge Worm Dungeon
+structure.thebetweenlands:WorldGenWightFortress=Wight Fortress
+structure.thebetweenlands:WorldGenCragrockTower=Cragrock Tower
+structure.thebetweenlands:WorldGenSmallRuins=Small Ruins
+structure.thebetweenlands:WorldGenUndergroundRuins=Underground Ruins
+structure.thebetweenlands:WorldGenUnderwaterRuins=Underwater Ruins
+structure.thebetweenlands:WorldGenTarPoolDungeon=Tar Pool Dungeon
+structure.thebetweenlands:WorldGenSpawner=Spawner
+structure.thebetweenlands:WorldGenSpawnerStructure=Spawner Structure
+structure.thebetweenlands:WorldGenMudStructures=Mud Structures
+structure.thebetweenlands:WorldGenIdolHeads=Idol Heads
+structure.thebetweenlands:WorldGenDruidCircle=Druid Circle
+structure.thebetweenlands:WorldGenWeedwoodPortalTree=Portal Tree
+structure.thebetweenlands:WorldGenChiromawNest=Chiromaw Matriarch Nest
+structure.thebetweenlands:WorldGenSpiritTreeStructure=Spirit Tree
+structure.thebetweenlands:WorldGenGiantTree=Giant Tree

@@ -44,3 +44,7 @@
 - `lycanitesMobs`, `wizardry`, `battleTowers`, `astralSorcery` and `villagePieces` options
 - `IStructureSource#findsUnexplored` for sources that know structures before their chunks generate
 - Generators with a prediction are recorded whatever their size too (small Wizardry obelisks and shrines were missed)
+- Modded MapGenStructures are located by replaying how they generate (the random seeded as MapGenBase does, canSpawnStructureAtCoords, a sizeable start) instead of trusting their own getNearestStructurePos: fixes the Aether's dungeons (a different answer every time) and AbyssalCraft's Dreadlands mineshafts and Omothol (never found); checked chunk by chunk against what generated for vanilla, Twilight Forest, the Aether, Atum, AbyssalCraft and Better Mineshafts
+- Vanilla mineshafts too: 1.12's own search seeds with the wrong formula, so /locate Mineshaft pointed at chunks without one (also fixes mods that keep that search, such as YUNG's Better Mineshafts)
+- MapGen structures whose name already has a namespace (Atum's `atum:pyramid`) no longer get a second one
+- Default `disabledGenerators` also lists decorations from the Aether, Atum, the Betweenlands and AbyssalCraft

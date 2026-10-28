@@ -12,6 +12,7 @@ import net.minecraft.world.gen.ChunkProviderServer;
 import net.minecraft.world.gen.IChunkGenerator;
 import net.minecraft.world.gen.structure.MapGenStructure;
 
+import javax.annotation.Nullable;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -82,6 +83,11 @@ public final class MapGenStructureTracker {
             MapGenStructure structure = entry.getValue();
             try {
                 bind(structure, world);
+                MapGenStructure replayable = replayable(structure);
+                if (replayable != null) {
+                    result.offer(MapGenReplay.nearest(replayable, world, origin, findUnexplored, replayRadius()));
+                    continue;
+                }
                 // The chunk generator driving a structure may know a better answer than the structure itself
                 // (Twilight Forest does), it just wanted a different name than the player typed
                 BlockPos pos = askChunkGenerator(world, structure.getStructureName(), origin, findUnexplored);
@@ -96,6 +102,44 @@ public final class MapGenStructureTracker {
                 RetroLocater.LOGGER.warn("{} ({}) failed to locate a structure", entry.getKey(), structure.getClass().getName(), e);
             }
         }
+    }
+
+    /**
+     * Whether a query names a modded structure whose generation is replayed: its own getNearestStructurePos, and the
+     * chunk generator's answer built on it, can't be trusted, so /locate shouldn't take vanilla's answer
+     */
+    public static boolean replaysQuery(WorldServer world, StructureQuery query) {
+        if (!RetroLocaterConfig.mapGenStructures.enabled) {
+            return false;
+        }
+        for (Map.Entry<String, MapGenStructure> entry : candidates(world).entrySet()) {
+            if (query.matches(entry.getKey()) && replayable(entry.getValue()) != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The generator to replay (see MapGenReplay) for a modded structure, null to ask the structure itself
+     */
+    @Nullable
+    private static MapGenStructure replayable(MapGenStructure structure) {
+        String name;
+        try {
+            name = structure.getStructureName();
+        } catch (Exception e) {
+            return null;
+        }
+        MapGenStructure unwrapped = name == null ? structure : unwrap(structure, name);
+        return MapGenReplay.isModded(unwrapped) && MapGenReplay.canReplay(unwrapped) ? unwrapped : null;
+    }
+
+    /**
+     * How far replayed structures are searched for, in chunks
+     */
+    public static int replayRadius() {
+        return RetroLocaterConfig.compat.predictionSearchRadius / 16;
     }
 
     /**
@@ -284,6 +328,10 @@ public final class MapGenStructureTracker {
         }
         if (name == null || name.trim().isEmpty()) {
             return null;
+        }
+        // Some mods name their structures with their namespace already (Atum's "atum:pyramid")
+        if (StructureQuery.hasNamespace(name)) {
+            return name.trim().replace(' ', '_');
         }
         return StructureQuery.toId(ModOwnerLookup.ownerOf(unwrap(structure, name).getClass()), name);
     }

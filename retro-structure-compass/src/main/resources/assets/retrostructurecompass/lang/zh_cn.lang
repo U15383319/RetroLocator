@@ -359,3 +359,127 @@ structure.astralsorcery:small_ruin=小型遗迹
 
 # Waystones
 structure.waystones:village_waystone=村庄传送石
+
+# AbyssalCraft
+structure.abyssalcraft:AbyStronghold=深渊要塞
+structure.abyssalcraft:Dreadlands_Mineshaft=恐惧之地矿井
+structure.abyssalcraft:Omothol=奥莫索尔城
+structure.abyssalcraft:StructureCity=奥莫索尔城建筑
+structure.abyssalcraft:StructureJzaharTemple=杰扎哈神殿
+structure.abyssalcraft:StructureTemple=奥莫索尔神殿
+structure.abyssalcraft:StructureTower=奥莫索尔塔楼
+structure.abyssalcraft:StructureStorage=奥莫索尔仓库
+structure.abyssalcraft:chagarothlair=查加罗斯巢穴
+structure.abyssalcraft:StructureShoggothPit=修格斯坑
+structure.abyssalcraft:Abyruin=深渊遗迹
+structure.abyssalcraft:Chains=锁链
+structure.abyssalcraft:AChouse1=暗域房屋 1
+structure.abyssalcraft:AChouse2=暗域房屋 2
+structure.abyssalcraft:ACscion1=暗域遗迹 1
+structure.abyssalcraft:ACscion2=暗域遗迹 2
+structure.abyssalcraft:StructureCircularShrine=圆形神龛
+structure.abyssalcraft:StructureCircularShrineColumns=带柱圆形神龛
+structure.abyssalcraft:StructureElevatedShrine=高台神龛
+structure.abyssalcraft:StructureElevatedShrineLarge=大型高台神龛
+structure.abyssalcraft:StructureRitualGrounds=仪式场
+structure.abyssalcraft:StructureRitualGroundsColumns=带柱仪式场
+structure.abyssalcraft:omothol/bar=奥莫索尔：酒馆
+structure.abyssalcraft:omothol/blacksmith=奥莫索尔：铁匠铺
+structure.abyssalcraft:omothol/church=奥莫索尔：教堂
+structure.abyssalcraft:omothol/farm=奥莫索尔：农田
+structure.abyssalcraft:omothol/farmhouse=奥莫索尔：农舍
+structure.abyssalcraft:omothol/house=奥莫索尔：房屋
+structure.abyssalcraft:omothol/library=奥莫索尔：图书馆
+structure.abyssalcraft:omothol/storage=奥莫索尔：仓库
+structure.abyssalcraft:omothol/temple=奥莫索尔：神殿
+structure.abyssalcraft:omothol/tower_1=奥莫索尔：塔楼 1
+structure.abyssalcraft:omothol/tower_2=奥莫索尔：塔楼 2
+structure.abyssalcraft:omothol/crates_1=奥莫索尔：货箱 1
+structure.abyssalcraft:omothol/crates_2=奥莫索尔：货箱 2
+structure.abyssalcraft:omothol/crates_3=奥莫索尔：货箱 3
+structure.abyssalcraft:omothol/crates_4=奥莫索尔：货箱 4
+structure.abyssalcraft:temple/jzahartemple_back=杰扎哈神殿：后部
+structure.abyssalcraft:temple/jzahartemple_front_left=杰扎哈神殿：前左
+structure.abyssalcraft:temple/jzahartemple_front_middle=杰扎哈神殿：前中
+structure.abyssalcraft:temple/jzahartemple_front_right=杰扎哈神殿：前右
+structure.abyssalcraft:temple/jzahartemple_middle_left=杰扎哈神殿：中左
+structure.abyssalcraft:temple/jzahartemple_middle_middle=杰扎哈神殿：中央
+structure.abyssalcraft:temple/jzahartemple_middle_right=杰扎哈神殿：中右
+structure.abyssalcraft:chagarothlair/chagarothlair_back=查加罗斯巢穴：后部
+structure.abyssalcraft:chagarothlair/chagarothlair_front=查加罗斯巢穴：前部
+structure.abyssalcraft:chagarothlair/chagarothlair_middle=查加罗斯巢穴：中部
+structure.abyssalcraft:chagarothlair/chagarothlair_middle_left=查加罗斯巢穴：中左
+structure.abyssalcraft:chagarothlair/chagarothlair_middle_right=查加罗斯巢穴：中右
+structure.abyssalcraft:shoggothlair/shoggothlair_1=修格斯巢穴 1
+structure.abyssalcraft:shoggothlair/shoggothlair_2=修格斯巢穴 2
+structure.abyssalcraft:shoggothlair/shoggothlair_3=修格斯巢穴 3
+
+# The Aether
+structure.aether_legacy:GoldDungeon=黄金地牢
+structure.aether_legacy:SilverDungeon=白银地牢
+structure.aether_legacy:cold_aercloud=巨型寒冷云团
+
+# Atum 2
+structure.atum:pyramid=金字塔
+structure.atum:tomb=陵墓
+structure.atum:ruin=遗迹
+structure.atum:lighthouse=灯塔
+structure.atum:girafi_tomb=吉拉菲陵墓
+structure.atum:tent_small=小帐篷
+structure.atum:WorldGenAtumDungeons=阿图姆地牢
+structure.atum:ruins/ruin1=遗迹 1
+structure.atum:ruins/ruin2=遗迹 2
+structure.atum:ruins/ruin3=遗迹 3
+structure.atum:ruins/ruin4=遗迹 4
+structure.atum:ruins/ruin5=遗迹 5
+structure.atum:ruins/ruin6=遗迹 6
+structure.atum:ruins/ruin7=遗迹 7
+structure.atum:ruins/ruin8=遗迹 8
+structure.atum:ruins/ruin9=遗迹 9
+structure.atum:ruins/ruin10=遗迹 10
+structure.atum:ruins/ruin11=遗迹 11
+structure.atum:ruins/ruin12=遗迹 12
+structure.atum:ruins/ruin13=遗迹 13
+structure.atum:ruins/ruin14=遗迹 14
+structure.atum:ruins/ruin15=遗迹 15
+structure.atum:ruins/ruin16=遗迹 16
+structure.atum:ruins/ruin17=遗迹 17
+structure.atum:ruins/ruin18=遗迹 18
+structure.atum:ruins/ruin19=遗迹 19
+structure.atum:fossils/fossil_1=化石 1
+structure.atum:fossils/fossil_2=化石 2
+structure.atum:fossils/fossil_3=化石 3
+structure.atum:fossils/fossil_4=化石 4
+structure.atum:fossils/fossil_5=化石 5
+structure.atum:fossils/fossil_6=化石 6
+structure.atum:fossils/fossil_7=化石 7
+structure.atum:fossils/fossil_8=化石 8
+structure.atum:fossils/fossil_9=化石 9
+structure.atum:fossils/fossil_10=化石 10
+structure.atum:fossils/fossil_11=化石 11
+structure.atum:fossils/fossil_12=化石 12
+structure.atum:fossils/fossil_13=化石 13
+structure.atum:fossils/fossil_14=化石 14
+structure.atum:fossils/fossil_15=化石 15
+structure.atum:fossils/fossil_16=化石 16
+
+# YUNG's Better Mineshafts
+structure.bettermineshafts:Mineshaft=废弃矿井
+
+# The Betweenlands
+structure.thebetweenlands:WorldGenSludgeWormDungeon=污泥蠕虫地牢
+structure.thebetweenlands:WorldGenWightFortress=尸妖要塞
+structure.thebetweenlands:WorldGenCragrockTower=崖岩塔
+structure.thebetweenlands:WorldGenSmallRuins=小型遗迹
+structure.thebetweenlands:WorldGenUndergroundRuins=地下遗迹
+structure.thebetweenlands:WorldGenUnderwaterRuins=水下遗迹
+structure.thebetweenlands:WorldGenTarPoolDungeon=焦油池地牢
+structure.thebetweenlands:WorldGenSpawner=刷怪笼
+structure.thebetweenlands:WorldGenSpawnerStructure=刷怪笼建筑
+structure.thebetweenlands:WorldGenMudStructures=泥砖建筑
+structure.thebetweenlands:WorldGenIdolHeads=神像头
+structure.thebetweenlands:WorldGenDruidCircle=德鲁伊石阵
+structure.thebetweenlands:WorldGenWeedwoodPortalTree=传送门树
+structure.thebetweenlands:WorldGenChiromawNest=翼爪兽母巢
+structure.thebetweenlands:WorldGenSpiritTreeStructure=灵树
+structure.thebetweenlands:WorldGenGiantTree=巨树

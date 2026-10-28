@@ -61,7 +61,11 @@
 | **生成步骤捕获** | `IWorldGenerator`、Forge 地形事件监听器（`PopulateChunkEvent`、`DecorateBiomeEvent`…）、模组自己的 `WorldGenerator` 子类 | ❌ 只能找到已生成区块中的 | `modid:类名` |
 | **API** | 其他模组/兼容代码主动注册的定位器或记录 | 取决于实现 | 自定义 |
 
-- **MapGenStructure**：每个 `MapGenStructure` 都必须实现 `getNearestStructurePos`。实例通过三种途径找到：本次运行中调用过 `generateStructure` 的实例；当前维度区块生成器字段里持有的实例（包括集合、Map、数组里的）；以及存档里记下的、曾在该维度生成过的 MapGen 类的现存实例（构造函数被 Mixin 登记）。这样重启服务器之后，不生成新区块也能定位。如果一个 MapGen 只是包着另一个同名 MapGen 并转发调用（Recurrent Complex 就这样包装了原版的村庄、要塞等），id 归被包装的那个所属的模组。匹配上之后会先用结构自己的名字和 `modid:名字` 再问一遍区块生成器（例如暮色森林的生成器只认 `twilightforest:hedge_maze`，它自己的答案比 MapGen 的更准），问不到再调用 MapGen 本身。
+- **MapGenStructure**：每个 `MapGenStructure` 都必须实现 `getNearestStructurePos`。实例通过三种途径找到：本次运行中调用过 `generateStructure` 的实例；当前维度区块生成器字段里持有的实例（包括集合、Map、数组里的）；以及存档里记下的、曾在该维度生成过的 MapGen 类的现存实例（构造函数被 Mixin 登记）。这样重启服务器之后，不生成新区块也能定位。如果一个 MapGen 只是包着另一个同名 MapGen 并转发调用（Recurrent Complex 就这样包装了原版的村庄、要塞等），id 归被包装的那个所属的模组。名字里已经带命名空间的（Atum 的 `atum:pyramid`）直接用这个名字。
+- **模组 MapGen 按生成过程重放**：`getNearestStructurePos` 是各模组自己写的，有的写错了：Aether 的地牢用没重新播种的随机数判断（每次查的结果都不一样），AbyssalCraft 的恐惧之地矿井和 Omothol 直接返回空。但一个区块里有没有结构，是在 `MapGenStructure#recursiveGenerate`（`final`，模组改不了）里决定的：按 `MapGenBase#generate` 的方式给随机数播种，调用 `canSpawnStructureAtCoords`，再看结构起点是否“够大”（`isSizeableStructure`）。这些都不看地形，所以本模组对**模组的** MapGen 直接重放这个过程，一圈圈往外找最近的，不再用它自己的查找方法，也不问区块生成器（它们一般只是转发 MapGen 的答案）。原版自己的结构仍走原版的查找，唯独**原版矿井**例外：原版 1.12 找矿井时用 `x ^ z ^ 种子` 播种，和生成时的公式不同，`/locate Mineshaft` 给的位置其实没有矿井；本模组把它也换成重放（YUNG's Better Mineshafts 等继承原版矿井查找的也一起修好）。重写了 `MapGenBase#generate` 的生成器按别的方式决定，不重放，照旧调用它自己的查找。
+  - 实测（新世界，在已生成区域里逐个区块比对“重放说有起点”和“实际生成的起点”）：原版矿井 50/50、村庄 3/3、海底神殿 1/1；暮色森林各种结构全部一致（空心树 22/22、娜迦庭院 3/3、巫妖塔 2/2……）；Aether 黄金地牢 1/1、巨型寒冷云团 93/93；Better Mineshafts 13/13；恐惧之地矿井 1/1、Omothol 1/1；Atum 陵墓 33/33、金字塔 7/7、灯塔 5/5、长颈鹿陵墓 2/2，遗迹 101 个里 97 个一致（另外 4 个挨着金字塔：遗迹会避开“已经生成的”金字塔，取决于生成顺序）。
+  - Atum 的结构起点把“是否有效”存在一个不存档的字段里，从存档读回来的起点都显示“无效”；这时以重放的结果为准。
+  - 耗时：一般几十到一百多毫秒，查过的区块会缓存；找不到时搜完整个半径（`predictionSearchRadius`，默认 4096 格）约 0.5 秒。
 - **模板**：给 `TemplateManager#get` 返回的 `Template` 打上 id，在 `Template#addBlocksToWorld` 时把放置包围盒记录下来（默认只记录区块填充期间的放置，排除结构方块、道具召唤建筑等）。
 - **生成步骤捕获**：统计每个生成步骤通过 `World#setBlockState` 放下的“人造”方块（排除空气、液体、植物、树叶、矿石和自然地形方块）。数量和密度都过阈值，或者数量特别多（默认 2000），才算结构。
   - 步骤可以嵌套。核心转换器会给所有模组 `WorldGenerator#generate(World, Random, BlockPos)` 包上一层，所以方块会算到最内层的结构类头上：例如冰与火的 `WorldGenFireDragonCave`、`WorldGenGorgonTemple`，而不是笼统的 `WorldGenEvents`。内层步骤不够格时，方块交给外层继续累计。原版的 `WorldGenerator`（树、矿脉……）不包装，它们放的方块归调用它的模组代码。
@@ -82,6 +86,11 @@
 | Ruins | `ruins:RuinsMod$RuinsWorldGenerator`（笼统） | 生成步骤 |
 | Mowzie's Mobs 1.5.8 | `mowziesmobs:MowzieWorldGenerator` | 生成步骤 |
 | Tinkers' Construct 2.13.0.183 | `tconstruct:SlimeIslandGenerator` | 生成步骤（`forcedGenerators` 默认项） |
+| The Aether 1.5.4.1 | `aether_legacy:GoldDungeon`、`SilverDungeon`、`cold_aercloud`（未探索区域也行） | MapGen（重放） |
+| Atum 2 2.0.20 | `atum:pyramid`、`tomb`、`ruin`、`lighthouse`、`girafi_tomb`（未探索区域也行）；`atum:ruins/ruin*`、`atum:fossils/*`、`WorldGenAtumDungeons` | MapGen（重放）+ 模板 + 生成步骤 |
+| AbyssalCraft 1.11.3 | `AbyStronghold`、`Dreadlands_Mineshaft`、`Omothol`（未探索区域也行）；Omothol 城的建筑、杰扎哈神殿、修格斯巢穴、暗域的神龛和遗迹 | MapGen（重放）+ 模板 + 生成步骤 |
+| The Betweenlands 3.9.6 | `WorldGenSludgeWormDungeon`、`WorldGenUndergroundRuins`、`WorldGenTarPoolDungeon`、`WorldGenWightFortress`… | 生成步骤（结构和树、矿共用一串随机数，没法预测） |
+| YUNG's Better Mineshafts 2.2.1 | `bettermineshafts:Mineshaft`（替换原版矿井，`/locate Mineshaft` 也能找到；未探索区域也行） | MapGen（重放） |
 
 测试中的误判 `quark:SpeleothemGenerator`（钟乳石）和 `iceandfire:WorldGenRoostBoulder`（龙巢旁的巨石）已默认加进 `disabledGenerators`。`quark:UndergroundBiomes`（地下生物群系）保留，它也算一种有意义的地点。Ruins 用自己的结构格式，目前只能按模组笼统定位。
 
@@ -262,7 +271,7 @@
 - `worldGenerators`
   - `enabled`
   - `minBlocks`（默认 48）/ `minDensity`（默认 0.08）/ `largeStructureBlocks`（默认 2000，达到这个数量就不看密度）
-  - `disabledGenerators`：忽略的生成器，按 id 或完整类名，支持通配。默认 `quark:SpeleothemGenerator`、`iceandfire:WorldGenRoostBoulder`
+  - `disabledGenerators`：忽略的生成器，按 id 或完整类名，支持通配。默认是测试里被误认成结构的装饰：`quark:SpeleothemGenerator`、`iceandfire:WorldGenRoostBoulder`、Aether 的云（`AetherGenClouds`）、Atum 的枯树和泉水、Betweenlands 的树木、蘑菇、倒木和矿石、AbyssalCraft 的深渊湖
   - `forcedGenerators`：把泥土、草、树叶等“自然”方块也计入的生成器，适合用自然方块搭的结构，默认匠魂的两种岛和 `quark:UndergroundBiomes`（有预测的结构不用加，自动全部计入）
   - `logCandidates`：把每个放了方块的生成步骤（数量、尺寸、密度、是否记录）打到日志里，方便调阈值
 - `biomes.searchRadius`：`/locate biome` 的搜索半径，默认 6400
