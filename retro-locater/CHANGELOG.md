@@ -37,3 +37,10 @@
 - `/locate` marks results that are only predicted, in the player's language; `RetroLocaterAPI.predictionStatus` tells whether a position is unconfirmed, confirmed or contradicted
 - Default `disabledGenerators`: Quark speleothems and Ice and Fire roost boulders; disabled generators also hide their existing records
 - Default `forcedGenerators`: Tinkers' Construct slime and magma islands, Quark underground biomes
+- Lycanites Mobs dungeons located by kind (`lycanitesmobs:<dungeon>`) from the dungeons Lycanites plans ahead and saves, exactly and also where nothing has generated yet
+- Pieces other mods add to vanilla villages (e.g. `waystones:village_waystone`) located by working out village layouts from the seed as MapGenStructure would, exactly and also in villages that haven't generated
+- Electroblob's Wizardry 4.3: predictions for wizard towers, obelisks, shrines and library ruins (underground libraries off by default), tested and rated, plus Wizardry's own record of the structures it generated
+- Battle Towers and Astral Sorcery located from the mods' own records (Astral by kind), including structures from before Retro Locater was installed; where they go depends on exploration order, so they aren't predicted
+- `lycanitesMobs`, `wizardry`, `battleTowers`, `astralSorcery` and `villagePieces` options
+- `IStructureSource#findsUnexplored` for sources that know structures before their chunks generate
+- Generators with a prediction are recorded whatever their size too (small Wizardry obelisks and shrines were missed)

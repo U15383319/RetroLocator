@@ -141,6 +141,30 @@ public final class MapGenStructureTracker {
         }
     }
 
+    /**
+     * The structure generators known in a dimension, one per structure, unwrapped and bound to the world
+     */
+    public static List<MapGenStructure> generators(WorldServer world) {
+        List<MapGenStructure> generators = new ArrayList<>();
+        if (!RetroLocaterConfig.mapGenStructures.enabled) {
+            return generators;
+        }
+        for (MapGenStructure structure : candidates(world).values()) {
+            bind(structure, world);
+            String name;
+            try {
+                name = structure.getStructureName();
+            } catch (Exception e) {
+                continue;
+            }
+            MapGenStructure unwrapped = name == null ? structure : unwrap(structure, name);
+            if (!generators.contains(unwrapped)) {
+                generators.add(unwrapped);
+            }
+        }
+        return generators;
+    }
+
     public static void collectIds(WorldServer world, Collection<String> ids) {
         if (RetroLocaterConfig.mapGenStructures.enabled) {
             ids.addAll(candidates(world).keySet());

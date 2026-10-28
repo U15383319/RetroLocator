@@ -1,5 +1,6 @@
 package com.cosmos.retrolocater.compat.prediction;
 
+import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 
 /**
@@ -43,6 +44,18 @@ final class Reflect {
 
     int[] ints(String name) throws ReflectiveOperationException {
         return (int[]) field(name).get(instance);
+    }
+
+    double real(String name) throws ReflectiveOperationException {
+        return field(name).getDouble(instance);
+    }
+
+    /**
+     * The length of an array field
+     */
+    int length(String name) throws ReflectiveOperationException {
+        Object array = field(name).get(instance);
+        return array == null ? 0 : Array.getLength(array);
     }
 
     private Field field(String name) throws NoSuchFieldException {

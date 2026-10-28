@@ -22,6 +22,7 @@ public final class KnownStructures {
             {"mowziesmobs", "MowzieWorldGenerator", "ServerEventHandler"},
             // Roguelike Dungeons 1.8.0, and Fnar's Edition
             {"roguelike", "DungeonGenerator", "DungeonGenerator1_12"},
+            {"ebwizardry", "WorldGenWizardTower", "WorldGenObelisk", "WorldGenShrine", "WorldGenLibraryRuins", "WorldGenUndergroundLibraryRuins"},
     };
 
     private KnownStructures() {

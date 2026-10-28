@@ -5,6 +5,8 @@ import net.minecraft.world.gen.MapGenBase;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
+import java.util.Random;
+
 @Mixin(MapGenBase.class)
 public interface MapGenBaseAccessor {
 
@@ -13,5 +15,8 @@ public interface MapGenBaseAccessor {
 
     @Accessor("world")
     void retrolocater$setWorld(World world);
+
+    @Accessor("rand")
+    Random retrolocater$getRand();
 
 }

@@ -328,3 +328,34 @@ structure.reccomplex:WoodWallRemains=Wooden Wall Remains
 
 # Ruins
 structure.ruins:RuinsMod$RuinsWorldGenerator=Ruins
+
+# Lycanites Mobs
+structure.lycanitesmobs:aberrantstation=Aberrant Station
+structure.lycanitesmobs:aberrantstation_random=Aberrant Station (Random)
+structure.lycanitesmobs:ashenmausoleum=Ashen Mausoleum
+structure.lycanitesmobs:demonictemple=Demonic Temple
+structure.lycanitesmobs:desertcrypts=Desert Crypts
+structure.lycanitesmobs:lushtomb=Lush Tomb
+structure.lycanitesmobs:shadowlabyrinth=Shadow Labyrinth
+structure.lycanitesmobs:shadowlabyrinth_random=Shadow Labyrinth (Random)
+structure.lycanitesmobs:streamshrine=Stream Shrine
+
+# Electroblob's Wizardry
+structure.ebwizardry:WorldGenWizardTower=Wizard Tower
+structure.ebwizardry:WorldGenObelisk=Obelisk
+structure.ebwizardry:WorldGenShrine=Shrine
+structure.ebwizardry:WorldGenLibraryRuins=Library Ruins
+structure.ebwizardry:WorldGenUndergroundLibraryRuins=Underground Library Ruins
+
+# Battle Towers
+structure.battletowers:battle_tower=Battle Tower
+
+# Astral Sorcery
+structure.astralsorcery:ancient_shrine=Ancient Shrine
+structure.astralsorcery:desert_shrine=Desert Shrine
+structure.astralsorcery:small_shrine=Small Shrine
+structure.astralsorcery:treasure_shrine=Treasure Shrine
+structure.astralsorcery:small_ruin=Small Ruin
+
+# Waystones
+structure.waystones:village_waystone=Village Waystone

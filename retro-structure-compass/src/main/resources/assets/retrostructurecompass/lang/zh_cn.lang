@@ -328,3 +328,34 @@ structure.reccomplex:WoodWallRemains=木墙残骸
 
 # Ruins
 structure.ruins:RuinsMod$RuinsWorldGenerator=遗迹
+
+# Lycanites Mobs
+structure.lycanitesmobs:aberrantstation=异变站
+structure.lycanitesmobs:aberrantstation_random=异变站（随机）
+structure.lycanitesmobs:ashenmausoleum=灰烬陵墓
+structure.lycanitesmobs:demonictemple=恶魔神殿
+structure.lycanitesmobs:desertcrypts=沙漠地穴
+structure.lycanitesmobs:lushtomb=繁茂古墓
+structure.lycanitesmobs:shadowlabyrinth=暗影迷宫
+structure.lycanitesmobs:shadowlabyrinth_random=暗影迷宫（随机）
+structure.lycanitesmobs:streamshrine=溪流神龛
+
+# Electroblob's Wizardry
+structure.ebwizardry:WorldGenWizardTower=法师塔
+structure.ebwizardry:WorldGenObelisk=方尖碑
+structure.ebwizardry:WorldGenShrine=魔法神龛
+structure.ebwizardry:WorldGenLibraryRuins=图书馆遗迹
+structure.ebwizardry:WorldGenUndergroundLibraryRuins=地下图书馆遗迹
+
+# Battle Towers
+structure.battletowers:battle_tower=战斗塔
+
+# Astral Sorcery
+structure.astralsorcery:ancient_shrine=远古神殿
+structure.astralsorcery:desert_shrine=沙漠神殿
+structure.astralsorcery:small_shrine=小型神龛
+structure.astralsorcery:treasure_shrine=宝藏神龛
+structure.astralsorcery:small_ruin=小型遗迹
+
+# Waystones
+structure.waystones:village_waystone=村庄传送石

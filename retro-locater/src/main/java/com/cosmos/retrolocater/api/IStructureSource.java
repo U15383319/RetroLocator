@@ -20,6 +20,14 @@ public interface IStructureSource {
     }
 
     /**
+     * Whether this source also knows structures in chunks that haven't generated yet (e.g. a mod that plans its
+     * structures ahead), so they are listed as findable in unexplored areas
+     */
+    default boolean findsUnexplored() {
+        return false;
+    }
+
+    /**
      * Ids this source can locate in the world, for tab completion.
      */
     void collectIds(WorldServer world, Consumer<String> ids);

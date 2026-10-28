@@ -60,7 +60,7 @@ public final class WorldGenCapture {
 
     /**
      * A generator id that only ever places one kind of structure, e.g. one whose positions are predicted: every
-     * block it places counts, and it is recorded whatever the density. Sprawling or terrain-like structures
+     * block it places counts, and it is recorded whatever its size and density. Sprawling or terrain-like structures
      * (villages of scattered huts, caves dug into the ground) would otherwise look like decoration.
      */
     public static void markKnownStructure(String id) {
@@ -321,8 +321,9 @@ public final class WorldGenCapture {
         boolean recordIfStructure() {
             long volume = (long) (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1);
             double density = (double) count / volume;
-            boolean structure = count >= RetroLocaterConfig.worldGenerators.largeStructureBlocks
-                    || count >= RetroLocaterConfig.worldGenerators.minBlocks && (known || density >= RetroLocaterConfig.worldGenerators.minDensity);
+            // A known structure's generator places nothing else, however small (some Wizardry obelisks are a few dozen blocks)
+            boolean structure = known || count >= RetroLocaterConfig.worldGenerators.largeStructureBlocks
+                    || count >= RetroLocaterConfig.worldGenerators.minBlocks && density >= RetroLocaterConfig.worldGenerators.minDensity;
             if (RetroLocaterConfig.worldGenerators.logCandidates) {
                 RetroLocater.LOGGER.info("{} placed {} blocks in {}x{}x{} around ({}, {}, {}), density {} -> {}", id, count,
                         maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1, (minX + maxX) >> 1, minY, (minZ + maxZ) >> 1,

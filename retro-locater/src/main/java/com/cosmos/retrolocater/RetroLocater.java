@@ -1,7 +1,12 @@
 package com.cosmos.retrolocater;
 
 import com.cosmos.retrolocater.command.CommandRetroLocate;
+import com.cosmos.retrolocater.compat.AstralSorceryCompat;
+import com.cosmos.retrolocater.compat.BattleTowersCompat;
+import com.cosmos.retrolocater.compat.LycanitesDungeonCompat;
 import com.cosmos.retrolocater.compat.RecurrentComplexCompat;
+import com.cosmos.retrolocater.compat.VillageComponentSource;
+import com.cosmos.retrolocater.compat.WizardryCompat;
 import com.cosmos.retrolocater.compat.prediction.IceAndFirePrediction;
 import com.cosmos.retrolocater.compat.prediction.IceAndFireRLCraftPrediction;
 import com.cosmos.retrolocater.compat.prediction.KnownStructures;
@@ -12,6 +17,7 @@ import com.cosmos.retrolocater.compat.prediction.QuarkPrediction;
 import com.cosmos.retrolocater.compat.prediction.RoguelikeDungeonPrediction;
 import com.cosmos.retrolocater.compat.prediction.RoguelikeFnarPrediction;
 import com.cosmos.retrolocater.compat.prediction.TinkersIslandPrediction;
+import com.cosmos.retrolocater.compat.prediction.WizardryPrediction;
 import com.cosmos.retrolocater.locate.MapGenStructureTracker;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Config;
@@ -41,6 +47,11 @@ public class RetroLocater {
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
         RecurrentComplexCompat.init();
+        LycanitesDungeonCompat.init();
+        WizardryCompat.init();
+        BattleTowersCompat.init();
+        AstralSorceryCompat.init();
+        VillageComponentSource.init();
         KnownStructures.markLoadedMods();
         if (RetroLocaterConfig.compat.predictStructures) {
             if (Loader.isModLoaded("tconstruct")) {
@@ -58,6 +69,9 @@ public class RetroLocater {
             }
             if (Loader.isModLoaded("mowziesmobs")) {
                 MowziesMobsPrediction.register();
+            }
+            if (Loader.isModLoaded("ebwizardry")) {
+                WizardryPrediction.register();
             }
             if (Loader.isModLoaded("roguelike")) {
                 if (RoguelikeFnarPrediction.isPresent()) {
@@ -79,6 +93,7 @@ public class RetroLocater {
         // MapGenStructure instances belong to the save that was just closed
         MapGenStructureTracker.clear();
         RecurrentComplexCompat.clearCaches();
+        VillageComponentSource.clearCaches();
         Predictions.clearCaches();
         PredictionConfirmer.clear();
     }

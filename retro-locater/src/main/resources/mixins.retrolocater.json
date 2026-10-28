@@ -8,6 +8,7 @@
   "mixins": [
     "EntityPlayerMPAccessor",
     "MapGenBaseAccessor",
+    "MapGenStructureAccessor",
     "MixinASMEventHandler",
     "MixinChunk",
     "MixinCommandLocate",

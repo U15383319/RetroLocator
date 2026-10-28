@@ -116,9 +116,35 @@ public class RetroLocaterConfig {
         @Config.Comment("Also list Recurrent Complex decorations: trees, mushrooms and other structures that only generate as biome decoration or from saplings")
         public boolean recurrentComplexDecorations = false;
 
+        @Config.Comment({"Locate Lycanites Mobs dungeons by kind (lycanitesmobs:<dungeon>), read from the dungeons Lycanites plans ahead and saves",
+                "with the world: exact, also where nothing has generated yet."})
+        @Config.RequiresMcRestart
+        public boolean lycanitesMobs = true;
+
+        @Config.Comment({"Read the structures Electroblob's Wizardry saves with the world, so the ones generated before Retro Locater was installed",
+                "are found too (its structures are also predicted, see predictStructures)."})
+        @Config.RequiresMcRestart
+        public boolean wizardry = true;
+
+        @Config.Comment({"Locate Battle Towers (battletowers:battle_tower) from the list of towers the mod keeps, including towers generated before",
+                "Retro Locater was installed. Where towers go depends on the order chunks generate in, so new ones can't be predicted."})
+        @Config.RequiresMcRestart
+        public boolean battleTowers = true;
+
+        @Config.Comment({"Locate Astral Sorcery shrines and ruins by kind, from the list Astral Sorcery keeps, including ones generated before",
+                "Retro Locater was installed. Where they go depends on the order chunks generate in, so new ones can't be predicted."})
+        @Config.RequiresMcRestart
+        public boolean astralSorcery = true;
+
+        @Config.Comment({"Locate pieces other mods add to vanilla villages (e.g. waystones:village_waystone). A village's layout follows from the seed,",
+                "so they are found exactly, also in villages that haven't generated yet."})
+        @Config.RequiresMcRestart
+        public boolean villagePieces = true;
+
         @Config.Comment({"Predict where structures of supported mods generate, from the seed and biomes, so they can be found in unexplored areas too.",
                 "Replays the mods' own placement rules: Tinkers' Construct islands, Ice and Fire structures (1.9.1), Quark pirate ships, archaeologist",
-                "houses, nether fossils and underground biomes (r1.6), Mowzie's Mobs Wroughtnaut chambers and Barakoa villages, Roguelike Dungeons.",
+                "houses, nether fossils and underground biomes (r1.6), Mowzie's Mobs Wroughtnaut chambers and Barakoa villages, Roguelike Dungeons,",
+                "Electroblob's Wizardry towers, obelisks, shrines and library ruins (4.3).",
                 "Some predictions are wrong (the terrain or the mod's spacing rules rule them out); they are marked and skipped once the area generates."})
         @Config.RequiresMcRestart
         public boolean predictStructures = true;
@@ -126,10 +152,11 @@ public class RetroLocaterConfig {
         @Config.Comment({"Predicted structures to leave out, by id; '*' is a wildcard, e.g. \"iceandfire:*\". They are still found where they already generated.",
                 "The defaults are predicted correctly but are rarely really there, the terrain rules most of them out: in testing fewer than",
                 "1 in 5 of their predictions had the structure (archaeologist houses need a cave at a random height, nether fossils lava below,",
-                "Wroughtnaut chambers a cave wall, magma islands open lava, and the RLCraft edition's gorgon temples solid ground under all four corners)."})
+                "Wroughtnaut chambers a cave wall, magma islands open lava, the RLCraft edition's gorgon temples solid ground under all four corners,",
+                "and Wizardry's underground library ruins an opening into a cave)."})
         @Config.RequiresMcRestart
         public String[] disabledPredictions = {"quark:archaeologist_house", "quark:NetherFossilGenerator", "mowziesmobs:MowzieWorldGenerator",
-                "tconstruct:MagmaSlimeIslandGenerator", "iceandfire:gorgon_temple"};
+                "tconstruct:MagmaSlimeIslandGenerator", "iceandfire:gorgon_temple", "ebwizardry:WorldGenUndergroundLibraryRuins"};
 
         @Config.Comment({"Whether /locate and compasses confirm predictions by really generating the chunks they are decided in, before pointing",
                 "anyone there; if the structure doesn't appear, the next nearest prediction is tried. Generated chunks stay in the world for good,",

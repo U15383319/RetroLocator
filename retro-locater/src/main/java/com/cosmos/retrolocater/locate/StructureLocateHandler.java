@@ -75,7 +75,7 @@ public final class StructureLocateHandler {
 
     /**
      * Every structure id /locate can currently answer in this world, sorted, with where /locate gets it from:
-     * "predicted" (positions computed from the seed, unexplored areas included), "recorded xN" (N instances
+     * "predicted" (positions computed from the seed or planned ahead, unexplored areas included), "recorded xN" (N instances
      * remembered as they generated) or the name of an API structure source.
      */
     public static Map<String, List<String>> describeIds(WorldServer world) {
@@ -91,7 +91,12 @@ public final class StructureLocateHandler {
         }
         for (IStructureSource source : RetroLocaterAPI.getSources()) {
             try {
-                source.collectIds(world, id -> describe(ids, id, source.getName()));
+                source.collectIds(world, id -> {
+                    describe(ids, id, source.getName());
+                    if (source.findsUnexplored()) {
+                        describe(ids, id, PREDICTED);
+                    }
+                });
             } catch (Exception e) {
                 RetroLocater.LOGGER.warn("Structure source {} failed", source.getClass().getName(), e);
             }
