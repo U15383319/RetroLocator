@@ -17,6 +17,9 @@ public class RetroStructureCompassConfig {
         @Config.Comment("Show the target structure and its distance in the top left corner while holding a compass")
         public boolean showHud = true;
 
+        @Config.Comment("Sort the structure list by mod instead of by name; the list's sort button changes and saves it")
+        public boolean sortByMod = false;
+
     }
 
     @Mod.EventBusSubscriber(modid = Tags.MOD_ID)

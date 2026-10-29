@@ -5,6 +5,7 @@ retrostructurecompass.gui.locate=寻找
 retrostructurecompass.gui.sort.name=排序：名称
 retrostructurecompass.gui.sort.mod=排序：模组
 retrostructurecompass.gui.explored_only=（仅限已探索区域）
+retrostructurecompass.gui.exact=（精确位置，未探索区域也能找到）
 retrostructurecompass.gui.confirm_all_only=（选“全部确认”时才找未探索区域）
 retrostructurecompass.gui.empty=这个维度还没有已知的结构
 retrostructurecompass.gui.no_match=没有符合搜索的结构

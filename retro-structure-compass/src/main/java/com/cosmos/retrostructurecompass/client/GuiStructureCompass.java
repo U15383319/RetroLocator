@@ -3,6 +3,7 @@ package com.cosmos.retrostructurecompass.client;
 import com.cosmos.retrolocater.api.PredictionReliability;
 import com.cosmos.retrolocater.api.SearchMode;
 import com.cosmos.retrostructurecompass.RetroStructureCompass;
+import com.cosmos.retrostructurecompass.RetroStructureCompassConfig;
 import com.cosmos.retrostructurecompass.StructureNames;
 import com.cosmos.retrostructurecompass.Tags;
 import com.cosmos.retrostructurecompass.item.CompassSearchMode;
@@ -19,6 +20,8 @@ import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.text.TextFormatting;
+import net.minecraftforge.common.config.Config;
+import net.minecraftforge.common.config.ConfigManager;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
 import org.lwjgl.input.Keyboard;
@@ -60,6 +63,7 @@ public class GuiStructureCompass extends GuiScreen {
         this.hand = hand;
         this.canChooseMode = canChooseMode;
         mode = CompassSearchMode.get(Minecraft.getMinecraft().player.getHeldItem(hand));
+        sortByMod = RetroStructureCompassConfig.client.sortByMod;
         for (MessageOpenCompass.Entry entry : entries) {
             rows.add(new Row(entry));
         }
@@ -138,6 +142,9 @@ public class GuiStructureCompass extends GuiScreen {
             mc.displayGuiScreen(null);
         } else if (button.id == SORT) {
             sortByMod = !sortByMod;
+            // Kept for the next time the list opens, also after a restart
+            RetroStructureCompassConfig.client.sortByMod = sortByMod;
+            ConfigManager.sync(Tags.MOD_ID, Config.Type.INSTANCE);
             refresh();
         } else if (button.id == CANCEL) {
             mc.displayGuiScreen(null);
@@ -270,6 +277,9 @@ public class GuiStructureCompass extends GuiScreen {
             } else if (row.reliability != null) {
                 // The versions are in the tooltip and the HUD once it is the target
                 detail += "  " + ClientReliability.format(row.reliability, true) + TextFormatting.GRAY;
+            } else {
+                // Found exactly, like vanilla's structures: no reliability to show
+                detail += "  " + I18n.format(Tags.MOD_ID + ".gui.exact");
             }
             fontRenderer.drawString(fontRenderer.trimStringToWidth(detail, getListWidth() - 8), x + 2, y + 11, 0x909090);
             if (mc.gameSettings.advancedItemTooltips) {

@@ -5,6 +5,7 @@ retrostructurecompass.gui.locate=Locate
 retrostructurecompass.gui.sort.name=Sort: Name
 retrostructurecompass.gui.sort.mod=Sort: Mod
 retrostructurecompass.gui.explored_only=(explored areas only)
+retrostructurecompass.gui.exact=(exact, unexplored areas too)
 retrostructurecompass.gui.confirm_all_only=(unexplored areas only with "Confirm all")
 retrostructurecompass.gui.empty=No structures are known in this dimension yet
 retrostructurecompass.gui.no_match=Nothing matches the search

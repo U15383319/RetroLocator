@@ -14,7 +14,7 @@ Minecraft 1.12.2 的结构罗盘：选一种结构，指针就指向离你最近
    ```
 2. 手持罗盘右键，打开结构列表：
    - 顶部搜索框按名字、id 或模组名过滤；
-   - “排序”按钮在“按名称”和“按模组”之间切换；
+   - “排序”按钮在“按名称”和“按模组”之间切换，选择会记住（存在客户端配置 `client.sortByMod` 里），下次打开、重启游戏后仍然按它排序；
    - 选中后点“寻找”（或双击、回车）。
 3. 服务器查找最近的该结构，快捷栏上方提示“找到了……，距离 N 格”，之后指针一直指向它。
 4. 手持罗盘时左上角显示目标结构、坐标和当前距离（配置 `client.showHud` 可关闭）。物品提示里也有目标和坐标。
@@ -29,6 +29,7 @@ Minecraft 1.12.2 的结构罗盘：选一种结构，指针就指向离你最近
   - 罗盘每 2 秒检查一次：那片区域生成后，结构真的出现了就改为“已确认”，并改指它真正的位置（Roguelike 地牢的实际位置可能离预测点上百格）；没出现（或者模组的规则已经排除了它，比如附近另一个蚁巢先生成了）就**自动改指下一个**，并提示“没有在那里生成，已改为指向下一个”。
 - 没有目标、目标在其他维度、或者没找到时，指针像在下界的普通指南针一样乱转。
 - 列表里标着“仅限已探索区域”的结构是 Retro Locater 在生成时记录下来的，只能找到已经生成过的区块里的；没有这个标记的是按种子推算的，没去过的地方也能找到。
+- 能精确找到的结构（原版结构、按生成过程重放的 MapGen 结构、Lycanites 地牢、村庄里的模组组件、CQR 地牢等）标着“精确位置，未探索区域也能找到”；按种子预测的标可信度；只在“全部确认”时预测的另有注明。
 - **结构名**：列表、物品提示、左上角和快捷栏提示都显示可读的名称。列表里名称下面的灰字是模组名和说明（“仅限已探索区域”或可信度）；按 F3+H 打开高级提示框后，每一行再多一行显示完整的结构 id，和原版物品显示 id 的方式一样。
   - 名称来自语言文件里的 `structure.<结构 id>` 键，跟着游戏语言走。已经收录了原版、冰与火、Quark、Mowzie's Mobs、Roguelike Dungeons、匠魂、暮色森林、Ruins、Recurrent Complex、Lycanites Mobs、Electroblob's Wizardry、Battle Towers、Astral Sorcery、Waystones、AbyssalCraft、The Aether、Atum 2、YUNG's Better Mineshafts、The Betweenlands、Chocolate Quest Repoured 和 Doomlike Dungeons 自带结构的中英文名称，例如 `structure.iceandfire:WorldGenFireDragonCave=火龙洞穴`。
   - 没有收录的结构，名称从 id 推出来：去掉 `WorldGen`、`Generator` 这类词，再按大小写拆成单词，例如 `somemod:WorldGenRuinedTower` 显示为 “Ruined Tower”。
