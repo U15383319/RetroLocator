@@ -210,6 +210,7 @@ public class GuiStructureCompass extends GuiScreen {
         final String derivedName;
         final String modName;
         final boolean unexplored;
+        final boolean unexploredWhenConfirmingAll;
         @Nullable
         final PredictionReliability reliability;
 
@@ -221,6 +222,7 @@ public class GuiStructureCompass extends GuiScreen {
             ModContainer mod = Loader.instance().getIndexedModList().get(namespace);
             modName = mod != null ? mod.getName() : namespace;
             unexplored = entry.canFindUnexplored();
+            unexploredWhenConfirmingAll = entry.canFindUnexploredWhenConfirmingAll();
             reliability = entry.getReliability();
         }
 
@@ -260,7 +262,10 @@ public class GuiStructureCompass extends GuiScreen {
             Row row = shown.get(slotIndex);
             fontRenderer.drawString(row.name, x + 2, y + 1, 0xFFFFFF);
             String detail = row.modName;
-            if (!row.unexplored) {
+            if (!row.unexplored && row.unexploredWhenConfirmingAll && canChooseMode) {
+                // Only "confirm all" searches use its predictions
+                detail += "  " + I18n.format(Tags.MOD_ID + ".gui.confirm_all_only");
+            } else if (!row.unexplored) {
                 detail += "  " + I18n.format(Tags.MOD_ID + ".gui.explored_only");
             } else if (row.reliability != null) {
                 // The versions are in the tooltip and the HUD once it is the target

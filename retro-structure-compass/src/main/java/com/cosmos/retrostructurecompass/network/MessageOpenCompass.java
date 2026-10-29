@@ -56,7 +56,7 @@ public class MessageOpenCompass implements IMessage {
         int size = buf.readInt();
         entries = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
-            entries.add(new Entry(ByteBufUtils.readUTF8String(buf), buf.readBoolean(), ReliabilityCodec.read(buf)));
+            entries.add(new Entry(ByteBufUtils.readUTF8String(buf), buf.readBoolean(), buf.readBoolean(), ReliabilityCodec.read(buf)));
         }
     }
 
@@ -68,6 +68,7 @@ public class MessageOpenCompass implements IMessage {
         for (Entry entry : entries) {
             ByteBufUtils.writeUTF8String(buf, entry.getId());
             buf.writeBoolean(entry.canFindUnexplored());
+            buf.writeBoolean(entry.canFindUnexploredWhenConfirmingAll());
             ReliabilityCodec.write(buf, entry.getReliability());
         }
     }
@@ -76,12 +77,18 @@ public class MessageOpenCompass implements IMessage {
 
         private final String id;
         private final boolean unexplored;
+        private final boolean unexploredWhenConfirmingAll;
         @Nullable
         private final PredictionReliability reliability;
 
         public Entry(String id, boolean unexplored, @Nullable PredictionReliability reliability) {
+            this(id, unexplored, false, reliability);
+        }
+
+        public Entry(String id, boolean unexplored, boolean unexploredWhenConfirmingAll, @Nullable PredictionReliability reliability) {
             this.id = id;
             this.unexplored = unexplored;
+            this.unexploredWhenConfirmingAll = unexploredWhenConfirmingAll;
             this.reliability = reliability;
         }
 
@@ -94,6 +101,14 @@ public class MessageOpenCompass implements IMessage {
          */
         public boolean canFindUnexplored() {
             return unexplored;
+        }
+
+        /**
+         * Whether searches that confirm all can find it in chunks that were never generated, see
+         * StructureEntry#canFindUnexploredWhenConfirmingAll
+         */
+        public boolean canFindUnexploredWhenConfirmingAll() {
+            return unexploredWhenConfirmingAll;
         }
 
         /**

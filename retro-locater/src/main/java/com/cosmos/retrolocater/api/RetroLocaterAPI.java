@@ -29,6 +29,12 @@ public final class RetroLocaterAPI {
      */
     public static final String SOURCE_PREDICTED = "predicted";
 
+    /**
+     * Source of structures predicted only for searches that confirm all (compat.confirmOnlyPredictions), see
+     * {@link StructureEntry#canFindUnexploredWhenConfirmingAll()}
+     */
+    public static final String SOURCE_CONFIRM_ALL = "predicted when confirming all";
+
     private static final Map<String, IStructureLocator> LOCATORS = new LinkedHashMap<>();
     private static final List<IStructureSource> SOURCES = new ArrayList<>();
 
@@ -68,7 +74,8 @@ public final class RetroLocaterAPI {
     public static List<StructureEntry> listStructures(WorldServer world) {
         List<StructureEntry> entries = new ArrayList<>();
         for (Map.Entry<String, List<String>> entry : StructureLocateHandler.describeIds(world).entrySet()) {
-            PredictionReliability reliability = entry.getValue().contains(SOURCE_PREDICTED) ? Predictions.reliability(entry.getKey()) : null;
+            PredictionReliability reliability = entry.getValue().contains(SOURCE_PREDICTED) || entry.getValue().contains(SOURCE_CONFIRM_ALL)
+                    ? Predictions.reliability(entry.getKey()) : null;
             entries.add(new StructureEntry(entry.getKey(), entry.getValue(), reliability));
         }
         return entries;
@@ -103,19 +110,19 @@ public final class RetroLocaterAPI {
     }
 
     /**
-     * {@link #locateStructureConfirmed} as the server is set up, for searches no player chose a mode for
-     */
-    public static boolean locateStructureConfirmed(WorldServer world, String query, BlockPos origin, Object owner,
-                                                   BiConsumer<BlockPos, PredictionStatus> callback) {
-        return locateStructureConfirmed(world, query, origin, owner, null, SearchMode.DEFAULT, callback);
-    }
-
-    /**
      * {@link #locateStructureConfirmed} without how many predictions were ruled out
      */
     public static boolean locateStructureConfirmed(WorldServer world, String query, BlockPos origin, Object owner, @Nullable ICommandSender requester,
                                                    SearchMode requested, BiConsumer<BlockPos, PredictionStatus> callback) {
         return locateStructureConfirmed(world, query, origin, owner, requester, requested, (ConfirmCallback) (position, status, ruledOut) -> callback.accept(position, status));
+    }
+
+    /**
+     * {@link #locateStructureConfirmed} as the server is set up, for searches no player chose a mode for
+     */
+    public static boolean locateStructureConfirmed(WorldServer world, String query, BlockPos origin, Object owner,
+                                                   BiConsumer<BlockPos, PredictionStatus> callback) {
+        return locateStructureConfirmed(world, query, origin, owner, null, SearchMode.DEFAULT, callback);
     }
 
     /**

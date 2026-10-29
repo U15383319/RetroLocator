@@ -71,7 +71,8 @@ public class ItemStructureCompass extends Item {
         if (!world.isRemote && player instanceof EntityPlayerMP) {
             List<MessageOpenCompass.Entry> entries = new ArrayList<>();
             for (StructureEntry structure : RetroLocaterAPI.listStructures((WorldServer) world)) {
-                entries.add(new MessageOpenCompass.Entry(structure.getId(), structure.canFindUnexplored(), structure.getReliability()));
+                entries.add(new MessageOpenCompass.Entry(structure.getId(), structure.canFindUnexplored(), structure.canFindUnexploredWhenConfirmingAll(),
+                        structure.getReliability()));
             }
             RetroStructureCompass.NETWORK.sendTo(new MessageOpenCompass(hand, entries, RetroLocaterAPI.canChooseSearchMode(player)), (EntityPlayerMP) player);
         }

@@ -48,6 +48,14 @@ public final class StructureEntry {
     }
 
     /**
+     * Whether searches that confirm all predictions can find it in chunks that were never generated, where the
+     * server lets players choose to (see {@link RetroLocaterAPI#canChooseSearchMode})
+     */
+    public boolean canFindUnexploredWhenConfirmingAll() {
+        return sources.contains(RetroLocaterAPI.SOURCE_CONFIRM_ALL);
+    }
+
+    /**
      * For structures predicted by Retro Locater's own compat: how far the predictions can be trusted. Null for
      * everything else, including predictions of vanilla structures, which are exact.
      */

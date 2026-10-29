@@ -27,6 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /**
  * Structures whose positions are predicted chunk by chunk. Each one is registered as a Retro Locater locator, in
@@ -48,6 +49,10 @@ public final class Predictions {
     private static final Map<String, Registration> PREDICTORS = new LinkedHashMap<>();
     private static final Map<String, ChunkCache<Prediction>> CACHE = new HashMap<>();
     private static final List<Runnable> CACHE_CLEARERS = new ArrayList<>();
+    /**
+     * Whether the search running on this thread confirms all predictions, which also uses the confirm-only ones
+     */
+    private static final ThreadLocal<Boolean> CONFIRMING_ALL = ThreadLocal.withInitial(() -> false);
 
     private Predictions() {
     }
@@ -65,11 +70,12 @@ public final class Predictions {
         if (RetroLocaterConfig.isPredictionDisabled(id)) {
             return;
         }
+        registration.confirmOnly = RetroLocaterConfig.isPredictionConfirmOnly(id);
         PREDICTORS.put(id, registration);
         RetroLocaterAPI.registerLocator(id, new IStructureLocator() {
             @Override
             public BlockPos locate(WorldServer world, BlockPos origin, boolean findUnexplored) {
-                return Predictions.locate(id, world, origin);
+                return registration.confirmOnly && !CONFIRMING_ALL.get() ? null : Predictions.locate(id, world, origin);
             }
 
             @Override
@@ -82,6 +88,27 @@ public final class Predictions {
     @Nullable
     public static synchronized Registration get(String id) {
         return PREDICTORS.get(id);
+    }
+
+    /**
+     * Whether a structure is only predicted for searches that confirm all (compat.confirmOnlyPredictions)
+     */
+    public static boolean isConfirmOnly(String id) {
+        Registration registration = get(id);
+        return registration != null && registration.confirmOnly;
+    }
+
+    /**
+     * Runs a search that confirms every prediction it hands out, so the confirm-only predictions take part too
+     */
+    public static <T> T confirmingAll(Supplier<T> search) {
+        boolean outer = CONFIRMING_ALL.get();
+        CONFIRMING_ALL.set(true);
+        try {
+            return search.get();
+        } finally {
+            CONFIRMING_ALL.set(outer);
+        }
     }
 
     /**
@@ -410,6 +437,11 @@ public final class Predictions {
      * How a predicted structure is matched with the instances recorded when it really generates
      */
     public static final class Registration {
+
+        /**
+         * Only used by searches that confirm all, see compat.confirmOnlyPredictions
+         */
+        boolean confirmOnly;
 
         private final String recordedId;
         private final int matchDistance;

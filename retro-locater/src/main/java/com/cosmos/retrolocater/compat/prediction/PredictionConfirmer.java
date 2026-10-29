@@ -156,7 +156,9 @@ public final class PredictionConfirmer {
          */
         boolean start() {
             BlockPos previous = position;
-            position = world.findNearestStructure(query, origin, false);
+            // Confirming all also uses the predictions only worth trying when they are confirmed
+            position = mode == SearchMode.CONFIRM ? Predictions.confirmingAll(() -> world.findNearestStructure(query, origin, false))
+                    : world.findNearestStructure(query, origin, false);
             if (position == null) {
                 finish(null, PredictionStatus.NOT_PREDICTED);
                 return true;

@@ -159,13 +159,19 @@ public class RetroLocaterConfig {
         @Config.RequiresMcRestart
         public boolean predictStructures = true;
 
-        @Config.Comment({"Predicted structures to leave out, by id; '*' is a wildcard, e.g. \"iceandfire:*\". They are still found where they already generated.",
-                "The defaults are predicted correctly but are rarely really there, the terrain rules most of them out: in testing fewer than",
-                "1 in 5 of their predictions had the structure (archaeologist houses need a cave at a random height, nether fossils lava below,",
-                "Wroughtnaut chambers a cave wall, magma islands open lava, the RLCraft edition's gorgon temples solid ground under all four corners,",
-                "and Wizardry's underground library ruins an opening into a cave)."})
+        @Config.Comment({"Predicted structures to leave out entirely, by id; '*' is a wildcard, e.g. \"iceandfire:*\". They are still found where they",
+                "already generated."})
         @Config.RequiresMcRestart
-        public String[] disabledPredictions = {"quark:archaeologist_house", "quark:NetherFossilGenerator", "mowziesmobs:MowzieWorldGenerator",
+        public String[] disabledPredictions = {};
+
+        @Config.Comment({"Predicted structures only searches that confirm all use (confirmMode PLAYER_CHOICE, \"confirm all\"), by id; '*' is a wildcard.",
+                "Every other search only finds them where they already generated. The defaults are predicted correctly but are rarely really",
+                "there, the terrain rules most of them out: in testing fewer than 1 in 5 of their predictions had the structure (archaeologist",
+                "houses need a cave at a random height, nether fossils lava below, Wroughtnaut chambers a cave wall, magma islands open lava, the",
+                "RLCraft edition's gorgon temples solid ground under all four corners, and Wizardry's underground library ruins an opening into a",
+                "cave). Confirming all generates their candidates until one is really there, or gives up after confirmMaxCandidates."})
+        @Config.RequiresMcRestart
+        public String[] confirmOnlyPredictions = {"quark:archaeologist_house", "quark:NetherFossilGenerator", "mowziesmobs:MowzieWorldGenerator",
                 "tconstruct:MagmaSlimeIslandGenerator", "iceandfire:gorgon_temple", "ebwizardry:WorldGenUndergroundLibraryRuins"};
 
         @Config.Comment({"Whether /locate and compasses confirm predictions by really generating the chunks they are decided in, before pointing",
@@ -226,6 +232,10 @@ public class RetroLocaterConfig {
 
     public static boolean isPredictionDisabled(String id) {
         return new GlobList(compat.disabledPredictions).matches(id);
+    }
+
+    public static boolean isPredictionConfirmOnly(String id) {
+        return new GlobList(compat.confirmOnlyPredictions).matches(id);
     }
 
     public static boolean isGeneratorForced(String id, String className) {

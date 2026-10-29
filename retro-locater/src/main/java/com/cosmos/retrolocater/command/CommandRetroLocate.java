@@ -109,7 +109,8 @@ public class CommandRetroLocate extends CommandBase {
         }
         sender.sendMessage(new TextComponentString(shown.size() + " structure ids known to Retro Locater in " + describe(world) + filtered(filter) + ":"));
         for (Map.Entry<String, List<String>> entry : shown) {
-            PredictionReliability reliability = entry.getValue().contains(RetroLocaterAPI.SOURCE_PREDICTED) ? Predictions.reliability(entry.getKey()) : null;
+            PredictionReliability reliability = entry.getValue().contains(RetroLocaterAPI.SOURCE_PREDICTED) || entry.getValue().contains(RetroLocaterAPI.SOURCE_CONFIRM_ALL)
+                    ? Predictions.reliability(entry.getKey()) : null;
             String detail = String.join(", ", entry.getValue()) + (reliability != null ? " (" + ReliabilityText.describe(reliability, false) + ")" : "");
             sender.sendMessage(line(entry.getKey(), detail));
         }

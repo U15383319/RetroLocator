@@ -5,6 +5,7 @@ import com.cosmos.retrolocater.RetroLocaterConfig;
 import com.cosmos.retrolocater.api.IStructureLocator;
 import com.cosmos.retrolocater.api.IStructureSource;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
+import com.cosmos.retrolocater.compat.prediction.Predictions;
 import com.cosmos.retrolocater.record.StructureRecordData;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
@@ -82,8 +83,14 @@ public final class StructureLocateHandler {
         Map<String, List<String>> ids = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         for (Map.Entry<String, IStructureLocator> entry : RetroLocaterAPI.getLocators().entrySet()) {
             try {
-                if (entry.getValue().canGenerateIn(world)) {
+                if (!entry.getValue().canGenerateIn(world)) {
+                    continue;
+                }
+                if (!Predictions.isConfirmOnly(entry.getKey())) {
                     describe(ids, entry.getKey(), PREDICTED);
+                } else if (RetroLocaterConfig.compat.confirmMode == RetroLocaterConfig.ConfirmMode.PLAYER_CHOICE) {
+                    // Only searches that confirm all use these, and only PLAYER_CHOICE has them
+                    describe(ids, entry.getKey(), RetroLocaterAPI.SOURCE_CONFIRM_ALL);
                 }
             } catch (Exception e) {
                 RetroLocater.LOGGER.warn("Locator for {} failed", entry.getKey(), e);
