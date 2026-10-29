@@ -50,3 +50,4 @@
 - Default `disabledGenerators` also lists decorations from the Aether, Atum, the Betweenlands and AbyssalCraft
 - Chocolate Quest Repoured dungeons located by kind (`cqrepoured:<dungeon>`): generated ones from CQR's own record (they are built after population, out of the generic capture's sight), the others by asking CQR's own site check for chunks that haven't generated; `chocolateQuest` option
 - Doomlike Dungeons predicted from the seed (its grid, biome exclusions and themes), rated high
+- When confirming gives up after `confirmMaxCandidates` empty predictions, /locate says so instead of looking like any prediction; `ConfirmCallback` hands API users how many predictions were ruled out

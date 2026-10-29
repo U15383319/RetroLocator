@@ -88,8 +88,9 @@ public final class RetroLocaterAPI {
     /**
      * Like {@link #locateStructure}, but when the server asks for it (compat.confirmMode), a prediction is first
      * settled by generating the chunks it is decided in, trying the next ones while the structure doesn't appear.
-     * The callback runs on the server thread, right away or a few ticks later, with the position (null if none) and
-     * its status.
+     * The callback runs on the server thread, right away or a few ticks later, with the position (null if none), its
+     * status, and how many predictions were ruled out on the way: when confirming gives up after
+     * compat.confirmMaxCandidates, the next prediction comes back still unconfirmed.
      *
      * @param owner     a later call with the same owner replaces an unfinished one, e.g. one per compass
      * @param requester who searches; their choice only counts where the server lets them choose
@@ -97,7 +98,7 @@ public final class RetroLocaterAPI {
      * @return whether chunks are being generated, i.e. the callback comes later
      */
     public static boolean locateStructureConfirmed(WorldServer world, String query, BlockPos origin, Object owner, @Nullable ICommandSender requester,
-                                                   SearchMode requested, BiConsumer<BlockPos, PredictionStatus> callback) {
+                                                   SearchMode requested, ConfirmCallback callback) {
         return PredictionConfirmer.locate(world, query, origin, owner, PredictionConfirmer.effectiveMode(requester, requested), callback);
     }
 
@@ -107,6 +108,14 @@ public final class RetroLocaterAPI {
     public static boolean locateStructureConfirmed(WorldServer world, String query, BlockPos origin, Object owner,
                                                    BiConsumer<BlockPos, PredictionStatus> callback) {
         return locateStructureConfirmed(world, query, origin, owner, null, SearchMode.DEFAULT, callback);
+    }
+
+    /**
+     * {@link #locateStructureConfirmed} without how many predictions were ruled out
+     */
+    public static boolean locateStructureConfirmed(WorldServer world, String query, BlockPos origin, Object owner, @Nullable ICommandSender requester,
+                                                   SearchMode requested, BiConsumer<BlockPos, PredictionStatus> callback) {
+        return locateStructureConfirmed(world, query, origin, owner, requester, requested, (ConfirmCallback) (position, status, ruledOut) -> callback.accept(position, status));
     }
 
     /**

@@ -217,7 +217,7 @@
 确认的过程：
 
 - 只生成必要的区块：一个区块要等它东、南、东南三个邻居都存在才会“装饰”（模组在这一步决定放不放结构），所以生成预测所在的区块和这三个邻居就够了。匠魂的岛例外：它要求周围 8 个区块都已加载，否则会推迟建岛，所以先把 3×3 都加载上，最后才让中间的区块装饰。
-- 结构出现了，就指向它真实的位置；没出现就换下一个最近的预测，最多试 `confirmMaxCandidates`（默认 8）个，还没有就照常给出下一个预测（标“可能不存在”）。
+- 结构出现了，就指向它真实的位置；没出现就换下一个最近的预测，最多试 `confirmMaxCandidates`（默认 8）个，还没有就照常给出下一个预测（标“可能不存在”），并注明“生成确认了 8 处预测位置都没有”，免得被当成普通的预测。
 - 生成分摊到多个 tick，所有查找加起来每 tick 最多 `confirmChunksPerTick`（默认 1）个区块；生成完不在玩家附近的区块会再卸载。
 - `/locate` 先回一句“正在生成预测位置附近的区块来确认，请稍候……”，确认完再给出结果；罗盘在这期间显示“正在确认预测位置……”，指针乱转。
 - **代价**：这些区块会永久生成进存档，结构、宝箱、生物（比如冰与火的龙）都会真的出现，和玩家亲自飞过去一样。装了很多模组时一个区块要几十毫秒，确认期间服务器会短暂掉 tick。实测（冰与火九头蛇洞，默认配置）：前 3 个预测没生成、第 4 个确认，大约 1 秒；独眼巨人洞第 3 个确认，同样约 1 秒。
@@ -316,7 +316,7 @@ BlockPos nearest = RetroLocaterAPI.locateStructure(worldServer, "iceandfire:Worl
 // 和 /locate 一样查找，按服务器的 confirmMode（以及玩家能选时玩家选的 SearchMode）先生成区块确认预测；
 // 回调在服务器线程上，可能立刻、也可能几个 tick 后
 RetroLocaterAPI.locateStructureConfirmed(worldServer, "iceandfire:WorldGenHydraCave", player.getPosition(), owner, player, SearchMode.CONFIRM,
-        (pos, status) -> { /* pos 为 null 表示没找到 */ });
+        (pos, status, ruledOut) -> { /* pos 为 null 表示没找到；ruledOut：途中生成确认后排除了几个预测 */ });
 boolean canChoose = RetroLocaterAPI.canChooseSearchMode(player);
 
 // 查到的位置有多确定：NOT_PREDICTED（记录或可靠来源）、UNCONFIRMED（预测，还没生成）、CONFIRMED（预测并已生成）、CONTRADICTED（预测但没生成）

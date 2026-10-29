@@ -3,6 +3,7 @@ package com.cosmos.retrolocater.compat.prediction;
 import com.cosmos.retrolocater.RetroLocater;
 import com.cosmos.retrolocater.RetroLocaterConfig;
 import com.cosmos.retrolocater.api.PredictionReliability;
+import com.cosmos.retrolocater.api.ConfirmCallback;
 import com.cosmos.retrolocater.api.PredictionStatus;
 import com.cosmos.retrolocater.api.SearchMode;
 import net.minecraft.command.ICommandSender;
@@ -23,7 +24,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.function.BiConsumer;
 
 /**
  * Optional (compat.confirmMode): settles predictions by really generating the chunks they are decided in, before
@@ -46,8 +46,7 @@ public final class PredictionConfirmer {
      * @param owner a later request with the same owner replaces this one, e.g. one per player and hand
      * @return whether chunks are being generated, so the callback comes later
      */
-    public static boolean locate(WorldServer world, String query, BlockPos origin, Object owner, SearchMode mode,
-                                 BiConsumer<BlockPos, PredictionStatus> callback) {
+    public static boolean locate(WorldServer world, String query, BlockPos origin, Object owner, SearchMode mode, ConfirmCallback callback) {
         JOBS.remove(owner);
         Job job = new Job(world, query, origin, mode, callback);
         if (job.start()) {
@@ -133,14 +132,18 @@ public final class PredictionConfirmer {
         final String query;
         final BlockPos origin;
         final SearchMode mode;
-        final BiConsumer<BlockPos, PredictionStatus> callback;
+        final ConfirmCallback callback;
         final Deque<ChunkPos> pending = new ArrayDeque<>();
         final List<ChunkPos> loadedByUs = new ArrayList<>();
         BlockPos position;
         int candidates;
+        /**
+         * Candidates whose area was generated without the structure appearing
+         */
+        int ruledOut;
         boolean done;
 
-        Job(WorldServer world, String query, BlockPos origin, SearchMode mode, BiConsumer<BlockPos, PredictionStatus> callback) {
+        Job(WorldServer world, String query, BlockPos origin, SearchMode mode, ConfirmCallback callback) {
             this.world = world;
             this.query = query;
             this.origin = origin;
@@ -203,6 +206,7 @@ public final class PredictionConfirmer {
                     BlockPos recorded = world.findNearestStructure(query, position, false);
                     finish(recorded != null ? recorded : position, PredictionStatus.CONFIRMED);
                 } else {
+                    ruledOut++;
                     start();
                 }
             }
@@ -227,7 +231,7 @@ public final class PredictionConfirmer {
             if (!done) {
                 done = true;
                 releaseChunks();
-                callback.accept(result, status);
+                callback.accept(result, status, ruledOut);
             }
         }
 

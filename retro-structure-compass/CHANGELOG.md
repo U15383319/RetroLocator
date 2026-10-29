@@ -12,7 +12,7 @@
 - The structure search also matches the derived English names
 - Names for the RLCraft edition of Ice and Fire (lightning dragon roosts and caves) and Fnar's Roguelike Dungeons
 - The list leaves out predicted structures that can't generate in the current dimension
-- With Retro Locater's confirming by generating, the compass shows it is checking while the area around a prediction is generated, then points at what really generated; where the server lets players choose, a button in the structure list picks prediction only, the server setting or confirm all, and the compass remembers it
+- With Retro Locater's confirming by generating, the compass shows it is checking while the area around a prediction is generated, then points at what really generated (or, when every prediction it checked was empty, says so and points at the next one unconfirmed); where the server lets players choose, a button in the structure list picks prediction only, the server setting or confirm all, and the compass remembers it
 - Predicted targets and list entries show how reliable the prediction is (high, medium, low or unknown, coloured), and say when another version of the mod works the same way as the tested one
 - A predicted target that stops being predicted (e.g. a myrmex hive ruled out by one that generated nearby) makes the compass move on instead of counting as confirmed
 - English and Chinese translations

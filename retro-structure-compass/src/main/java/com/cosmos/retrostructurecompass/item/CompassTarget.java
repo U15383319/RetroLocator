@@ -23,15 +23,17 @@ public final class CompassTarget {
     @Nullable
     private final PredictionReliability reliability;
     private final boolean confirming;
+    private final int ruledOut;
 
     private CompassTarget(String structure, int dimension, @Nullable BlockPos position, boolean predicted, @Nullable PredictionReliability reliability,
-                          boolean confirming) {
+                          boolean confirming, int ruledOut) {
         this.structure = structure;
         this.dimension = dimension;
         this.position = position;
         this.predicted = predicted;
         this.reliability = reliability;
         this.confirming = confirming;
+        this.ruledOut = ruledOut;
     }
 
     @Nullable
@@ -44,7 +46,7 @@ public final class CompassTarget {
         BlockPos position = tag.getBoolean("Found") ? new BlockPos(tag.getInteger("X"), 0, tag.getInteger("Z")) : null;
         PredictionReliability reliability = tag.hasKey("Reliability") ? ReliabilityCodec.fromNBT(tag.getCompoundTag("Reliability")) : null;
         return new CompassTarget(tag.getString("Structure"), tag.getInteger("Dimension"), position, tag.getBoolean("Predicted"), reliability,
-                tag.getBoolean("Confirming"));
+                tag.getBoolean("Confirming"), tag.getInteger("RuledOut"));
     }
 
     /**
@@ -54,6 +56,15 @@ public final class CompassTarget {
      */
     public static void write(ItemStack stack, String structure, int dimension, @Nullable BlockPos position, boolean predicted,
                              @Nullable PredictionReliability reliability) {
+        write(stack, structure, dimension, position, predicted, reliability, 0);
+    }
+
+    /**
+     * @param ruledOut for a predicted position, how many predictions confirming generated and found empty before
+     *                 giving up on it
+     */
+    public static void write(ItemStack stack, String structure, int dimension, @Nullable BlockPos position, boolean predicted,
+                             @Nullable PredictionReliability reliability, int ruledOut) {
         NBTTagCompound tag = new NBTTagCompound();
         tag.setString("Structure", structure);
         tag.setInteger("Dimension", dimension);
@@ -65,6 +76,9 @@ public final class CompassTarget {
         }
         if (position != null && predicted && reliability != null) {
             tag.setTag("Reliability", ReliabilityCodec.toNBT(reliability));
+        }
+        if (position != null && predicted && ruledOut > 0) {
+            tag.setInteger("RuledOut", ruledOut);
         }
         if (!stack.hasTagCompound()) {
             stack.setTagCompound(new NBTTagCompound());
@@ -79,6 +93,13 @@ public final class CompassTarget {
     public static void writeConfirming(ItemStack stack, String structure, int dimension) {
         write(stack, structure, dimension, null, false, null);
         stack.getTagCompound().getCompoundTag(TAG).setBoolean("Confirming", true);
+    }
+
+    /**
+     * For a predicted position, how many predictions confirming found empty before giving up and pointing here
+     */
+    public int getRuledOut() {
+        return ruledOut;
     }
 
     public boolean isConfirming() {

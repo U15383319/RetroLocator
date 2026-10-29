@@ -96,7 +96,7 @@ public final class LocateCommand {
         }
         // Predictions may be settled by generating their chunks first (compat.confirmMode)
         boolean later = RetroLocaterAPI.locateStructureConfirmed(server, name, sender.getPosition(), sender, sender, requested,
-                (pos, status) -> report(sender, server, name, pos, status));
+                (pos, status, ruledOut) -> report(sender, server, name, pos, status, ruledOut));
         if (later) {
             ITextComponent wait = new TextComponentString(isChinese(sender) ? "正在生成预测位置附近的区块来确认，请稍候……"
                     : "Generating the area around the predicted position to see whether it is really there...");
@@ -105,7 +105,7 @@ public final class LocateCommand {
         }
     }
 
-    private static void report(ICommandSender sender, WorldServer world, String name, @Nullable BlockPos pos, PredictionStatus status) {
+    private static void report(ICommandSender sender, WorldServer world, String name, @Nullable BlockPos pos, PredictionStatus status, int ruledOut) {
         if (pos == null) {
             ITextComponent failure = new TextComponentTranslation("commands.locate.failure", name);
             failure.getStyle().setColor(TextFormatting.RED);
@@ -118,8 +118,11 @@ public final class LocateCommand {
             boolean chinese = isChinese(sender);
             PredictionReliability reliability = RetroLocaterAPI.predictionReliability(world, name, pos);
             String tier = reliability == null ? "" : (chinese ? "；" : "; ") + ReliabilityText.describe(reliability, chinese);
-            ITextComponent note = new TextComponentString(chinese ? "（预测位置，那里还没生成，可能不存在" + tier + "）"
-                    : " (predicted, not generated yet, may not exist" + tier + ")");
+            // Confirming gave up: say so, or it reads like any prediction
+            String gaveUp = ruledOut == 0 ? "" : chinese ? "生成确认了 " + ruledOut + " 处预测位置都没有，这是下一个"
+                    : "none of the " + ruledOut + " predicted spots checked by generating them had it, this is the next one, ";
+            ITextComponent note = new TextComponentString(chinese ? "（" + gaveUp + "预测位置，那里还没生成，可能不存在" + tier + "）"
+                    : " (" + gaveUp + "predicted, not generated yet, may not exist" + tier + ")");
             note.getStyle().setColor(TextFormatting.GRAY);
             message.appendSibling(note);
         }

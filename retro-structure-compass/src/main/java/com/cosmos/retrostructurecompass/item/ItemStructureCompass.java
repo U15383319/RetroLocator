@@ -101,7 +101,7 @@ public class ItemStructureCompass extends Item {
         int dimension = world.provider.getDimension();
         // Predictions may first be settled by generating their area (Retro Locater's compat.confirmMode)
         boolean later = RetroLocaterAPI.locateStructureConfirmed(world, structure, player.getPosition(), stack, player, CompassSearchMode.get(stack),
-                (position, status) -> show(player, stack, structure, dimension, position, status, foundKey, predictedKey));
+                (position, status, ruledOut) -> show(player, stack, structure, dimension, position, status, ruledOut, foundKey, predictedKey));
         if (later) {
             CompassTarget.writeConfirming(stack, structure, dimension);
             player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.confirming", StructureNames.component(structure)), true);
@@ -109,11 +109,11 @@ public class ItemStructureCompass extends Item {
     }
 
     private static void show(EntityPlayerMP player, ItemStack stack, String structure, int dimension, @Nullable BlockPos position, PredictionStatus status,
-                             String foundKey, String predictedKey) {
+                             int ruledOut, String foundKey, String predictedKey) {
         WorldServer world = player.getServerWorld();
         boolean predicted = position != null && status == PredictionStatus.UNCONFIRMED;
         PredictionReliability reliability = predicted ? RetroLocaterAPI.predictionReliability(world, structure, position) : null;
-        CompassTarget.write(stack, structure, dimension, position, predicted, reliability);
+        CompassTarget.write(stack, structure, dimension, position, predicted, reliability, ruledOut);
         ITextComponent name = StructureNames.component(structure);
         if (position == null) {
             player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.not_found", name), true);
@@ -122,7 +122,12 @@ public class ItemStructureCompass extends Item {
             if (predicted) {
                 // Vanilla structures are predicted exactly and have no reliability
                 ITextComponent trust = reliability != null ? ReliabilityCodec.component(reliability) : new TextComponentString("");
-                player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + predictedKey, name, distance, trust), true);
+                if (ruledOut > 0) {
+                    // Confirming gave up: say so, or it reads like any prediction
+                    player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.gave_up", name, ruledOut, distance, trust), true);
+                } else {
+                    player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + predictedKey, name, distance, trust), true);
+                }
             } else {
                 player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + foundKey, name, distance), true);
             }
@@ -218,6 +223,9 @@ public class ItemStructureCompass extends Item {
             tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.target", ClientStructureNames.displayName(target.getStructure())));
             if (target.isPredicted()) {
                 tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.predicted"));
+                if (target.getRuledOut() > 0) {
+                    tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.ruled_out", target.getRuledOut()));
+                }
                 if (target.getReliability() != null) {
                     tooltip.add(ClientReliability.format(target.getReliability()));
                 }

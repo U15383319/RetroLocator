@@ -41,6 +41,9 @@ public class CompassHud {
         lines.add(ClientStructureNames.displayName(target.getStructure()));
         if (target.isPredicted()) {
             lines.add(I18n.format(Tags.MOD_ID + ".tooltip.predicted"));
+            if (target.getRuledOut() > 0) {
+                lines.add(I18n.format(Tags.MOD_ID + ".tooltip.ruled_out", target.getRuledOut()));
+            }
             if (target.getReliability() != null) {
                 lines.add(ClientReliability.format(target.getReliability()));
             }
