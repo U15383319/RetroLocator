@@ -22,6 +22,8 @@ public final class KnownStructures {
             {"mowziesmobs", "MowzieWorldGenerator", "ServerEventHandler"},
             // Roguelike Dungeons 1.8.0, and Fnar's Edition
             {"roguelike", "DungeonGenerator", "DungeonGenerator1_12"},
+            // Doomlike Dungeons builds each dungeon a chunk at a time from this generator
+            {"dldungeonsjbg", "GenerationHandler"},
             {"ebwizardry", "WorldGenWizardTower", "WorldGenObelisk", "WorldGenShrine", "WorldGenLibraryRuins", "WorldGenUndergroundLibraryRuins"},
     };
 

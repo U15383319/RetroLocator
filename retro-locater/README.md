@@ -113,6 +113,7 @@
 | 村庄里的模组组件 | 组件的注册名，如 Waystones 的 `waystones:village_waystone` | ✅ 精确 | 村庄的整个布局，包括其他模组通过 `VillagerRegistry` 加进去的组件，都由种子和群系决定，地形只影响高度。没生成的村庄按原版生成时完全相同的方式算出布局，看里面有没有这个组件；已生成的直接读。实测（Waystones 4.1.0）：生成前算出 ±1250 格内 7 个村庄传送石，生成后 7 处传送石全部对上，没有多也没有少 |
 | Electroblob's Wizardry 4.3 | `ebwizardry:WorldGenWizardTower` 等 | ✅ 预测，见下文 | 它把生成过的每个结构存在存档里，读出来后装本模组之前生成的也能找到。按模板分的 id（`ebwizardry:wizard_tower_0`……）隐藏，统一按种类 |
 | Battle Towers | `battletowers:battle_tower` | ❌ | 哪个区块离已有的塔都超过 196 格（默认）就放一座，位置完全取决于探索顺序，没法预测。读它自己的塔列表（存档里的 `BattletowerPositionsFile.txt`），装本模组之前生成的也能找到 |
+| Chocolate Quest Repoured 2.8.0B | `cqrepoured:<地牢>`，如 `cqrepoured:Castle`、`cqrepoured:Outpost` | ✅ 精确 | CQR 在区块填充之后才分批建造地牢，通用记录看不到。已生成的读它自己的地牢记录（装本模组之前生成的也有）；没生成的直接调用 CQR 自己的选址方法（`WorldDungeonGenerator#getDungeonAt`）逐个区块问，和它的 `/cqr_locate_dungeon` 一样：它按种子和区块坐标的随机数、网格、群系和配置决定，不看地形。只有“每个世界限几个”或“要等另一种地牢先生成”的地牢取决于生成顺序。实测：生成前算出 70 个区块内 18 个地牢，生成后范围内的 14 个全部在那里、种类也对 |
 | Astral Sorcery 1.10 | `astralsorcery:ancient_shrine`、`desert_shrine`、`small_shrine`、`treasure_shrine`、`small_ruin` | ❌ | 每个区块的几率取决于离最近的同类有多远，附近一个都没有时第一个合格的区块必定生成，同样取决于探索顺序。读它自己的结构记录，能分出具体种类（通用记录只能看到笼统的 `AstralWorldGenerator`），装本模组之前生成的也能找到 |
 
 - 能找未探索区域的，在 `/retrolocate structure list` 里也标 `predicted`；但它们是**精确**的，`/locate` 不加“可能不存在”，也没有可信度档位。
@@ -132,6 +133,7 @@
 | Quark | 海盗船、考古学家小屋、下界化石、地下群系（9 种，`quark:UndergroundBiomeLush` 等，也可以用 `quark:UndergroundBiomes` 找任意一种） | 海盗船、小屋、化石：掷概率、随机选一列；地下群系：每种用自己的种子选出“源点”，源点的群系对就生成，直接调用 Quark 自己的方法 |
 | Mowzie's Mobs | 铁魔像房间 `mowziesmobs:MowzieWorldGenerator`、巴拉科亚村 `mowziesmobs:ServerEventHandler` | 和原版村庄一样的网格：每格用种子选一个点，再掷概率、看群系。村庄用的是区块生成器的“填充”随机数，只支持原版主世界、超平坦和 BoP 的主世界 |
 | Roguelike Dungeons | 地牢 `roguelike:DungeonGenerator` | 网格 + 概率选出区块，然后在离它 40~100 格的地方随机试 50 个点，第一个群系合适、300 格内没有要塞的点就是预测位置。地形不合格时它会换下一个点，所以实际地牢可能离预测点最多 200 格；生成后罗盘会改指真正的位置 |
+| Doomlike Dungeons | 地牢 `dldungeonsjbg:GenerationHandler` | 按网格（格子大小由频率配置决定）每格用“种子 + 维度 + 格子”播种的随机数选一个中心区块，排除配置里的群系和出生点附近，再按中心的群系选主题，没有合适主题的不建。都不看地形，所以是精确的；地牢随着周围最多 6 个区块生成一块块建出来 |
 | Electroblob's Wizardry | 法师塔、方尖碑、神龛、图书馆遗迹、地下图书馆遗迹（`ebwizardry:WorldGenWizardTower`、`WorldGenObelisk`、`WorldGenShrine`、`WorldGenLibraryRuins`、`WorldGenUndergroundLibraryRuins`） | 每种用 Forge 的区块随机数加上自己的常数重新播种，掷一次稀有度（地上的图书馆还要森林、丛林或沼泽），选模板、旋转、镜像，然后在区块里试 10 个点。第一个点精确预测；地形（地面平不平、水多不多，地下图书馆要旁边正好有空洞）决定 10 个点里有没有合格的 |
 
 - 预测以和记录相同的 id 注册，`/locate`、罗盘取预测和记录里最近的一个；已经生成并记录下来的，直接用记录的真实位置。
@@ -140,7 +142,7 @@
 - **可信度**：每种预测都标了一个档位，表示“预测的位置上结构真的存在的比例”，也就是跟着去能不能找到（不管漏报）：
   - **高**：八成以上；**中**：四到八成；**低**：四成以下；**未知**：没有依据。
   - 档位写在代码里，依据是下面的实测，不在玩家的世界里统计。受探索顺序影响大的会注明“取决于探索方式”。
-  - 每种预测都记着实测时的模组版本（冰与火 1.9.1 和 RLCraft 版 2.2.9、Quark r1.6-179、Mowzie's Mobs 1.5.8、Roguelike Dungeons 1.8.0 和 Fnar 版 2.4.6、匠魂 1.12.2-2.13.0.183、Electroblob's Wizardry 4.3.19）。装的版本不同时**照常预测**，然后看它决定结构位置的方式变没变：
+  - 每种预测都记着实测时的模组版本（冰与火 1.9.1 和 RLCraft 版 2.2.9、Quark r1.6-179、Mowzie's Mobs 1.5.8、Roguelike Dungeons 1.8.0 和 Fnar 版 2.4.6、匠魂 1.12.2-2.13.0.183、Electroblob's Wizardry 4.3.19、Doomlike Dungeons 1.14.17）。装的版本不同时**照常预测**，然后看它决定结构位置的方式变没变：
     - 启动时读出模组里被重放的那几个方法（例如冰与火的 `WorldGenEvents.generate`），算一个“逻辑指纹”（指令、常量、跳转和模组自己的成员名的哈希，不含调试信息），和实测版本的指纹比较。
     - **相同**：版本号虽然不同，但决定方式没变，沿用实测的档位，并注明“版本与实测不同（实测于 r1.6-179，当前 r1.6-178），但逻辑相同”。实测过 Quark r1.6-178：海盗船、地下群系等的指纹都和 r1.6-179 相同。
     - **不同**（或读不出来）：可信度显示为“未知”，并注明实测版本和当前版本。
@@ -171,6 +173,7 @@
 | Quark 地下群系（各种） | 高 | 270 个预测里 265 个对上 | |
 | Mowzie 巴拉科亚村 | 高 | 2 / **2** / 0 | 14/15 |
 | Wizardry 方尖碑 | 高 | 23 / **23** / 4 | 15/15 |
+| Doomlike 地牢 | 高 | 9 / **9** / 0 | 10/10（另 5 个还没生成） |
 | Wizardry 图书馆遗迹 | 高 | 12 / **12** / 3 | 12/15 |
 | 冰与火火龙穴 | 中 | 32 / 26（另 1 个在“未知”区块） / 8 | |
 | 冰与火冰龙穴 | 高 | 2 / **2** / 0 | 12/15 |
@@ -279,7 +282,7 @@
 - `compat`
   - `recurrentComplex`（默认开，改动需重启）
   - `recurrentComplexDecorations`（默认关）
-  - `lycanitesMobs` / `wizardry` / `battleTowers` / `astralSorcery` / `villagePieces`：上文“其他模组自己的记录和规划”的各项（默认都开，改动需重启）
+  - `lycanitesMobs` / `wizardry` / `battleTowers` / `astralSorcery` / `villagePieces` / `chocolateQuest`：上文“其他模组自己的记录和规划”的各项（默认都开，改动需重启）
   - `predictStructures`：按种子预测上面那些结构（默认开，改动需重启）
   - `disabledPredictions`：不预测的结构 id，支持通配（如 `iceandfire:*`）。默认是命中率太低的五种，见上文（改动需重启）
   - `predictionSearchRadius`：预测结构的搜索半径，默认 4096 格

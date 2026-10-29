@@ -3,10 +3,12 @@ package com.cosmos.retrolocater;
 import com.cosmos.retrolocater.command.CommandRetroLocate;
 import com.cosmos.retrolocater.compat.AstralSorceryCompat;
 import com.cosmos.retrolocater.compat.BattleTowersCompat;
+import com.cosmos.retrolocater.compat.ChocolateQuestCompat;
 import com.cosmos.retrolocater.compat.LycanitesDungeonCompat;
 import com.cosmos.retrolocater.compat.RecurrentComplexCompat;
 import com.cosmos.retrolocater.compat.VillageComponentSource;
 import com.cosmos.retrolocater.compat.WizardryCompat;
+import com.cosmos.retrolocater.compat.prediction.DoomlikePrediction;
 import com.cosmos.retrolocater.compat.prediction.IceAndFirePrediction;
 import com.cosmos.retrolocater.compat.prediction.IceAndFireRLCraftPrediction;
 import com.cosmos.retrolocater.compat.prediction.KnownStructures;
@@ -53,6 +55,7 @@ public class RetroLocater {
         BattleTowersCompat.init();
         AstralSorceryCompat.init();
         VillageComponentSource.init();
+        ChocolateQuestCompat.init();
         KnownStructures.markLoadedMods();
         if (RetroLocaterConfig.compat.predictStructures) {
             if (Loader.isModLoaded("tconstruct")) {
@@ -70,6 +73,9 @@ public class RetroLocater {
             }
             if (Loader.isModLoaded("mowziesmobs")) {
                 MowziesMobsPrediction.register();
+            }
+            if (Loader.isModLoaded("dldungeonsjbg")) {
+                DoomlikePrediction.register();
             }
             if (Loader.isModLoaded("ebwizardry")) {
                 WizardryPrediction.register();
@@ -96,6 +102,7 @@ public class RetroLocater {
         MapGenReplay.clear();
         RecurrentComplexCompat.clearCaches();
         VillageComponentSource.clearCaches();
+        ChocolateQuestCompat.clearCaches();
         Predictions.clearCaches();
         PredictionConfirmer.clear();
     }

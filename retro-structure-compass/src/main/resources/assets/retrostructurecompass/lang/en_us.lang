@@ -483,3 +483,33 @@ structure.thebetweenlands:WorldGenWeedwoodPortalTree=Portal Tree
 structure.thebetweenlands:WorldGenChiromawNest=Chiromaw Matriarch Nest
 structure.thebetweenlands:WorldGenSpiritTreeStructure=Spirit Tree
 structure.thebetweenlands:WorldGenGiantTree=Giant Tree
+
+# Chocolate Quest Repoured
+structure.cqrepoured:Airship=Airship
+structure.cqrepoured:Bwmmill=Windmill
+structure.cqrepoured:Castle=Castle
+structure.cqrepoured:CastleFloating=Floating Castle
+structure.cqrepoured:CastleRuin=Castle Ruin
+structure.cqrepoured:CastleSnow=Snow Castle
+structure.cqrepoured:CastleSnowLarge=Large Snow Castle
+structure.cqrepoured:Island=Island
+structure.cqrepoured:NetherCity=Nether City
+structure.cqrepoured:NetherCityFloating=Floating Nether City
+structure.cqrepoured:NetherIsland=Nether Island
+structure.cqrepoured:Outpost=Outpost
+structure.cqrepoured:OutpostSnow=Snow Outpost
+structure.cqrepoured:RandomizedCastle=Randomized Castle
+structure.cqrepoured:RandomizedCastleSnow=Randomized Snow Castle
+structure.cqrepoured:ShipLarge=Large Ship
+structure.cqrepoured:ShipSmall=Small Ship
+structure.cqrepoured:StrongholdLinearDesert=Desert Stronghold
+structure.cqrepoured:StrongholdLinearSnow=Snow Stronghold
+structure.cqrepoured:Taverns=Tavern
+structure.cqrepoured:TheFinalPlace=The Final Place
+structure.cqrepoured:VegetatedCave=Vegetated Cave
+structure.cqrepoured:Volcano=Volcano
+structure.cqrepoured:WizardryTower=Wizard Tower
+structure.cqrepoured:botaniaisland=Botania Island
+
+# Doomlike Dungeons
+structure.dldungeonsjbg:GenerationHandler=Doomlike Dungeon

@@ -30,7 +30,7 @@ Minecraft 1.12.2 的结构罗盘：选一种结构，指针就指向离你最近
 - 没有目标、目标在其他维度、或者没找到时，指针像在下界的普通指南针一样乱转。
 - 列表里标着“仅限已探索区域”的结构是 Retro Locater 在生成时记录下来的，只能找到已经生成过的区块里的；没有这个标记的是按种子推算的，没去过的地方也能找到。
 - **结构名**：列表、物品提示、左上角和快捷栏提示都显示可读的名称。列表里名称下面的灰字是模组名和说明（“仅限已探索区域”或可信度）；按 F3+H 打开高级提示框后，每一行再多一行显示完整的结构 id，和原版物品显示 id 的方式一样。
-  - 名称来自语言文件里的 `structure.<结构 id>` 键，跟着游戏语言走。已经收录了原版、冰与火、Quark、Mowzie's Mobs、Roguelike Dungeons、匠魂、暮色森林、Ruins、Recurrent Complex、Lycanites Mobs、Electroblob's Wizardry、Battle Towers、Astral Sorcery、Waystones、AbyssalCraft、The Aether、Atum 2、YUNG's Better Mineshafts 和 The Betweenlands 自带结构的中英文名称，例如 `structure.iceandfire:WorldGenFireDragonCave=火龙洞穴`。
+  - 名称来自语言文件里的 `structure.<结构 id>` 键，跟着游戏语言走。已经收录了原版、冰与火、Quark、Mowzie's Mobs、Roguelike Dungeons、匠魂、暮色森林、Ruins、Recurrent Complex、Lycanites Mobs、Electroblob's Wizardry、Battle Towers、Astral Sorcery、Waystones、AbyssalCraft、The Aether、Atum 2、YUNG's Better Mineshafts、The Betweenlands、Chocolate Quest Repoured 和 Doomlike Dungeons 自带结构的中英文名称，例如 `structure.iceandfire:WorldGenFireDragonCave=火龙洞穴`。
   - 没有收录的结构，名称从 id 推出来：去掉 `WorldGen`、`Generator` 这类词，再按大小写拆成单词，例如 `somemod:WorldGenRuinedTower` 显示为 “Ruined Tower”。
   - 搜索框同时匹配显示的名称、推出来的英文名称、模组名和 id，所以中文界面下输入英文也能搜到。
   - **自己起名或改名**：做一个资源包，在 `assets/retrostructurecompass/lang/zh_cn.lang`（或 `en_us.lang`）里写需要的 `structure.<id>=名称` 行即可，只写要改的那几行，游戏会和自带的合并，资源包里的优先。结构 id 可以按 F3+H 后在列表里看到，或用 `/retrolocate structure list` 查到。

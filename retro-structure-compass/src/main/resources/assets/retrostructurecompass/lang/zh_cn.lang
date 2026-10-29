@@ -483,3 +483,33 @@ structure.thebetweenlands:WorldGenWeedwoodPortalTree=传送门树
 structure.thebetweenlands:WorldGenChiromawNest=翼爪兽母巢
 structure.thebetweenlands:WorldGenSpiritTreeStructure=灵树
 structure.thebetweenlands:WorldGenGiantTree=巨树
+
+# Chocolate Quest Repoured
+structure.cqrepoured:Airship=飞艇
+structure.cqrepoured:Bwmmill=风车磨坊
+structure.cqrepoured:Castle=城堡
+structure.cqrepoured:CastleFloating=浮空城堡
+structure.cqrepoured:CastleRuin=城堡废墟
+structure.cqrepoured:CastleSnow=雪地城堡
+structure.cqrepoured:CastleSnowLarge=大型雪地城堡
+structure.cqrepoured:Island=海岛
+structure.cqrepoured:NetherCity=下界城市
+structure.cqrepoured:NetherCityFloating=浮空下界城市
+structure.cqrepoured:NetherIsland=下界浮岛
+structure.cqrepoured:Outpost=前哨站
+structure.cqrepoured:OutpostSnow=雪地前哨站
+structure.cqrepoured:RandomizedCastle=随机城堡
+structure.cqrepoured:RandomizedCastleSnow=随机雪地城堡
+structure.cqrepoured:ShipLarge=大型船
+structure.cqrepoured:ShipSmall=小型船
+structure.cqrepoured:StrongholdLinearDesert=沙漠要塞
+structure.cqrepoured:StrongholdLinearSnow=雪地要塞
+structure.cqrepoured:Taverns=酒馆
+structure.cqrepoured:TheFinalPlace=最终之地
+structure.cqrepoured:VegetatedCave=植被洞穴
+structure.cqrepoured:Volcano=火山
+structure.cqrepoured:WizardryTower=法师塔
+structure.cqrepoured:botaniaisland=植物魔法浮岛
+
+# Doomlike Dungeons
+structure.dldungeonsjbg:GenerationHandler=Doomlike 地牢

@@ -48,3 +48,5 @@
 - Vanilla mineshafts too: 1.12's own search seeds with the wrong formula, so /locate Mineshaft pointed at chunks without one (also fixes mods that keep that search, such as YUNG's Better Mineshafts)
 - MapGen structures whose name already has a namespace (Atum's `atum:pyramid`) no longer get a second one
 - Default `disabledGenerators` also lists decorations from the Aether, Atum, the Betweenlands and AbyssalCraft
+- Chocolate Quest Repoured dungeons located by kind (`cqrepoured:<dungeon>`): generated ones from CQR's own record (they are built after population, out of the generic capture's sight), the others by asking CQR's own site check for chunks that haven't generated; `chocolateQuest` option
+- Doomlike Dungeons predicted from the seed (its grid, biome exclusions and themes), rated high

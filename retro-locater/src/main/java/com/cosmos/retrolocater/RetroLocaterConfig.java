@@ -141,6 +141,11 @@ public class RetroLocaterConfig {
         @Config.RequiresMcRestart
         public boolean astralSorcery = true;
 
+        @Config.Comment({"Locate Chocolate Quest Repoured dungeons by kind (cqrepoured:<dungeon>): the ones generated from CQR's own record (also",
+                "from before Retro Locater was installed), the others by asking CQR where it will put them, which only depends on the seed."})
+        @Config.RequiresMcRestart
+        public boolean chocolateQuest = true;
+
         @Config.Comment({"Locate pieces other mods add to vanilla villages (e.g. waystones:village_waystone). A village's layout follows from the seed,",
                 "so they are found exactly, also in villages that haven't generated yet."})
         @Config.RequiresMcRestart
@@ -149,7 +154,7 @@ public class RetroLocaterConfig {
         @Config.Comment({"Predict where structures of supported mods generate, from the seed and biomes, so they can be found in unexplored areas too.",
                 "Replays the mods' own placement rules: Tinkers' Construct islands, Ice and Fire structures (1.9.1), Quark pirate ships, archaeologist",
                 "houses, nether fossils and underground biomes (r1.6), Mowzie's Mobs Wroughtnaut chambers and Barakoa villages, Roguelike Dungeons,",
-                "Electroblob's Wizardry towers, obelisks, shrines and library ruins (4.3).",
+                "Electroblob's Wizardry towers, obelisks, shrines and library ruins (4.3), Doomlike Dungeons.",
                 "Some predictions are wrong (the terrain or the mod's spacing rules rule them out); they are marked and skipped once the area generates."})
         @Config.RequiresMcRestart
         public boolean predictStructures = true;
