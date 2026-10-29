@@ -54,10 +54,10 @@ Minecraft 1.12.2 的结构罗盘：选一种结构，指针就指向离你最近
 
 #### 开发环境里的测试模组
 
-`gradle.properties` 里 `use_dev_test_mods = true`（默认）时，`runClient` / `runServer` 会额外加载一批带结构的热门模组，方便直接看罗盘在模组世界里的效果：暮色森林、冰与火（RLCraft 版 2.2.9）、Quark、Recurrent Complex、Roguelike Dungeons（Fnar 版 2.4.6）、Mowzie's Mobs、匠魂、Biomes O' Plenty、Lycanites Mobs、Electroblob's Wizardry、Battle Towers、Waystones、Astral Sorcery，维度类的 The Aether、Atum 2、The Betweenlands、AbyssalCraft 和 YUNG's Better Mineshafts，以及它们的前置（LLibrary、AutoRegLib、IvToolkit、Mantle、XaeroLib、Baubles）、JEI 和 Xaero 的世界地图（方便对照结构在地图上的位置）。
+`gradle.properties` 里 `use_dev_test_mods = true`（默认）时，`runClient` / `runServer` 会额外加载一批带结构的热门模组，方便直接看罗盘在模组世界里的效果：暮色森林、冰与火（RLCraft 版 2.2.9）、Quark、Recurrent Complex、Roguelike Dungeons（Fnar 版 2.4.6）、Mowzie's Mobs、匠魂、Biomes O' Plenty、Lycanites Mobs、Electroblob's Wizardry、Battle Towers、Waystones、Astral Sorcery，维度类的 The Aether、Atum 2、The Betweenlands、AbyssalCraft 和 YUNG's Better Mineshafts，冒险包的 Chocolate Quest Repoured 和 Doomlike Dungeons，以及它们的前置（LLibrary、AutoRegLib、IvToolkit、Mantle、XaeroLib、Baubles、GeckoLib、ReachFix）、JEI 和 Xaero 的世界地图（方便对照结构在地图上的位置）。
 
 - 只影响开发环境，**不会打进罗盘的 jar**。设为 `false` 回到干净的环境。
-- 第一次运行要下载并反混淆约 450 MB 的模组，之后有缓存。
+- 第一次运行要下载并反混淆约 470 MB 的模组，之后有缓存。
 - LLibrary 和 The Betweenlands 把自己的核心模组嵌在 jar 里，开发环境不会自动解开，`unpackNestedDevMods` 任务负责把它们解出来放进运行时。
 - 暮色森林和匠魂会在日志里报几个缺失的物品模型（`trans_door`、龙钢流体），是这些版本自身的问题，不影响使用。
 - 换过测试模组后要新建世界：旧世界是用别的版本生成的，Forge 打开时会询问缺失的方块/物品。

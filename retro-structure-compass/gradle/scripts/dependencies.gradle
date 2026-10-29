@@ -85,6 +85,12 @@ dependencies {
         runtimeOnly rfg.deobf('curse.maven:the-betweenlands-243363:4479688')
         runtimeOnly rfg.deobf('curse.maven:abyssalcraft-53686:7253998')
         runtimeOnly rfg.deobf('curse.maven:bettermineshafts-389665:3247154')
+        // Adventure pack mods: Chocolate Quest Repoured 2.8.0B with the GeckoLib 3.0.31 and ReachFix 1.1.3 it needs,
+        // and Doomlike Dungeons 1.14.17
+        runtimeOnly rfg.deobf('curse.maven:cqrepoured-303422:7237428')
+        runtimeOnly rfg.deobf('curse.maven:geckolib-388172:4020277')
+        runtimeOnly rfg.deobf('curse.maven:reach-fix-556777:6327271')
+        runtimeOnly rfg.deobf('curse.maven:doomlike-dungeons-74246:8122642')
     }
 
     if (propertyBool('use_dev_test_mods')) {
