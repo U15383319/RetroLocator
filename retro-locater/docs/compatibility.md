@@ -1,0 +1,95 @@
+## Retro Locater 对各模组的兼容
+
+[← 返回 README](../README.md) · 可信度和实测数据见 [reliability.md](reliability.md) · 通用方案见 [how-it-works.md](how-it-works.md)
+
+### 通用方案下各模组能定位的结构
+
+实测（Forge 14.23.5.2860 正式环境，固定种子，预生成约 2400 个主世界区块 + 235 个暮色森林区块）：
+
+| 模组 | 能定位的 id（示例） | 来源 |
+| --- | --- | --- |
+| Twilight Forest 3.11.1021 | `hedge_maze`、`lich_tower`、`dark_tower`…（未探索区域也行）；`druid_hut*`、`TFGenHollowStump`、`TFGenMonolith` | MapGen + 模板 + 生成步骤 |
+| Ice and Fire 1.9.1 | `WorldGenFireDragonCave`、`WorldGenFireDragonRoosts`、`gorgon_temple`、`WorldGenSirenIsland` | 生成步骤 + 模板 |
+| Quark r1.6-179 | `pirate_ship`、`archaeologist_house`、`dungeon_*`、`VariedDungeons` | 模板 + 生成步骤 |
+| Recurrent Complex 1.4.8.7 | `ShrineSmallFire`、`SmallAbandonedMine`、`UndergroundCultChamber`、`MeteorSite`；暮色森林里的 `StoneMazeBig`、`StoneMazeEndChest`、`ForestBeacon` | 专门兼容（读 ReC 自己的生成记录） |
+| Roguelike Dungeons 1.8.0 | `roguelike:DungeonGenerator` | 生成步骤（大结构规则） |
+| Ruins | `ruins:RuinsMod$RuinsWorldGenerator`（笼统） | 生成步骤 |
+| Mowzie's Mobs 1.5.8 | `mowziesmobs:MowzieWorldGenerator` | 生成步骤 |
+| Tinkers' Construct 2.13.0.183 | `tconstruct:SlimeIslandGenerator` | 生成步骤（`forcedGenerators` 默认项） |
+| The Aether 1.5.4.1 | `aether_legacy:GoldDungeon`、`SilverDungeon`、`cold_aercloud`（未探索区域也行） | MapGen（重放） |
+| Atum 2 2.0.20 | `atum:pyramid`、`tomb`、`ruin`、`lighthouse`、`girafi_tomb`（未探索区域也行）；`atum:ruins/ruin*`、`atum:fossils/*`、`WorldGenAtumDungeons` | MapGen（重放）+ 模板 + 生成步骤 |
+| AbyssalCraft 1.11.3 | `AbyStronghold`、`Dreadlands_Mineshaft`、`Omothol`（未探索区域也行）；Omothol 城的建筑、杰扎哈神殿、修格斯巢穴、暗域的神龛和遗迹 | MapGen（重放）+ 模板 + 生成步骤 |
+| The Betweenlands 3.9.6 | `WorldGenSludgeWormDungeon`、`WorldGenUndergroundRuins`、`WorldGenTarPoolDungeon`、`WorldGenWightFortress`… | 生成步骤（结构和树、矿共用一串随机数，没法预测） |
+| YUNG's Better Mineshafts 2.2.1 | `bettermineshafts:Mineshaft`（替换原版矿井，`/locate Mineshaft` 也能找到；未探索区域也行） | MapGen（重放） |
+
+测试中的误判 `quark:SpeleothemGenerator`（钟乳石）和 `iceandfire:WorldGenRoostBoulder`（龙巢旁的巨石）已默认加进 `disabledGenerators`。`quark:UndergroundBiomes`（地下生物群系）保留，它也算一种有意义的地点。Ruins 用自己的结构格式，目前只能按模组笼统定位。
+
+### Recurrent Complex
+
+ReC 的结构全是两个地形事件处理器放的，通用捕获只能叫它们 `reccomplex:RCForgeEventHandler`。但 ReC 自己会在每个维度的存档里（`data/reccomplex-structuredata.dat`）记下每个生成过的结构的 id 和包围盒，本模组直接读取它：
+
+- id 为 `reccomplex:<ReC 结构名>`，例如 `/locate ShrineSmallFire`、`/locate reccomplex:SmallAbandonedMine`。
+- ReC 从安装起就在记录，所以**在装本模组之前生成的 ReC 结构也能找到**。
+- ReC 把树、蘑菇也当成“结构”生成（`BirchTree1`、`GenericTree3`……，数量占绝大多数）。只通过“生物群系装饰”或“树苗”方式生成的结构默认隐藏，可用 `compat.recurrentComplexDecorations` 打开。
+- 兼容生效时，旧的笼统 id `reccomplex:RC*EventHandler` 自动停用，已有的记录也会隐藏。
+- `reccomplex:*` 往往会返回某个很常见的小结构（比如 ReC 自带的石堆 `StonePlantBoulder`），建议写具体结构名。
+- 通过反射读取，不需要编译依赖；ReC 内部结构对不上时只会在日志里警告，然后退回通用捕获。
+
+### 其他模组自己的记录和规划
+
+下面这些模组自己会记下（或者提前规划好）结构的位置，本模组直接读取。同样通过反射，不需要编译依赖，内部结构对不上时只在日志里警告，然后退回通用记录。
+
+| 模组 | id | 未探索区域 | 说明 |
+| --- | --- | --- | --- |
+| Lycanites Mobs 2.0.8 | `lycanitesmobs:<地牢>`，如 `lycanitesmobs:lushtomb` | ✅ 精确 | 某个区块生成时附近没有地牢，Lycanites 会**立刻**在东南西北 170 个区块（约 2700 格）外各规划一个，把种类和布局存进存档，之后随着那些区块生成一块块建出来。读这份规划就能知道还没建的地牢的确切位置和种类。规划时找不到合适地牢的方向（比如海上）不会有。实测：规划在 (-185, -2665) 的繁茂古墓、下界 (-2713, 7) 的异变站，生成那片区域后都确实在那里开建 |
+| 村庄里的模组组件 | 组件的注册名，如 Waystones 的 `waystones:village_waystone` | ✅ 精确 | 村庄的整个布局，包括其他模组通过 `VillagerRegistry` 加进去的组件，都由种子和群系决定，地形只影响高度。没生成的村庄按原版生成时完全相同的方式算出布局，看里面有没有这个组件；已生成的直接读。实测（Waystones 4.1.0）：生成前算出 ±1250 格内 7 个村庄传送石，生成后 7 处传送石全部对上，没有多也没有少 |
+| Electroblob's Wizardry 4.3 | `ebwizardry:WorldGenWizardTower` 等 | ✅ 预测，见下文 | 它把生成过的每个结构存在存档里，读出来后装本模组之前生成的也能找到。按模板分的 id（`ebwizardry:wizard_tower_0`……）隐藏，统一按种类 |
+| Battle Towers | `battletowers:battle_tower` | ❌ | 哪个区块离已有的塔都超过 196 格（默认）就放一座，位置完全取决于探索顺序，没法预测。读它自己的塔列表（存档里的 `BattletowerPositionsFile.txt`），装本模组之前生成的也能找到 |
+| Chocolate Quest Repoured 2.8.0B | `cqrepoured:<地牢>`，如 `cqrepoured:Castle`、`cqrepoured:Outpost` | ✅ 精确 | CQR 在区块填充之后才分批建造地牢，通用记录看不到。已生成的读它自己的地牢记录（装本模组之前生成的也有）；没生成的直接调用 CQR 自己的选址方法（`WorldDungeonGenerator#getDungeonAt`）逐个区块问，和它的 `/cqr_locate_dungeon` 一样：它按种子和区块坐标的随机数、网格、群系和配置决定，不看地形。只有“每个世界限几个”或“要等另一种地牢先生成”的地牢取决于生成顺序。实测：生成前算出 70 个区块内 18 个地牢，生成后范围内的 14 个全部在那里、种类也对；下界里 2 座城市的位置也都对，但其中 1 座的种类从“浮空下界城市”变成了“下界城市”（CQR 选种类时会避开附近的下界要塞，看的是当时已经生成了哪些要塞，取决于生成顺序） |
+| Astral Sorcery 1.10 | `astralsorcery:ancient_shrine`、`desert_shrine`、`small_shrine`、`treasure_shrine`、`small_ruin` | ❌ | 每个区块的几率取决于离最近的同类有多远，附近一个都没有时第一个合格的区块必定生成，同样取决于探索顺序。读它自己的结构记录，能分出具体种类（通用记录只能看到笼统的 `AstralWorldGenerator`），装本模组之前生成的也能找到 |
+
+- 能找未探索区域的，在 `/retrolocate structure list` 里也标 `predicted`；但它们是**精确**的，`/locate` 不加“可能不存在”，也没有可信度档位。
+- 兼容生效时，对应的笼统 id（`lycanitesmobs:WorldGeneratorDungeon`、`battletowers:WorldGenHandler`、`astralsorcery:AstralWorldGenerator`，以及 Waystones 沙漠村庄单独的模板 `waystones:desert_village_waystone`）自动停用。
+- 配置里每项都能单独关掉（见 README 的“配置”）。
+
+### 按种子预测
+
+下面这些结构原本只能找到已生成的，现在也能在**未探索区域**找到。做法是照着模组自己的代码，在不生成地形的情况下重放它的选址判断：
+
+- Forge 在每个区块调用每个模组生成器之前，都用“世界种子 + 区块坐标”重置随机数，所以生成器在某个区块里掷出的随机数可以提前算出来；群系也能只靠种子算出来。只要模组“掷骰子 + 看群系”就能决定位置，就能预测。
+- 有些模组掷完骰子还要看地形（脚下是不是实心、那里是不是洞穴、有没有岩浆），这一步没法提前算，所以这类预测**可能不存在**，命中率见 [reliability.md](reliability.md)。
+- 支持的结构：
+
+| 模组 | 结构（id） | 怎么推算 |
+| --- | --- | --- |
+| 匠魂 | 粘液岛 `tconstruct:SlimeIslandGenerator`、岩浆岛 `tconstruct:MagmaSlimeIslandGenerator` | 抽一个种子、掷一次概率，岛的水平位置完全由这个种子决定。岩浆岛还要求起点是岩浆 |
+| 冰与火 | 火/冰龙穴、火/冰龙巢、蛇发女妖神殿、塞壬岛、独眼巨人洞、小精灵村、蚁巢、陵墓、九头蛇洞（`iceandfire:WorldGen…`、`iceandfire:MapGenPixieVillage`） | 这些都在同一个生成器里按顺序掷同一个随机数，按群系决定掷不掷。把整条链按原样重放一遍，一次得出这个区块所有结构 |
+| Quark | 海盗船、考古学家小屋、下界化石、地下群系（9 种，`quark:UndergroundBiomeLush` 等，也可以用 `quark:UndergroundBiomes` 找任意一种） | 海盗船、小屋、化石：掷概率、随机选一列；地下群系：每种用自己的种子选出“源点”，源点的群系对就生成，直接调用 Quark 自己的方法 |
+| Mowzie's Mobs | 铁魔像房间 `mowziesmobs:MowzieWorldGenerator`、巴拉科亚村 `mowziesmobs:ServerEventHandler` | 和原版村庄一样的网格：每格用种子选一个点，再掷概率、看群系。村庄用的是区块生成器的“填充”随机数，只支持原版主世界、超平坦和 BoP 的主世界 |
+| Roguelike Dungeons | 地牢 `roguelike:DungeonGenerator` | 网格 + 概率选出区块，然后在离它 40~100 格的地方随机试 50 个点，第一个群系合适、300 格内没有要塞的点就是预测位置。地形不合格时它会换下一个点，所以实际地牢可能离预测点最多 200 格；生成后罗盘会改指真正的位置 |
+| Doomlike Dungeons | 地牢 `dldungeonsjbg:GenerationHandler` | 按网格（格子大小由频率配置决定）每格用“种子 + 维度 + 格子”播种的随机数选一个中心区块，排除配置里的群系和出生点附近，再按中心的群系选主题，没有合适主题的不建。都不看地形，所以是精确的；地牢随着周围最多 6 个区块生成一块块建出来 |
+| Electroblob's Wizardry | 法师塔、方尖碑、神龛、图书馆遗迹、地下图书馆遗迹（`ebwizardry:WorldGenWizardTower`、`WorldGenObelisk`、`WorldGenShrine`、`WorldGenLibraryRuins`、`WorldGenUndergroundLibraryRuins`） | 每种用 Forge 的区块随机数加上自己的常数重新播种，掷一次稀有度（地上的图书馆还要森林、丛林或沼泽），选模板、旋转、镜像，然后在区块里试 10 个点。第一个点精确预测；地形（地面平不平、水多不多，地下图书馆要旁边正好有空洞）决定 10 个点里有没有合格的 |
+
+- 预测以和记录相同的 id 注册，`/locate`、罗盘取预测和记录里最近的一个；已经生成并记录下来的，直接用记录的真实位置。
+- **只在可能生成的维度出现**：每种预测都按模组自己的配置（开关、维度黑白名单）和群系判断这个维度能不能生成，不能的就不出现在 `/retrolocate structure list` 和罗盘列表里，`/locate` 也不去找。原版下界、末地只有一种群系，判断是准确的；其他维度（比如暮色森林）只要配置允许就会列出，因为不生成地形就没法知道那里有哪些群系。
+- **标明是预测**：`/locate` 的结果如果只是这种预测、那里还没生成，提示后面会加一句灰字“（预测位置，那里还没生成，可能不存在；可信度：高）”。这句话由服务器按玩家客户端的语言选中文或英文，所以客户端不装本模组也能看懂；控制台是英文。原版结构、MapGen 结构、已记录的结构不加。
+- **可信度**：每种预测都标了一个档位，见 [reliability.md](reliability.md)。
+- **被观察过的区块**：本模组会记下自己在场时填充过的每个区块（每个区块 1 比特）。如果预测的位置落在这样的区块里却没有记录到结构，说明模组最终没有生成它，`/locate` 会跳过。匠魂的岛要等周围 8 个区块也生成完才算数（见 [reliability.md](reliability.md)）。未探索区域、装本模组之前生成的区块不受影响。
+- **记录**：这些模组里“只放这一种结构”的生成器，放的每个方块都计入、不看大小和密度。否则小精灵村（分散的小房子）、九头蛇洞、蚁巢（大多是“泥土类”方块）会被当成装饰丢掉。只要装了对应模组就生效，和预测是否开启、这个版本能不能预测无关，所以关掉预测或者装了不支持的版本，生成过的这些结构照样找得到。
+- **只在“全部确认”时用的预测**：考古学家小屋、下界化石、铁魔像房间、岩浆岛，冰与火 RLCraft 版的蛇发女妖神殿（`iceandfire:gorgon_temple`，要求中心和四个角下面都是实心方块，实测 26 个预测一个都没建成），以及 Wizardry 的地下图书馆遗迹（要求旁边正好有洞穴，实测 36 个预测只有 5 个建成）。它们**算得准**（实测真实生成的全都预测到了），但地形会否决绝大多数预测，实测只有不到五分之一真的存在：小屋要求随机高度上正好是洞穴，化石要求下面是岩浆，铁魔像要求地下有洞穴墙壁，岩浆岛要求起点是开阔的岩浆。直接给出这些预测，玩家多半会扑空，所以它们默认放在 `confirmOnlyPredictions` 里：只有选了**全部确认**的搜索（`confirmMode` 为 `PLAYER_CHOICE`）才用这些预测，把候选位置真的生成出来，直到确认一处真的存在，或者试满 `confirmMaxCandidates` 处放弃；其他搜索（只预测、按服务器设置、`OFF` 和 `CONFIGURED` 的服务器）只找已经生成的。在 `/retrolocate structure list` 里它们标为 `predicted when confirming all`，罗盘列表里注明“选‘全部确认’时才找未探索区域”。想让它们和其他预测一样，从这个列表删掉即可；想彻底不预测，放进 `disabledPredictions`。
+- 搜索：从玩家所在区块一圈圈往外问“这里会不会生成”，找到最近的就停。每个区块只查一列的群系（不触发生成），冰与火还会先用 1/4 分辨率的群系图整片粗筛，结构所需的群系附近根本没有的区块直接跳过。实测冷启动（缓存为空）时每种结构都在 0.7 秒内找到；4096 格内一个都没有的（这个种子的丛林地下群系），整片 26 万个区块搜完用了 0.26 秒。
+
+### RLCraft 用的分支
+
+RLCraft 及其衍生整合包用的不是原版冰与火和 Roguelike Dungeons，而是两个分支，生成逻辑都重写过，所以各有一套单独的预测（按加载的是哪个自动选择）：
+
+- **I&F: RLCraft Edition 2.2.9**：生成器换成了 `StructureGenerator`，顺序全变，大多数结构**先掷骰子再看群系**，新增雷龙巢、雷龙穴，龙的种类和龙巢、龙穴的几率可以按群系名配置（通过分支自己的公开方法读取）。结构 id 也有变化：龙巢是单数的 `iceandfire:WorldGenFireDragonRoost` 等，蛇发女妖神殿只有模板 `iceandfire:gorgon_temple`。同样假设“离上一个同类够远”，以及龙穴的位置看不到天空、游荡独眼巨人不站在水里。
+- **Roguelike Dungeons – Fnar's Edition 2.4.6**（`roguelike:DungeonGenerator1_12`）：区块坐标都是 3×spawnFrequency（默认 30）的倍数的区块是候选，按区块坐标掷概率，然后在区块角落周围半个间距（默认 240 格）内试 spawnAttempts（默认 10）个点。这些点用的随机数只由世界种子决定，所以每个候选区块试的相对位置都一样。不重放离原版结构的距离检查（要跑原版的林地府邸搜索，太慢），海洋、河流里的点跳过（它的地面检查反正不会通过）。实际地牢可能离预测点最多约 480 格，确认后罗盘会改指真实位置。
+
+两个分支的实测见 [reliability.md](reliability.md#rlcraft-分支)。
+
+### 没做的
+
+冰与火雪村（它用一个**没有种子**的随机数决定生不生成，每次都不一样）；Quark 的变种地牢（替换原版地牢，原版地牢要在地下找空腔）；Ruins（按地表形状和附近已有遗迹选址）；Battle Towers、Astral Sorcery（选址取决于探索顺序，只读它们自己的记录，见上文）；Recurrent Complex（已经有它自己的生成记录，见上文）；暮色森林的结构走原版 MapGen 体系，本来就能预测。
+
+没有候选位置的结构（选址取决于探索顺序或完全看地形的）也不做“生成区块去找”：那等于替玩家跑图，代价没有上限，还会永久改变存档。

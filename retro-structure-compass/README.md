@@ -22,8 +22,8 @@ Minecraft 1.12.2 的结构罗盘：选一种结构，指针就指向离你最近
    - 服务端会重新检查权限，并以该玩家的身份执行真正的 `/tp`，所以权限、提示信息、管理员日志都和手打指令一样。
    - 高度：有天空的维度落在地表（海上落在水面，不会沉到海底）；没有天空的维度（下界）落在顶层基岩下面最高的一处“两格空气、脚下是实心方块”的位置，不会卡在基岩顶上。
 
-- **预测的目标**：有些结构的位置是按种子推算的（匠魂、冰与火、Quark、Mowzie's Mobs、Roguelike Dungeons 的结构，详见 Retro Locater 的说明），那里还没生成时，模组最后可能决定不生成。这时快捷栏提示、物品提示和左上角都会注明“预测位置，那里还没生成，可能不存在”。
-  - 同时显示这种预测的**可信度**（高 / 中 / 低 / 未知，按颜色区分），列表里预测类结构的灰字行末尾也有。模组版本和实测版本不同时显示“可信度未知”并注明两个版本（列表里行短，只写“版本与实测不同”，两个版本在物品提示和左上角看）。档位的含义和依据见 Retro Locater 的说明。
+- **预测的目标**：有些结构的位置是按种子推算的（匠魂、冰与火、Quark、Mowzie's Mobs、Roguelike Dungeons 的结构，详见 Retro Locater 的[兼容说明](../retro-locater/docs/compatibility.md)），那里还没生成时，模组最后可能决定不生成。这时快捷栏提示、物品提示和左上角都会注明“预测位置，那里还没生成，可能不存在”。
+  - 同时显示这种预测的**可信度**（高 / 中 / 低 / 未知，按颜色区分），列表里预测类结构的灰字行末尾也有。模组版本和实测版本不同时显示“可信度未知”并注明两个版本（列表里行短，只写“版本与实测不同”，两个版本在物品提示和左上角看）。档位的含义和依据见 Retro Locater 的[可信度说明](../retro-locater/docs/reliability.md)。
   - Retro Locater 开启了“生成来确认”（`confirmMode`，默认关）时，预测会先在服务器上生成那片区域确认，罗盘这期间显示“正在确认预测位置……”、指针乱转，确认后直接指向真实的结构。确认了 `confirmMaxCandidates` 处（默认 8）都没有时，会指向下一个未确认的预测，并在提示、左上角和物品提示里注明“生成确认了 8 处预测位置都没有”。
   - 服务器设为 `PLAYER_CHOICE` 时，结构列表右上角多一个按钮，在“只预测 / 按服务器设置 / 全部确认”之间切换（鼠标悬停有说明），选择记在这个罗盘上。服务器只允许管理员选时，其他玩家看不到这个按钮。命中率太低的几种预测（Retro Locater 的 `confirmOnlyPredictions`）只在选“全部确认”时使用，列表里注明“选‘全部确认’时才找未探索区域”。
   - 罗盘每 2 秒检查一次：那片区域生成后，结构真的出现了就改为“已确认”，并改指它真正的位置（Roguelike 地牢的实际位置可能离预测点上百格）；没出现（或者模组的规则已经排除了它，比如附近另一个蚁巢先生成了）就**自动改指下一个**，并提示“没有在那里生成，已改为指向下一个”。
@@ -53,14 +53,4 @@ Minecraft 1.12.2 的结构罗盘：选一种结构，指针就指向离你最近
 
 产物：`retro-structure-compass/build/libs/retrostructurecompass-<版本>.jar`。开发环境的 `runClient` / `runServer` 会自动带上 Retro Locater。
 
-#### 开发环境里的测试模组
-
-`gradle.properties` 里 `use_dev_test_mods = true`（默认）时，`runClient` / `runServer` 会额外加载一批带结构的热门模组，方便直接看罗盘在模组世界里的效果：暮色森林、冰与火（RLCraft 版 2.2.9）、Quark、Recurrent Complex、Roguelike Dungeons（Fnar 版 2.4.6）、Mowzie's Mobs、匠魂、Biomes O' Plenty、Lycanites Mobs、Electroblob's Wizardry、Battle Towers、Waystones、Astral Sorcery，维度类的 The Aether、Atum 2、The Betweenlands、AbyssalCraft 和 YUNG's Better Mineshafts，冒险包的 Chocolate Quest Repoured 和 Doomlike Dungeons，以及它们的前置（LLibrary、AutoRegLib、IvToolkit、Mantle、XaeroLib、Baubles、GeckoLib、ReachFix）、JEI 和 Xaero 的世界地图（方便对照结构在地图上的位置）。
-
-- 只影响开发环境，**不会打进罗盘的 jar**。设为 `false` 回到干净的环境。
-- 第一次运行要下载并反混淆约 470 MB 的模组，之后有缓存。
-- LLibrary 和 The Betweenlands 把自己的核心模组嵌在 jar 里，开发环境不会自动解开，`unpackNestedDevMods` 任务负责把它们解出来放进运行时。
-- 暮色森林和匠魂会在日志里报几个缺失的物品模型（`trans_door`、龙钢流体），是这些版本自身的问题，不影响使用。
-- 换过测试模组后要新建世界：旧世界是用别的版本生成的，Forge 打开时会询问缺失的方块/物品。
-- 试罗盘：新建一个开启作弊的创造世界，从 JEI 里拿“结构罗盘”，先探索一会儿再右键（记录类结构只有生成过才找得到）。
-
+开发环境会额外加载一批带结构的热门模组，方便试罗盘，见 [开发环境里的测试模组](docs/development.md)。
