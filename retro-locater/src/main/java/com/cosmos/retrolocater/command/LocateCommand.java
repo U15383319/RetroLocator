@@ -9,10 +9,13 @@ import com.cosmos.retrolocater.locate.BiomeLocator;
 import com.cosmos.retrolocater.locate.StructureLocateHandler;
 import com.cosmos.retrolocater.locate.StructureQuery;
 import com.cosmos.retrolocater.mixin.EntityPlayerMPAccessor;
+import com.cosmos.retrolocater.poi.PoiTracker;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
+import net.minecraft.entity.EntityList;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
@@ -38,6 +41,7 @@ import java.util.Locale;
  * /locate &lt;structure&gt;
  * /locate structure &lt;structure&gt; [predict|default|confirm]
  * /locate biome &lt;biome&gt;
+ * /locate poi nether_portal|spawner [mob]
  * </pre>
  * Replaces CommandLocate's behaviour through MixinCommandLocate, so the command keeps its name, permission level
  * and place in /help. Messages reuse vanilla's translation keys, so clients without this mod still see them in
@@ -45,10 +49,13 @@ import java.util.Locale;
  */
 public final class LocateCommand {
 
-    public static final String USAGE = "/locate <structure> | /locate structure <structure> [predict|default|confirm] | /locate biome <biome>";
+    public static final String USAGE = "/locate <structure> | /locate structure <structure> [predict|default|confirm] | /locate biome <biome>"
+            + " | /locate poi <nether_portal|spawner> [mob]";
 
     private static final String STRUCTURE = "structure";
     private static final String BIOME = "biome";
+    private static final String POI = "poi";
+    private static final List<String> POI_TYPES = Arrays.asList(PoiTracker.NETHER_PORTAL, PoiTracker.SPAWNER);
     private static final List<String> VANILLA_STRUCTURES = Arrays.asList("Stronghold", "Monument", "Village", "Mansion", "EndCity", "Fortress", "Temple", "Mineshaft");
 
     private LocateCommand() {
@@ -60,7 +67,9 @@ public final class LocateCommand {
             locateStructure(sender, args[1], args.length == 3 ? searchMode(args[2]) : SearchMode.DEFAULT);
         } else if (args.length == 2 && BIOME.equals(mode)) {
             locateBiome(sender, args[1]);
-        } else if (args.length == 1 && !STRUCTURE.equals(mode) && !BIOME.equals(mode)) {
+        } else if ((args.length == 2 || args.length == 3) && POI.equals(mode)) {
+            locatePoi(sender, args[1], args.length == 3 ? args[2] : null);
+        } else if (args.length == 1 && !STRUCTURE.equals(mode) && !BIOME.equals(mode) && !POI.equals(mode)) {
             locateStructure(sender, args[0], SearchMode.DEFAULT);
         } else {
             throw new WrongUsageException(USAGE);
@@ -150,6 +159,76 @@ public final class LocateCommand {
         sender.sendMessage(located(name, pos));
     }
 
+    private static void locatePoi(ICommandSender sender, String typeName, @Nullable String mob) throws CommandException {
+        World world = sender.getEntityWorld();
+        if (!(world instanceof WorldServer)) {
+            throw new CommandException("This command only works on the server");
+        }
+        boolean chinese = isChinese(sender);
+        if (!RetroLocaterConfig.poi.enabled) {
+            throw new CommandException(chinese ? "这个服务器没有开启 /locate poi" : "/locate poi is turned off on this server");
+        }
+        String type = null;
+        for (String candidate : POI_TYPES) {
+            if (StructureQuery.parse(typeName).matches(candidate)) {
+                type = candidate;
+            }
+        }
+        if (type == null || mob != null && !PoiTracker.SPAWNER.equals(type)) {
+            throw new WrongUsageException(USAGE);
+        }
+        if (mob != null && matching(mob, mobIds()).isEmpty()) {
+            throw new CommandException(chinese ? "没有叫 " + mob + " 的生物" : "Unknown mob: " + mob);
+        }
+        int radius = RetroLocaterConfig.poi.searchRadius;
+        PoiTracker.Found found = PoiTracker.findNearest((WorldServer) world, type, mob, sender.getPosition(), radius);
+        ITextComponent name = poiName(type, found != null ? found.mob : mob, chinese);
+        if (found == null) {
+            ITextComponent failure = new TextComponentString(chinese ? radius + " 格内没有找到" : "No ");
+            failure.appendSibling(name).appendText(chinese ? "（只知道装了本模组之后加载过的区域）"
+                    : " within " + radius + " blocks (only areas loaded since Retro Locater was installed are known)");
+            failure.getStyle().setColor(TextFormatting.RED);
+            sender.sendMessage(failure);
+            return;
+        }
+        BlockPos pos = found.pos;
+        String where = pos.getX() + ", " + pos.getY() + ", " + pos.getZ();
+        ITextComponent message = new TextComponentString(chinese ? "最近的" : "The nearest ");
+        message.appendSibling(name).appendText(chinese ? "在 " + where + "（" + found.distance() + " 格远）"
+                : " is at " + where + " (" + found.distance() + " blocks away)");
+        String teleport = "/tp @s " + pos.getX() + " " + pos.getY() + " " + pos.getZ();
+        message.getStyle()
+                .setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, teleport))
+                .setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponentString(teleport)));
+        sender.sendMessage(message);
+    }
+
+    /**
+     * "nether portal", "spawner" or "spawner (Blaze)", the mob in the reader's own language
+     */
+    private static ITextComponent poiName(String type, @Nullable String mob, boolean chinese) {
+        if (PoiTracker.NETHER_PORTAL.equals(type)) {
+            return new TextComponentString(chinese ? "下界传送门" : "nether portal");
+        }
+        ITextComponent name = new TextComponentString(chinese ? "刷怪笼" : "spawner");
+        String translation = mob == null ? null : EntityList.getTranslationName(new ResourceLocation(mob));
+        if (translation != null) {
+            name.appendText(chinese ? "（" : " (").appendSibling(new TextComponentTranslation("entity." + translation + ".name"))
+                    .appendText(chinese ? "）" : ")");
+        } else if (mob != null) {
+            name.appendText(chinese ? "（" + mob + "）" : " (" + mob + ")");
+        }
+        return name;
+    }
+
+    private static List<String> mobIds() {
+        List<String> ids = new ArrayList<>();
+        for (ResourceLocation id : EntityList.getEntityNameList()) {
+            ids.add(id.toString());
+        }
+        return ids;
+    }
+
     /**
      * Vanilla's success message, clickable to suggest a teleport like in later versions
      */
@@ -165,7 +244,7 @@ public final class LocateCommand {
     public static List<String> tabCompletions(ICommandSender sender, String[] args) {
         World world = sender.getEntityWorld();
         if (args.length == 1) {
-            List<String> options = new ArrayList<>(Arrays.asList(STRUCTURE, BIOME));
+            List<String> options = new ArrayList<>(Arrays.asList(STRUCTURE, BIOME, POI));
             options.addAll(structureNames(world));
             return matching(args[0], options);
         }
@@ -177,6 +256,12 @@ public final class LocateCommand {
             if (BIOME.equals(mode)) {
                 return matching(args[1], BiomeLocator.biomeIds());
             }
+            if (POI.equals(mode)) {
+                return matching(args[1], POI_TYPES);
+            }
+        }
+        if (args.length == 3 && POI.equals(args[0].toLowerCase(Locale.ROOT)) && StructureQuery.parse(args[1]).matches(PoiTracker.SPAWNER)) {
+            return matching(args[2], mobIds());
         }
         if (args.length == 3 && STRUCTURE.equals(args[0].toLowerCase(Locale.ROOT)) && RetroLocaterAPI.canChooseSearchMode(sender)) {
             List<String> modes = new ArrayList<>();

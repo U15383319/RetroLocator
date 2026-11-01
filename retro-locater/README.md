@@ -1,6 +1,6 @@
 ## Retro Locater
 
-让 Minecraft 1.12.2 原版的 `/locate` 指令也能定位**其他模组添加的结构**，并像高版本一样支持 `/locate biome` 查找群系（包括模组群系）。
+让 Minecraft 1.12.2 原版的 `/locate` 指令也能定位**其他模组添加的结构**，并像高版本一样支持 `/locate biome` 查找群系（包括模组群系），用 `/locate poi` 查找下界传送门和刷怪笼。
 
 **运行依赖**：[MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter)（测试用的是 11.18，需要带 MixinExtras 的版本）。服务端安装即可，客户端可选（装上之后单人游戏也能用）。
 
@@ -12,6 +12,8 @@
 /locate <结构名>              1.12 原有写法，等同于 structure
 /locate structure <结构名>
 /locate biome <群系名>
+/locate poi nether_portal
+/locate poi spawner [生物]
 ```
 
 - 原版结构名（`Village`、`Stronghold`……）照旧走原版逻辑；只有原版找不到时才会查询模组结构。
@@ -22,7 +24,17 @@
 - 群系还可以用显示名查，空格写成 `_`，比如 `/locate biome Sunflower_Plains`（注册名是 `minecraft:mutated_plains`）。群系分布完全由种子决定，**未探索区域也能找到**，搜索半径 `biomes.searchRadius`（默认 6400 格）。
 - 成功提示用的是原版的翻译文本，客户端不装本模组也会显示成自己的语言。点击提示会把 `/tp @s x ~ z` 填进聊天框。
 - 结果如果只是预测、那里还没生成，提示后面会加一句灰字“（预测位置，那里还没生成，可能不存在；可信度：高）”，按玩家客户端的语言显示。
-- Tab 补全会列出 `structure` / `biome`、当前维度所有已知的结构 id，以及所有已注册的群系。
+- Tab 补全会列出 `structure` / `biome` / `poi`、当前维度所有已知的结构 id，以及所有已注册的群系和生物。
+
+### 下界传送门和刷怪笼
+
+和高版本的 `/locate poi` 一样，只找**已经生成、而且装了本模组之后加载过**的区域，默认半径 256 格（`poi.searchRadius`）。
+
+- `/locate poi nether_portal`：最近的下界传送门方块，不管是玩家点燃的、还是进下界时自动生成的出口。
+- `/locate poi spawner`：最近的刷怪笼，提示里写着它刷什么。后面可以加生物，只找刷这种生物的，比如 `/locate poi spawner blaze`、`/locate poi spawner minecraft:cave_spider`。
+- 结果带高度，点击提示会把 `/tp @s x y z` 填进聊天框。
+- 装本模组之前就有的传送门和刷怪笼，在它们所在的区域下次加载时收录（检查一个区块约 0.06 毫秒）。`poi.enabled` 关掉期间的变化不会被记下。
+- 只认原版的下界传送门和刷怪笼，模组自己的传送门、刷怪笼方块不算。
 
 ### 列出能定位的结构和群系
 
@@ -93,6 +105,7 @@
   - `logCandidates`：把每个放了方块的生成步骤（数量、尺寸、密度、是否记录）打到日志里，方便调阈值
 - `biomes.searchRadius`：`/locate biome` 的搜索半径，默认 6400
 - `biomes.listRadius`：`/retrolocate biome list` 的采样半径，默认 2048
+- `poi.enabled`（默认开）/ `poi.searchRadius`（默认 256）：`/locate poi`
 - `compat`
   - `recurrentComplex`（默认开，改动需重启）
   - `recurrentComplexDecorations`（默认关）：也列出 Recurrent Complex 只作为树、蘑菇等装饰生成的“结构”

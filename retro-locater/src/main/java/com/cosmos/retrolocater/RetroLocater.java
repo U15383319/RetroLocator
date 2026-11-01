@@ -22,6 +22,7 @@ import com.cosmos.retrolocater.compat.prediction.TinkersIslandPrediction;
 import com.cosmos.retrolocater.compat.prediction.WizardryPrediction;
 import com.cosmos.retrolocater.locate.MapGenReplay;
 import com.cosmos.retrolocater.locate.MapGenStructureTracker;
+import com.cosmos.retrolocater.poi.PoiTracker;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Config;
 import net.minecraftforge.common.config.ConfigManager;
@@ -45,6 +46,7 @@ public class RetroLocater {
     public void preInit(FMLPreInitializationEvent event) {
         MinecraftForge.EVENT_BUS.register(this);
         MinecraftForge.EVENT_BUS.register(PredictionConfirmer.class);
+        MinecraftForge.EVENT_BUS.register(PoiTracker.class);
     }
 
     @Mod.EventHandler

@@ -30,6 +30,10 @@ public class RetroLocaterConfig {
     @Config.Comment("Dedicated support for mods whose structures the generic detection can only name per mod")
     public static final Compat compat = new Compat();
 
+    @Config.Comment({"/locate poi: nether portals and mob spawners, like later versions' points of interest. Only chunks that have loaded",
+            "since Retro Locater was installed are known."})
+    public static final Poi poi = new Poi();
+
     public static class General {
 
         @Config.Comment({"Structure ids that are never located or recorded. Ids in worldGenerators.disabledGenerators are hidden too.",
@@ -101,6 +105,17 @@ public class RetroLocaterConfig {
                 "since there is no general way to ask a dimension which biomes it generates."})
         @Config.RangeInt(min = 64, max = 16000)
         public int listRadius = 2048;
+
+    }
+
+    public static class Poi {
+
+        @Config.Comment("Keep track of nether portals and mob spawners for /locate poi")
+        public boolean enabled = true;
+
+        @Config.Comment("How far /locate poi searches, in blocks (later versions use 256)")
+        @Config.RangeInt(min = 16, max = 30000)
+        public int searchRadius = 256;
 
     }
 
