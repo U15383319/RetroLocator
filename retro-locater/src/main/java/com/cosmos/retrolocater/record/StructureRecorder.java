@@ -31,9 +31,6 @@ public final class StructureRecorder {
         if (RetroLocaterConfig.templates.onlyDuringWorldGen && !WorldGenCapture.isPopulating()) {
             return;
         }
-        if (!RetroLocaterConfig.templates.includeVanilla && "minecraft".equals(templateId.getNamespace())) {
-            return;
-        }
         BlockPos size = template.getSize();
         if (size.getX() <= 0 || size.getY() <= 0 || size.getZ() <= 0) {
             return;
@@ -41,7 +38,7 @@ public final class StructureRecorder {
         // Same transform Template#addBlocksToWorld applies to every block
         BlockPos first = Template.transformedBlockPos(placement, BlockPos.ORIGIN).add(pos);
         BlockPos last = Template.transformedBlockPos(placement, size.add(-1, -1, -1)).add(pos);
-        record(world, StructureQuery.toId(templateId.getNamespace(), templateId.getPath()), new StructureBoundingBox(first, last));
+        WorldGenCapture.onTemplatePlaced(world, StructureQuery.toId(templateId.getNamespace(), templateId.getPath()), new StructureBoundingBox(first, last));
     }
 
 }

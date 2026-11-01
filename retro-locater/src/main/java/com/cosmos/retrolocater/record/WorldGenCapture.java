@@ -21,7 +21,9 @@ import net.minecraftforge.fml.common.ModContainer;
 import net.minecraftforge.oredict.OreDictionary;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -38,6 +40,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Steps nest: blocks go to the innermost step, and a step too small to count as a structure on its own hands its
  * blocks to the step around it. Chunk population pushes a barrier, so blocks placed by a neighbouring chunk that
  * gets populated as a side effect are not blamed on the step that triggered it.
+ * <p>
+ * Templates placed during a step wait on it, see {@link #onTemplatePlaced}.
  */
 public final class WorldGenCapture {
 
@@ -46,6 +50,10 @@ public final class WorldGenCapture {
      * Frames across all threads, lets World#setBlockState skip the ThreadLocal when nothing is generating.
      */
     private static final AtomicInteger ACTIVE = new AtomicInteger();
+    /**
+     * Box of the last template placed on this thread, see onTemplatePlaced
+     */
+    private static final ThreadLocal<StructureBoundingBox> LAST_TEMPLATE = new ThreadLocal<>();
 
     private static final Map<IWorldGenerator, String> GENERATOR_IDS = new IdentityHashMap<>();
     private static final Map<Class<?>, String> CLASS_IDS = new ConcurrentHashMap<>();
@@ -81,6 +89,8 @@ public final class WorldGenCapture {
             if (popped.isBarrier()) {
                 return;
             }
+            // Left behind by an exception
+            popped.recordTemplates();
         }
     }
 
@@ -125,8 +135,9 @@ public final class WorldGenCapture {
 
     public static void beginFeature(Object generator, World world) {
         // Outside population it's saplings, commands, items... not world generation.
-        // Inside a disabled generator, stay disabled.
-        if (!isPopulating() || STACK.get().peek() == Frame.SKIP) {
+        // Inside a disabled generator or a MapGen structure, stay disabled.
+        Frame top = STACK.get().peek();
+        if (!isPopulating() || top == Frame.SKIP || top == Frame.MAPGEN) {
             push(Frame.SKIP);
             return;
         }
@@ -135,6 +146,58 @@ public final class WorldGenCapture {
 
     public static void endFeature() {
         finishTop();
+    }
+
+    // MapGenStructure#generateStructure, from MixinMapGenStructure
+
+    /**
+     * A MapGen structure is found by its own generator, so neither its blocks nor its templates (igloos, mansion and
+     * end city rooms, mod buildings made of many rooms) are recorded.
+     */
+    public static void beginMapGen() {
+        push(Frame.MAPGEN);
+    }
+
+    public static void endMapGen() {
+        finish(Frame.MAPGEN);
+    }
+
+    /**
+     * A template placed by a generation step waits on that step. When the step finishes:
+     * <ul>
+     * <li>recorded as a structure, and it placed two or more templates: they were its rooms or parts, only the step
+     * is recorded</li>
+     * <li>recorded, and it placed one: the template is recorded too, under its own name</li>
+     * <li>not recorded: the templates wait on the step around it, or are recorded if there is none</li>
+     * </ul>
+     * Templates placed by a MapGen structure are not recorded, nor is one laid exactly over the template placed just
+     * before it (vanilla fossils add their coal ore as a second template in the same box).
+     */
+    public static void onTemplatePlaced(World world, String id, StructureBoundingBox box) {
+        StructureBoundingBox last = LAST_TEMPLATE.get();
+        LAST_TEMPLATE.set(box);
+        if (last != null && sameBox(last, box)) {
+            return;
+        }
+        ArrayDeque<Frame> stack = STACK.get();
+        for (Frame frame : stack) {
+            if (frame == Frame.MAPGEN) {
+                return;
+            }
+            if (frame.isBarrier()) {
+                break;
+            }
+        }
+        Frame top = stack.peek();
+        if (top != null && top.isRecording(world)) {
+            top.addTemplate(id, box);
+        } else {
+            StructureRecorder.record(world, id, box);
+        }
+    }
+
+    private static boolean sameBox(StructureBoundingBox a, StructureBoundingBox b) {
+        return a.minX == b.minX && a.minY == b.minY && a.minZ == b.minZ && a.maxX == b.maxX && a.maxY == b.maxY && a.maxZ == b.maxZ;
     }
 
     public static void onSetBlockState(World world, BlockPos pos, IBlockState state) {
@@ -176,7 +239,7 @@ public final class WorldGenCapture {
 
     /**
      * Pops everything down to and including the frame (frames left behind by an exception included), then either
-     * records it or hands its blocks to the enclosing frame.
+     * records it or hands its blocks and templates to the enclosing frame.
      */
     private static void finish(Frame frame) {
         ArrayDeque<Frame> stack = STACK.get();
@@ -187,13 +250,31 @@ public final class WorldGenCapture {
         do {
             popped = stack.pop();
             ACTIVE.decrementAndGet();
+            if (popped != frame) {
+                popped.recordTemplates();
+            }
         } while (popped != frame);
-        if (frame.id == null || frame.count == 0 || frame.recordIfStructure()) {
+        if (frame.world == null) {
+            return;
+        }
+        if (frame.count > 0 && frame.recordIfStructure()) {
+            if (frame.templates != null && frame.templates.size() < 2) {
+                frame.recordTemplates();
+            }
             return;
         }
         Frame parent = stack.peek();
-        if (parent != null && parent.id != null && parent.world == frame.world) {
+        if (parent == null || !parent.isRecording(frame.world)) {
+            frame.recordTemplates();
+            return;
+        }
+        if (frame.count > 0) {
             parent.merge(frame);
+        }
+        if (frame.templates != null) {
+            for (PendingTemplate template : frame.templates) {
+                parent.addTemplate(template.id, template.box);
+            }
         }
     }
 
@@ -268,6 +349,10 @@ public final class WorldGenCapture {
          * Swallows blocks without recording them
          */
         static final Frame SKIP = new Frame(null, "");
+        /**
+         * Swallows blocks and templates, see beginMapGen
+         */
+        static final Frame MAPGEN = new Frame(null, "");
 
         /**
          * Null for barriers and skip frames
@@ -288,6 +373,10 @@ public final class WorldGenCapture {
         int count;
         int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
         int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        /**
+         * Templates placed during this step, see onTemplatePlaced
+         */
+        List<PendingTemplate> templates;
 
         Frame(World world, String id) {
             this.world = world;
@@ -296,6 +385,26 @@ public final class WorldGenCapture {
 
         boolean isBarrier() {
             return id == null;
+        }
+
+        boolean isRecording(World world) {
+            return this.world != null && this.world == world;
+        }
+
+        void addTemplate(String templateId, StructureBoundingBox box) {
+            if (templates == null) {
+                templates = new ArrayList<>(2);
+            }
+            templates.add(new PendingTemplate(templateId, box));
+        }
+
+        void recordTemplates() {
+            if (templates != null) {
+                for (PendingTemplate template : templates) {
+                    StructureRecorder.record(world, template.id, template.box);
+                }
+                templates = null;
+            }
         }
 
         void add(BlockPos pos) {
@@ -333,6 +442,18 @@ public final class WorldGenCapture {
                 StructureRecorder.record(world, id, new StructureBoundingBox(minX, minY, minZ, maxX, maxY, maxZ));
             }
             return structure;
+        }
+
+    }
+
+    private static final class PendingTemplate {
+
+        final String id;
+        final StructureBoundingBox box;
+
+        PendingTemplate(String id, StructureBoundingBox box) {
+            this.id = id;
+            this.box = box;
         }
 
     }

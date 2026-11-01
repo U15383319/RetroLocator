@@ -84,7 +84,7 @@
 
 - `general.disabledStructures`：永不定位/记录的结构 id，支持 `*` 通配。`disabledGenerators` 里的 id 也会一并隐藏。默认 `twilightforest:no_feature`（暮色森林表示“这里没有结构”的占位项）。
 - `mapGenStructures.enabled`
-- `templates.enabled` / `onlyDuringWorldGen` / `includeVanilla`
+- `templates.enabled` / `onlyDuringWorldGen`（拼成一个结构的多个模板只记录整个结构，见[工作原理](docs/how-it-works.md#通用方案)）
 - `worldGenerators`
   - `enabled`
   - `minBlocks`（默认 48）/ `minDensity`（默认 0.08）/ `largeStructureBlocks`（默认 2000，达到这个数量就不看密度）

@@ -17,8 +17,8 @@
 | Mowzie's Mobs 1.5.8 | `mowziesmobs:MowzieWorldGenerator` | 生成步骤 |
 | Tinkers' Construct 2.13.0.183 | `tconstruct:SlimeIslandGenerator` | 生成步骤（`forcedGenerators` 默认项） |
 | The Aether 1.5.4.1 | `aether_legacy:GoldDungeon`、`SilverDungeon`、`cold_aercloud`（未探索区域也行） | MapGen（重放） |
-| Atum 2 2.0.20 | `atum:pyramid`、`tomb`、`ruin`、`lighthouse`、`girafi_tomb`（未探索区域也行）；`atum:ruins/ruin*`、`atum:fossils/*`、`WorldGenAtumDungeons` | MapGen（重放）+ 模板 + 生成步骤 |
-| AbyssalCraft 1.11.3 | `AbyStronghold`、`Dreadlands_Mineshaft`、`Omothol`（未探索区域也行）；Omothol 城的建筑、杰扎哈神殿、修格斯巢穴、暗域的神龛和遗迹 | MapGen（重放）+ 模板 + 生成步骤 |
+| Atum 2 2.0.20 | `atum:pyramid`、`tomb`、`ruin`、`lighthouse`、`girafi_tomb`（未探索区域也行）；`atum:fossils/*`、`WorldGenAtumDungeons` | MapGen（重放）+ 模板 + 生成步骤 |
+| AbyssalCraft 1.11.3 | `AbyStronghold`、`Dreadlands_Mineshaft`、`Omothol`（未探索区域也行，起点就是中心的杰扎哈神殿）；Omothol 城的建筑、修格斯巢穴、暗域的神龛和遗迹 | MapGen（重放）+ 模板 + 生成步骤 |
 | The Betweenlands 3.9.6 | `WorldGenSludgeWormDungeon`、`WorldGenUndergroundRuins`、`WorldGenTarPoolDungeon`、`WorldGenWightFortress`… | 生成步骤（结构和树、矿共用一串随机数，没法预测） |
 | YUNG's Better Mineshafts 2.2.1 | `bettermineshafts:Mineshaft`（替换原版矿井，`/locate Mineshaft` 也能找到；未探索区域也行） | MapGen（重放） |
 

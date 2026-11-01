@@ -54,9 +54,6 @@ public class RetroLocaterConfig {
         @Config.Comment("Only record placements happening while a chunk is being populated (ignores structure blocks, items that spawn buildings, etc.)")
         public boolean onlyDuringWorldGen = true;
 
-        @Config.Comment("Also record templates in the minecraft namespace (igloos, mansion and end city pieces, fossils). Vanilla /locate already covers most of these.")
-        public boolean includeVanilla = false;
-
     }
 
     public static class WorldGenerators {

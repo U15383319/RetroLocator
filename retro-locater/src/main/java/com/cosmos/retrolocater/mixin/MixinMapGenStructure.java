@@ -1,6 +1,7 @@
 package com.cosmos.retrolocater.mixin;
 
 import com.cosmos.retrolocater.locate.MapGenStructureTracker;
+import com.cosmos.retrolocater.record.WorldGenCapture;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.MapGenStructure;
@@ -30,6 +31,12 @@ public abstract class MixinMapGenStructure {
     @Inject(method = "generateStructure", at = @At("HEAD"))
     private void retrolocater$track(World worldIn, Random randomIn, ChunkPos chunkCoord, CallbackInfoReturnable<Boolean> cir) {
         MapGenStructureTracker.track(worldIn, (MapGenStructure) (Object) this);
+        WorldGenCapture.beginMapGen();
+    }
+
+    @Inject(method = "generateStructure", at = @At("RETURN"))
+    private void retrolocater$endCapture(World worldIn, Random randomIn, ChunkPos chunkCoord, CallbackInfoReturnable<Boolean> cir) {
+        WorldGenCapture.endMapGen();
     }
 
 }
