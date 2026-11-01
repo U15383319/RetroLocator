@@ -60,7 +60,11 @@ public final class BiomeHomes {
         MOD_DIMENSIONS.put("thebetweenlands", "betweenlands");
         MOD_DIMENSIONS.put("atum", "atum");
         MOD_DIMENSIONS.put("aether_legacy", "AetherI");
+        MOD_DIMENSIONS.put("erebus", "EREBUS");
         FULLY_KNOWN.addAll(MOD_DIMENSIONS.values());
+        MOD_HOMES.put("traverse", OVERWORLD);
+        // NetherEx replaces the nether's biomes, with or without Nether API
+        MOD_HOMES.put("netherex", NETHER);
 
         BIOME_DIMENSIONS.put("minecraft:hell", NETHER);
         BIOME_DIMENSIONS.put("minecraft:sky", END);
@@ -83,6 +87,10 @@ public final class BiomeHomes {
             BIOME_DIMENSIONS.put("biomesoplenty:" + biome, NETHER);
         }
         BIOME_DIMENSIONS.put("iceandfire:glacier", OVERWORLD);
+        // Thaumcraft 6 only generates its magical forest; the eerie and eldritch biomes are registered but unused
+        BIOME_DIMENSIONS.put("thaumcraft:magical_forest", OVERWORLD);
+        BIOME_DIMENSIONS.put("thaumcraft:eerie", NOWHERE);
+        BIOME_DIMENSIONS.put("thaumcraft:eldritch", NOWHERE);
         // BetterNether 0.1.8 has no biomes of its own; Nether API registers them for it, in the nether
         PREFIX_DIMENSIONS.put("nether_api:betternether_", NETHER);
         // BetterEnd Forge Backport (through Nether API): the end's outer islands. Its cave biomes are underground and
