@@ -146,7 +146,7 @@ public final class Predictions {
         }
         Prediction prediction = cache.get(chunkX, chunkZ);
         if (prediction == null) {
-            prediction = registration.predictor.predict(world, chunkX, chunkZ);
+            prediction = registration.predictor.predict(world, chunkX, chunkZ).inChunk(chunkX, chunkZ);
             cache.put(chunkX, chunkZ, prediction);
         }
         return prediction;
@@ -208,7 +208,7 @@ public final class Predictions {
                     chunks++;
                     Prediction prediction = predict(id, world, originChunkX + dx, originChunkZ + dz);
                     BlockPos position = prediction.getPosition();
-                    if (position == null || isContradicted(registration, records, recorded, prediction.getAnchor())
+                    if (position == null || isContradicted(registration, records, recorded, prediction)
                             || recordedHere && isConfirmed(registration, recorded, prediction.getAnchor())) {
                         continue;
                     }
@@ -250,14 +250,14 @@ public final class Predictions {
         if (isConfirmed(registration, recorded, prediction.getAnchor())) {
             return PredictionStatus.CONFIRMED;
         }
-        return isContradicted(registration, records, recorded, prediction.getAnchor()) ? PredictionStatus.CONTRADICTED : PredictionStatus.UNCONFIRMED;
+        return isContradicted(registration, records, recorded, prediction) ? PredictionStatus.CONTRADICTED : PredictionStatus.UNCONFIRMED;
     }
 
     /**
      * The chunks to generate so that the prediction behind this position settles, in order: a chunk is decorated
      * (where mods decide on their structures) once it and its east, south and south-east neighbours exist, so the
-     * anchor chunk and those three come last. Structures that wait for all their neighbours to be loaded (settle
-     * radius 1) get the whole square around the anchor first. Null if the position isn't a prediction.
+     * chunk the structure is decided in and those three come last. Structures that wait for all their neighbours to
+     * be loaded (settle radius 1) get the whole square around it first. Null if the position isn't a prediction.
      */
     @Nullable
     public static List<ChunkPos> chunksToSettle(WorldServer world, String query, BlockPos position) {
@@ -265,8 +265,8 @@ public final class Predictions {
         if (match == null) {
             return null;
         }
-        int anchorX = match.prediction.getAnchor().getX() >> 4;
-        int anchorZ = match.prediction.getAnchor().getZ() >> 4;
+        int anchorX = match.prediction.getChunk().x;
+        int anchorZ = match.prediction.getChunk().z;
         List<ChunkPos> last = new ArrayList<>();
         for (int[] offset : new int[][]{{0, 0}, {1, 0}, {0, 1}, {1, 1}}) {
             last.add(new ChunkPos(anchorX + offset[0], anchorZ + offset[1]));
@@ -343,7 +343,8 @@ public final class Predictions {
      */
     @Nullable
     private static Prediction findPredictionAt(String id, Registration registration, WorldServer world, BlockPos position) {
-        int chunkReach = (registration.reach + 15) >> 4;
+        // Plus one chunk: positions are often in the chunk east or south of the one they are decided in
+        int chunkReach = (registration.reach + 31) >> 4;
         for (int dx = -chunkReach; dx <= chunkReach; dx++) {
             for (int dz = -chunkReach; dz <= chunkReach; dz++) {
                 Prediction prediction = predict(id, world, (position.getX() >> 4) + dx, (position.getZ() >> 4) + dz);
@@ -371,18 +372,20 @@ public final class Predictions {
      * the mod decided against it after all (its own spacing rules, terrain, a deferred structure that never got
      * built...).
      */
-    public static boolean isContradicted(Registration registration, StructureRecordData records, List<BlockPos> recorded, BlockPos anchor) {
-        return isSettled(registration, records, anchor) && !isConfirmed(registration, recorded, anchor);
+    public static boolean isContradicted(Registration registration, StructureRecordData records, List<BlockPos> recorded, Prediction prediction) {
+        return isSettled(registration, records, prediction) && !isConfirmed(registration, recorded, prediction.getAnchor());
     }
 
     /**
-     * Whether every chunk the structure waits for has generated while Retro Locater watched
+     * Whether the chunk the structure is decided in, and every chunk it waits for, has generated while Retro
+     * Locater watched
      */
-    public static boolean isSettled(Registration registration, StructureRecordData records, BlockPos anchor) {
+    public static boolean isSettled(Registration registration, StructureRecordData records, Prediction prediction) {
+        ChunkPos chunk = prediction.getChunk();
         int radius = registration.settleRadius;
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
-                if (!records.isWatched((anchor.getX() >> 4) + dx, (anchor.getZ() >> 4) + dz)) {
+                if (!records.isWatched(chunk.x + dx, chunk.z + dz)) {
                     return false;
                 }
             }

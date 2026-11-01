@@ -75,7 +75,7 @@
 
 - 选择的入口：罗盘结构列表右上角的按钮（只对能选的玩家显示，选择记在罗盘上）；`/locate structure <名字> predict|default|confirm`。服务器不是 `PLAYER_CHOICE` 时，`/locate` 的这个参数会被忽略并提示。
 - `confirmChoiceOperatorsOnly`（默认关）：开了以后只有管理员（权限等级 2，和 `/locate` 一样）能选，其他玩家按 `CONFIGURED` 搜索。
-- 结构出现了就指向它真实的位置；没出现就换下一个预测，最多试 `confirmMaxCandidates`（默认 8）个，还没有就给出下一个预测并注明“生成确认了 8 处预测位置都没有”。这些上限对所有档位都生效，玩家改不了。
+- 结构出现了就指向它真实的位置；没出现就换下一个预测，一次搜索最多确认 `confirmMaxSeconds`（默认 20 秒）、最多试 `confirmMaxCandidates`（默认 64）个，还没有就给出下一个预测并注明“生成确认了 N 处预测位置都没有”。生成每 tick 最多占用 `confirmMillisPerTick`（默认 20 毫秒，所有搜索合计，至少 1 个区块）。这些上限对所有档位都生效，玩家改不了。
 - **代价**：这些区块会永久生成进存档，结构、宝箱、生物都会真的出现，和玩家亲自飞过去一样；确认期间服务器会短暂掉 tick。具体过程见 [工作原理](docs/how-it-works.md#生成来确认的过程)。
 
 ### 配置
@@ -98,10 +98,10 @@
   - `recurrentComplexDecorations`（默认关）：也列出 Recurrent Complex 只作为树、蘑菇等装饰生成的“结构”
   - `lycanitesMobs` / `wizardry` / `battleTowers` / `astralSorcery` / `villagePieces` / `chocolateQuest`：读这些模组自己的记录和规划，见 [各模组的兼容](docs/compatibility.md#其他模组自己的记录和规划)（默认都开，改动需重启）
   - `predictStructures`：按种子预测（默认开，改动需重启）
-  - `disabledPredictions`：完全不预测的结构 id，支持通配（如 `iceandfire:*`），默认为空（改动需重启）
-  - `confirmOnlyPredictions`：只在“全部确认”时预测的结构 id，默认是命中率太低的六种，见 [各模组的兼容](docs/compatibility.md#按种子预测)（改动需重启）
+  - `disabledPredictions`：完全不预测的结构 id，支持通配（如 `iceandfire:*`），默认只有实测一次都没生成过的 RLCraft 版蛇发女妖神殿 `iceandfire:gorgon_temple`（改动需重启）
+  - `confirmOnlyPredictions`：只在“全部确认”时预测的结构 id，默认是命中率太低的五种，见 [各模组的兼容](docs/compatibility.md#按种子预测)（改动需重启）
   - `predictionSearchRadius`：预测结构的搜索半径，默认 4096 格
-  - `confirmMode`（`OFF` / `CONFIGURED` / `PLAYER_CHOICE`，默认 `OFF`）/ `confirmChoiceOperatorsOnly`（默认关）/ `confirmReliabilities`（默认 `low`）/ `confirmMaxCandidates`（默认 8）/ `confirmChunksPerTick`（默认 1）：生成来确认，见上文
+  - `confirmMode`（`OFF` / `CONFIGURED` / `PLAYER_CHOICE`，默认 `OFF`）/ `confirmChoiceOperatorsOnly`（默认关）/ `confirmReliabilities`（默认 `low`）/ `confirmMaxSeconds`（默认 20）/ `confirmMaxCandidates`（默认 64）/ `confirmMillisPerTick`（默认 20）：生成来确认，见上文
 
 > Forge 的配置文件只会给**缺失**的项写入默认值。已经生成过配置文件的旧存档，需要手动把新的默认项加进 `disabledGenerators`，或者删掉这一项让它重新生成。
 

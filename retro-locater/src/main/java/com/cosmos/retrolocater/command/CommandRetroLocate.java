@@ -187,6 +187,7 @@ public class CommandRetroLocate extends CommandBase {
         BlockPos origin = sender.getPosition();
         long start = System.nanoTime();
         List<BlockPos> predicted = new ArrayList<>();
+        Map<BlockPos, Prediction> predictions = new HashMap<>();
         List<BlockPos> unknownChunks = new ArrayList<>();
         int generated = 0;
         int chunkRadius = radius >> 4;
@@ -202,6 +203,7 @@ public class CommandRetroLocate extends CommandBase {
                     unknownChunks.add(new BlockPos(cx * 16 + 8, 0, cz * 16 + 8));
                 } else if (prediction.getAnchor() != null) {
                     predicted.add(prediction.getAnchor());
+                    predictions.put(prediction.getAnchor(), prediction);
                 }
             }
         }
@@ -218,7 +220,7 @@ public class CommandRetroLocate extends CommandBase {
         List<BlockPos> misses = unmatched(recorded, predicted, tolerance);
         int skipped = 0;
         for (BlockPos position : falsePositives) {
-            if (Predictions.isSettled(registration, records, position)) {
+            if (Predictions.isSettled(registration, records, predictions.get(position))) {
                 skipped++;
             }
         }

@@ -19,7 +19,6 @@ import javax.annotation.Nullable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -27,13 +26,17 @@ import java.util.Map;
 
 /**
  * Optional (compat.confirmMode): settles predictions by really generating the chunks they are decided in, before
- * pointing anyone there. The nearest prediction's chunks are generated, a few
- * per tick; if the structure didn't appear the next nearest is tried, up to compat.confirmMaxCandidates. This
- * generates the world just like a player flying there would, permanently.
+ * pointing anyone there. The nearest prediction's chunks are generated, as many per tick as fit in
+ * compat.confirmMillisPerTick; if the structure didn't appear the next nearest is tried, until compat.confirmMaxSeconds
+ * or compat.confirmMaxCandidates. This generates the world just like a player flying there would, permanently.
  */
 public final class PredictionConfirmer {
 
     private static final Map<Object, Job> JOBS = new LinkedHashMap<>();
+    /**
+     * How long generating one chunk (and checking the candidate) has been taking, a running average
+     */
+    private static long averageStepNanos;
 
     private PredictionConfirmer() {
     }
@@ -112,18 +115,33 @@ public final class PredictionConfirmer {
         if (event.phase != TickEvent.Phase.END || JOBS.isEmpty()) {
             return;
         }
-        int budget = Math.max(1, RetroLocaterConfig.compat.confirmChunksPerTick);
-        Iterator<Job> jobs = new ArrayList<>(JOBS.values()).iterator();
-        while (budget > 0 && jobs.hasNext()) {
-            Job job = jobs.next();
-            try {
-                budget -= job.step(budget);
-            } catch (RuntimeException e) {
-                RetroLocater.LOGGER.warn("Confirming a prediction of {} failed", job.query, e);
-                job.finish(job.position, PredictionStatus.UNCONFIRMED);
+        long deadline = System.nanoTime() + RetroLocaterConfig.compat.confirmMillisPerTick * 1_000_000L;
+        boolean generated = false;
+        // One chunk per search in turn, so searches share the tick
+        while (!JOBS.isEmpty()) {
+            for (Job job : new ArrayList<>(JOBS.values())) {
+                // Stop before a chunk that would likely run past the budget, not after it
+                long now = System.nanoTime();
+                if (generated && now + averageStepNanos > deadline) {
+                    JOBS.values().removeIf(done -> done.done);
+                    return;
+                }
+                // Finished, or replaced by a newer search of its owner during this tick
+                if (job.done || !JOBS.containsValue(job)) {
+                    continue;
+                }
+                try {
+                    job.step();
+                } catch (RuntimeException e) {
+                    RetroLocater.LOGGER.warn("Confirming a prediction of {} failed", job.query, e);
+                    job.finish(job.position, PredictionStatus.UNCONFIRMED);
+                }
+                long took = System.nanoTime() - now;
+                averageStepNanos = averageStepNanos == 0 ? took : (averageStepNanos * 7 + took) / 8;
+                generated = true;
             }
+            JOBS.values().removeIf(job -> job.done);
         }
-        JOBS.values().removeIf(job -> job.done);
     }
 
     private static final class Job {
@@ -135,6 +153,7 @@ public final class PredictionConfirmer {
         final ConfirmCallback callback;
         final Deque<ChunkPos> pending = new ArrayDeque<>();
         final List<ChunkPos> loadedByUs = new ArrayList<>();
+        final long started = System.nanoTime();
         BlockPos position;
         int candidates;
         /**
@@ -170,7 +189,8 @@ public final class PredictionConfirmer {
                 return true;
             }
             // The same candidate again means generating didn't settle it; don't loop on it
-            if (position.equals(previous) || candidates >= RetroLocaterConfig.compat.confirmMaxCandidates) {
+            if (position.equals(previous) || candidates >= RetroLocaterConfig.compat.confirmMaxCandidates
+                    || System.nanoTime() - started >= RetroLocaterConfig.compat.confirmMaxSeconds * 1_000_000_000L) {
                 finish(position, PredictionStatus.UNCONFIRMED);
                 return true;
             }
@@ -185,20 +205,16 @@ public final class PredictionConfirmer {
         }
 
         /**
-         * Generates up to budget chunks, then checks the candidate once all are there
-         *
-         * @return how many chunks were generated
+         * Generates the next chunk, then checks the candidate once all are there
          */
-        int step(int budget) {
+        void step() {
             ChunkProviderServer provider = world.getChunkProvider();
-            int generated = 0;
-            while (generated < budget && !pending.isEmpty()) {
-                ChunkPos chunk = pending.poll();
+            ChunkPos chunk = pending.poll();
+            if (chunk != null) {
                 if (provider.getLoadedChunk(chunk.x, chunk.z) == null) {
                     loadedByUs.add(chunk);
                 }
                 provider.provideChunk(chunk.x, chunk.z);
-                generated++;
             }
             if (pending.isEmpty()) {
                 PredictionStatus status = Predictions.status(world, query, position);
@@ -212,7 +228,6 @@ public final class PredictionConfirmer {
                     start();
                 }
             }
-            return generated;
         }
 
         /**

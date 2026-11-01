@@ -97,7 +97,7 @@ public final class RetroLocaterAPI {
      * settled by generating the chunks it is decided in, trying the next ones while the structure doesn't appear.
      * The callback runs on the server thread, right away or a few ticks later, with the position (null if none), its
      * status, and how many predictions were ruled out on the way: when confirming gives up after
-     * compat.confirmMaxCandidates, the next prediction comes back still unconfirmed.
+     * compat.confirmMaxSeconds or compat.confirmMaxCandidates, the next prediction comes back still unconfirmed.
      *
      * @param owner     a later call with the same owner replaces an unfinished one, e.g. one per compass
      * @param requester who searches; their choice only counts where the server lets them choose

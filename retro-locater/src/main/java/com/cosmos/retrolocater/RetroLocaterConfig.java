@@ -157,19 +157,20 @@ public class RetroLocaterConfig {
         public boolean predictStructures = true;
 
         @Config.Comment({"Predicted structures to leave out entirely, by id; '*' is a wildcard, e.g. \"iceandfire:*\". They are still found where they",
-                "already generated."})
+                "already generated. The default is the RLCraft edition's gorgon temples: in testing none of their predictions had the temple",
+                "(it needs solid ground under its centre and all four corners), so even confirming all would only generate chunks for nothing."})
         @Config.RequiresMcRestart
-        public String[] disabledPredictions = {};
+        public String[] disabledPredictions = {"iceandfire:gorgon_temple"};
 
         @Config.Comment({"Predicted structures only searches that confirm all use (confirmMode PLAYER_CHOICE, \"confirm all\"), by id; '*' is a wildcard.",
                 "Every other search only finds them where they already generated. The defaults are predicted correctly but are rarely really",
                 "there, the terrain rules most of them out: in testing fewer than 1 in 5 of their predictions had the structure (archaeologist",
-                "houses need a cave at a random height, nether fossils lava below, Wroughtnaut chambers a cave wall, magma islands open lava, the",
-                "RLCraft edition's gorgon temples solid ground under all four corners, and Wizardry's underground library ruins an opening into a",
-                "cave). Confirming all generates their candidates until one is really there, or gives up after confirmMaxCandidates."})
+                "houses need a cave at a random height, nether fossils lava below, Wroughtnaut chambers a cave wall, magma islands open lava, and",
+                "Wizardry's underground library ruins an opening into a cave). Confirming all generates their candidates until one is really",
+                "there, or gives up after confirmMaxSeconds or confirmMaxCandidates."})
         @Config.RequiresMcRestart
         public String[] confirmOnlyPredictions = {"quark:archaeologist_house", "quark:NetherFossilGenerator", "mowziesmobs:MowzieWorldGenerator",
-                "tconstruct:MagmaSlimeIslandGenerator", "iceandfire:gorgon_temple", "ebwizardry:WorldGenUndergroundLibraryRuins"};
+                "tconstruct:MagmaSlimeIslandGenerator", "ebwizardry:WorldGenUndergroundLibraryRuins"};
 
         @Config.Comment({"Whether /locate and compasses confirm predictions by really generating the chunks they are decided in, before pointing",
                 "anyone there; if the structure doesn't appear, the next nearest prediction is tried. Generated chunks stay in the world for good,",
@@ -185,13 +186,20 @@ public class RetroLocaterConfig {
         @Config.Comment("Reliabilities whose predictions are confirmed by generating in CONFIGURED searches: high, medium, low, unknown")
         public String[] confirmReliabilities = {"low"};
 
-        @Config.Comment("How many predictions one search generates before giving up and handing out the next one unconfirmed")
-        @Config.RangeInt(min = 1, max = 64)
-        public int confirmMaxCandidates = 8;
+        @Config.Comment({"How long one search keeps confirming, in seconds, before giving up and handing out the next prediction unconfirmed.",
+                "This is how long the player waits at most (a prediction already being generated is finished first)."})
+        @Config.RangeInt(min = 1, max = 300)
+        public int confirmMaxSeconds = 20;
 
-        @Config.Comment("How many chunks confirming generates per tick, for all searches together")
-        @Config.RangeInt(min = 1, max = 16)
-        public int confirmChunksPerTick = 1;
+        @Config.Comment({"How many predictions one search generates at most before giving up, whatever the time. Each takes 4 chunks (9 for Tinkers'",
+                "islands)."})
+        @Config.RangeInt(min = 1, max = 256)
+        public int confirmMaxCandidates = 64;
+
+        @Config.Comment({"How long confirming may generate chunks each tick, in milliseconds, for all searches together; at least one chunk is",
+                "generated per tick. A tick has 50 ms, a busy server has less to spare."})
+        @Config.RangeInt(min = 1, max = 50)
+        public int confirmMillisPerTick = 20;
 
         @Config.Comment("How far predicted structures are searched for, in blocks")
         @Config.RangeInt(min = 256, max = 32000)
