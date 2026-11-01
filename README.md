@@ -6,6 +6,7 @@ Minecraft 1.12.2 的结构/群系定位模组，基于 [CleanroomMC/ForgeDevEnv]
 | --- | --- | --- |
 | **Retro Locater** | [retro-locater](retro-locater) | 让 `/locate` 能找到模组结构，支持 `/locate structure` 和 `/locate biome`（含模组群系）。可以只装在服务端。 |
 | **Retro Structure Compass** | [retro-structure-compass](retro-structure-compass) | 结构罗盘：选一种结构，指针指向最近的那个。以 Retro Locater 为前置，客户端和服务端都要装。 |
+| **Retro Biome Compass** | [retro-biome-compass](retro-biome-compass) | 群系罗盘：选一种群系，指针指向最近的那片，未探索区域也行。以 Retro Locater 为前置，客户端和服务端都要装。 |
 | **Retro Loot Compass** | [retro-loot-compass](retro-loot-compass) | 战利品罗盘：指向附近你还没打开过的战利品箱，兼容 Lootr。不依赖另外两个模组，客户端和服务端都要装。 |
 
 ### 构建
@@ -13,7 +14,7 @@ Minecraft 1.12.2 的结构/群系定位模组，基于 [CleanroomMC/ForgeDevEnv]
 需要 **JDK 25** 运行 Gradle（RetroFuturaGradle 2.0.3 本身就是用 Java 25 编译的；模组代码仍以 Java 8 编译，Java 8 工具链由 Gradle 自动下载）。
 
 ```bash
-./gradlew build                                  # 三个模组都构建
+./gradlew build                                  # 所有模组都构建
 ./gradlew :retro-locater:build                   # 只构建 Retro Locater
 ./gradlew :retro-structure-compass:runClient     # 带着 Retro Locater 启动开发客户端
 ```

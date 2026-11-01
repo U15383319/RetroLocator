@@ -1,0 +1,60 @@
+package com.cosmos.retrobiomecompass.client;
+
+import com.cosmos.retrobiomecompass.RetroBiomeCompassConfig;
+import com.cosmos.retrobiomecompass.Tags;
+import com.cosmos.retrobiomecompass.item.CompassTarget;
+import com.cosmos.retrobiomecompass.item.ItemBiomeCompass;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
+
+import java.util.List;
+
+/**
+ * While a compass with a target is held: the biome's name, its coordinates and the distance to it, top left.
+ */
+@SideOnly(Side.CLIENT)
+public class CompassHud {
+
+    @SubscribeEvent
+    public void onRenderText(RenderGameOverlayEvent.Text event) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        EntityPlayerSP player = minecraft.player;
+        if (!RetroBiomeCompassConfig.client.showHud || player == null || minecraft.gameSettings.showDebugInfo) {
+            return;
+        }
+        for (EnumHand hand : EnumHand.values()) {
+            ItemStack stack = player.getHeldItem(hand);
+            CompassTarget target = stack.getItem() instanceof ItemBiomeCompass ? CompassTarget.read(stack) : null;
+            if (target != null) {
+                addLines(event.getLeft(), target, player);
+                return;
+            }
+        }
+    }
+
+    private static void addLines(List<String> lines, CompassTarget target, EntityPlayerSP player) {
+        lines.add(ClientBiomeNames.displayName(target.getBiome()));
+        BlockPos position = target.getPosition();
+        if (position == null) {
+            lines.add(I18n.format(Tags.MOD_ID + ".tooltip.not_found"));
+            return;
+        }
+        lines.add(I18n.format(Tags.MOD_ID + ".hud.position", position.getX(), position.getZ()));
+        if (target.getDimension() != player.world.provider.getDimension()) {
+            lines.add(I18n.format(Tags.MOD_ID + ".tooltip.other_dimension"));
+        } else {
+            double dx = position.getX() + 0.5 - player.posX;
+            double dz = position.getZ() + 0.5 - player.posZ;
+            lines.add(I18n.format(Tags.MOD_ID + ".hud.distance", (int) Math.sqrt(dx * dx + dz * dz)));
+        }
+    }
+
+}

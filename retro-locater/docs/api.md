@@ -21,6 +21,10 @@ RetroLocaterAPI.recordStructure(world, "mymod:castle", boundingBox);
 // 能知道还没生成的结构时（比如模组提前规划好的），让 findsUnexplored() 返回 true
 RetroLocaterAPI.registerSource(new IStructureSource() { ... });
 
+// 群系：这个维度可能有的群系（只有一种群系的维度只返回它），以及和 /locate biome 相同的查找
+List<Biome> biomes = RetroLocaterAPI.listBiomes(worldServer);
+BlockPos plains = RetroLocaterAPI.locateBiome(worldServer, Biomes.PLAINS, player.getPosition());
+
 // 查询：当前维度能定位的所有结构（id、来源、能否找到未探索区域），以及和 /locate structure 相同的查找
 List<StructureEntry> structures = RetroLocaterAPI.listStructures(worldServer);
 BlockPos nearest = RetroLocaterAPI.locateStructure(worldServer, "iceandfire:WorldGenFireDragonCave", player.getPosition());

@@ -1,0 +1,12 @@
+# Changelog
+
+## [1.0.0]
+
+### Added
+- Biome Compass item: right-click to choose a biome, the needle points to the nearest place with it, found from the seed by Retro Locater's /locate biome, unexplored areas and modded biomes included, within its `biomes.searchRadius`
+- Biome list with search (by name, the biome's own English name, registry name or mod), sorting by name or mod (remembered in `client.sortByMod`), each row showing the biome's mod and climate; with advanced tooltips (F3+H) also its registry name
+- Single-biome dimensions (the nether, the end) list only their biome; `biomeBlacklist` hides biomes from the list and the search
+- Target, coordinates and distance in the tooltip and in the top left corner while held (`client.showHud`)
+- Teleport button for players allowed to use /tp, landing on the surface or, without a sky, in the highest air pocket below the roof
+- Chinese names for vanilla biomes (`biome.<registry name>` lang keys, which resource packs can add for other biomes); other biomes show their own name with missing spaces put back
+- Recipe after Nature's Compass, with leaves instead of logs so the two don't clash

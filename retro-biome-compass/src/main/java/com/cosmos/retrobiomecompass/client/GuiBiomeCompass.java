@@ -1,0 +1,274 @@
+package com.cosmos.retrobiomecompass.client;
+
+import com.cosmos.retrobiomecompass.BiomeNames;
+import com.cosmos.retrobiomecompass.RetroBiomeCompass;
+import com.cosmos.retrobiomecompass.RetroBiomeCompassConfig;
+import com.cosmos.retrobiomecompass.Tags;
+import com.cosmos.retrobiomecompass.item.CompassTarget;
+import com.cosmos.retrobiomecompass.item.ItemBiomeCompass;
+import com.cosmos.retrobiomecompass.network.MessageLocate;
+import com.cosmos.retrobiomecompass.network.MessageTeleport;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.GuiSlot;
+import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.biome.Biome;
+import net.minecraftforge.common.config.Config;
+import net.minecraftforge.common.config.ConfigManager;
+import net.minecraftforge.fml.common.Loader;
+import net.minecraftforge.fml.common.ModContainer;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
+import org.lwjgl.input.Keyboard;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Pick the biome the compass should point to. Each row shows the biome's mod and climate, like Nature's Compass.
+ */
+public class GuiBiomeCompass extends GuiScreen {
+
+    private static final int LOCATE = 0;
+    private static final int TELEPORT = 1;
+    private static final int SORT = 2;
+    private static final int CANCEL = 3;
+
+    private final EnumHand hand;
+    private final List<Row> rows = new ArrayList<>();
+    private final List<Row> shown = new ArrayList<>();
+    private boolean sortByMod;
+    private int selected = -1;
+
+    private GuiTextField search;
+    private RowList list;
+    private GuiButton locateButton;
+    private GuiButton sortButton;
+
+    public GuiBiomeCompass(EnumHand hand, List<String> biomes) {
+        this.hand = hand;
+        sortByMod = RetroBiomeCompassConfig.client.sortByMod;
+        for (String id : biomes) {
+            rows.add(new Row(id));
+        }
+    }
+
+    @Override
+    public void initGui() {
+        Keyboard.enableRepeatEvents(true);
+        String text = search != null ? search.getText() : "";
+        search = new GuiTextField(0, fontRenderer, width / 2 - 150, 22, 300, 18);
+        search.setText(text);
+        search.setFocused(true);
+        // With advanced tooltips (F3+H) each row gets a third line for the biome's registry name
+        list = new RowList(mc, width, height, 46, height - 36, mc.gameSettings.advancedItemTooltips ? 32 : 22);
+        buttonList.clear();
+        locateButton = addButton(new GuiButton(LOCATE, 0, height - 28, 0, 20, I18n.format(Tags.MOD_ID + ".gui.locate")));
+        // Ops only, like /tp. Goes to where the compass already points
+        if (ItemBiomeCompass.canTeleport(mc.player)) {
+            GuiButton teleportButton = addButton(new GuiButton(TELEPORT, 0, height - 28, 0, 20, I18n.format(Tags.MOD_ID + ".gui.teleport")));
+            teleportButton.enabled = hasTargetHere();
+        }
+        sortButton = addButton(new GuiButton(SORT, 0, height - 28, 0, 20, ""));
+        addButton(new GuiButton(CANCEL, 0, height - 28, 0, 20, I18n.format("gui.cancel")));
+        // Spread the buttons over the 308 pixels the list is wide
+        int buttonWidth = (308 - 4 * (buttonList.size() - 1)) / buttonList.size();
+        for (int i = 0; i < buttonList.size(); i++) {
+            buttonList.get(i).x = width / 2 - 154 + i * (buttonWidth + 4);
+            buttonList.get(i).width = buttonWidth;
+        }
+        refresh();
+    }
+
+    @Override
+    public void onGuiClosed() {
+        Keyboard.enableRepeatEvents(false);
+    }
+
+    @Override
+    public void updateScreen() {
+        search.updateCursorCounter();
+    }
+
+    @Override
+    protected void keyTyped(char typedChar, int keyCode) throws IOException {
+        if ((keyCode == Keyboard.KEY_RETURN || keyCode == Keyboard.KEY_NUMPADENTER) && selected >= 0) {
+            locate(shown.get(selected));
+        } else if (search.textboxKeyTyped(typedChar, keyCode)) {
+            refresh();
+        } else {
+            super.keyTyped(typedChar, keyCode);
+        }
+    }
+
+    @Override
+    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        super.mouseClicked(mouseX, mouseY, mouseButton);
+        search.mouseClicked(mouseX, mouseY, mouseButton);
+    }
+
+    @Override
+    public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        list.handleMouseInput();
+    }
+
+    @Override
+    protected void actionPerformed(GuiButton button) {
+        if (button.id == LOCATE && selected >= 0) {
+            locate(shown.get(selected));
+        } else if (button.id == TELEPORT) {
+            RetroBiomeCompass.NETWORK.sendToServer(new MessageTeleport(hand));
+            mc.displayGuiScreen(null);
+        } else if (button.id == SORT) {
+            sortByMod = !sortByMod;
+            // Kept for the next time the list opens, also after a restart
+            RetroBiomeCompassConfig.client.sortByMod = sortByMod;
+            ConfigManager.sync(Tags.MOD_ID, Config.Type.INSTANCE);
+            refresh();
+        } else if (button.id == CANCEL) {
+            mc.displayGuiScreen(null);
+        }
+    }
+
+    @Override
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        list.drawScreen(mouseX, mouseY, partialTicks);
+        drawCenteredString(fontRenderer, I18n.format(Tags.MOD_ID + ".gui.title"), width / 2, 8, 0xFFFFFF);
+        search.drawTextBox();
+        if (search.getText().isEmpty() && !search.isFocused()) {
+            drawString(fontRenderer, I18n.format(Tags.MOD_ID + ".gui.search"), width / 2 - 146, 27, 0x808080);
+        }
+        if (shown.isEmpty()) {
+            String key = rows.isEmpty() ? ".gui.empty" : ".gui.no_match";
+            drawCenteredString(fontRenderer, I18n.format(Tags.MOD_ID + key), width / 2, height / 2 - 4, 0xA0A0A0);
+        }
+        super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+
+    @Override
+    public boolean doesGuiPauseGame() {
+        return false;
+    }
+
+    private void refresh() {
+        Row previous = selected >= 0 && selected < shown.size() ? shown.get(selected) : null;
+        String filter = search.getText().trim().toLowerCase(Locale.ROOT);
+        shown.clear();
+        for (Row row : rows) {
+            if (filter.isEmpty() || row.name.toLowerCase(Locale.ROOT).contains(filter) || row.ownName.toLowerCase(Locale.ROOT).contains(filter)
+                    || row.id.toLowerCase(Locale.ROOT).contains(filter) || row.modName.toLowerCase(Locale.ROOT).contains(filter)) {
+                shown.add(row);
+            }
+        }
+        Comparator<Row> byName = Comparator.comparing((Row row) -> row.name, String.CASE_INSENSITIVE_ORDER);
+        shown.sort(sortByMod ? Comparator.comparing((Row row) -> row.modName, String.CASE_INSENSITIVE_ORDER).thenComparing(byName) : byName);
+        selected = shown.indexOf(previous);
+        sortButton.displayString = I18n.format(Tags.MOD_ID + (sortByMod ? ".gui.sort.mod" : ".gui.sort.name"));
+        locateButton.enabled = selected >= 0;
+    }
+
+    private boolean hasTargetHere() {
+        CompassTarget target = CompassTarget.read(mc.player.getHeldItem(hand));
+        return target != null && target.getPosition() != null && target.getDimension() == mc.player.world.provider.getDimension();
+    }
+
+    private void locate(Row row) {
+        RetroBiomeCompass.NETWORK.sendToServer(new MessageLocate(hand, row.id));
+        mc.displayGuiScreen(null);
+    }
+
+    private static final class Row {
+
+        final String id;
+        final String name;
+        /**
+         * The biome's own English name, searchable too when the list is in another language
+         */
+        final String ownName;
+        final String modName;
+        final String climate;
+
+        Row(String id) {
+            this.id = id;
+            name = ClientBiomeNames.displayName(id);
+            ownName = BiomeNames.ownName(id);
+            String namespace = BiomeNames.namespace(id);
+            ModContainer mod = Loader.instance().getIndexedModList().get(namespace);
+            modName = mod != null ? mod.getName() : namespace;
+            climate = climateOf(ForgeRegistries.BIOMES.getValue(new ResourceLocation(id)));
+        }
+
+        /**
+         * "Medium · Rain": the biome's temperature category and what falls there
+         */
+        private static String climateOf(Biome biome) {
+            if (biome == null) {
+                return "";
+            }
+            String temperature = I18n.format(Tags.MOD_ID + ".gui.climate." + biome.getTempCategory().name().toLowerCase(Locale.ROOT));
+            String precipitation = I18n.format(Tags.MOD_ID + (biome.getEnableSnow() ? ".gui.snow" : biome.canRain() ? ".gui.rain" : ".gui.dry"));
+            return temperature + " · " + precipitation;
+        }
+
+    }
+
+    private class RowList extends GuiSlot {
+
+        RowList(Minecraft minecraft, int width, int height, int top, int bottom, int slotHeight) {
+            super(minecraft, width, height, top, bottom, slotHeight);
+        }
+
+        @Override
+        protected int getSize() {
+            return shown.size();
+        }
+
+        @Override
+        protected void elementClicked(int slotIndex, boolean isDoubleClick, int mouseX, int mouseY) {
+            selected = slotIndex;
+            locateButton.enabled = true;
+            if (isDoubleClick) {
+                locate(shown.get(slotIndex));
+            }
+        }
+
+        @Override
+        protected boolean isSelected(int slotIndex) {
+            return slotIndex == selected;
+        }
+
+        @Override
+        protected void drawBackground() {
+        }
+
+        @Override
+        protected void drawSlot(int slotIndex, int x, int y, int height, int mouseX, int mouseY, float partialTicks) {
+            Row row = shown.get(slotIndex);
+            fontRenderer.drawString(row.name, x + 2, y + 1, 0xFFFFFF);
+            String detail = row.climate.isEmpty() ? row.modName : row.modName + "  " + row.climate;
+            fontRenderer.drawString(fontRenderer.trimStringToWidth(detail, getListWidth() - 8), x + 2, y + 11, 0x909090);
+            if (mc.gameSettings.advancedItemTooltips) {
+                fontRenderer.drawString(row.id, x + 2, y + 21, 0x606060);
+            }
+        }
+
+        @Override
+        public int getListWidth() {
+            return 300;
+        }
+
+        @Override
+        protected int getScrollBarX() {
+            return width / 2 + 156;
+        }
+
+    }
+
+}

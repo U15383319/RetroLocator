@@ -1,14 +1,21 @@
 package com.cosmos.retrolocater.api;
 
+import com.cosmos.retrolocater.RetroLocaterConfig;
 import com.cosmos.retrolocater.compat.prediction.PredictionConfirmer;
 import com.cosmos.retrolocater.compat.prediction.Predictions;
+import com.cosmos.retrolocater.locate.BiomeLocator;
 import com.cosmos.retrolocater.locate.StructureLocateHandler;
 import com.cosmos.retrolocater.record.StructureRecorder;
 import net.minecraft.command.ICommandSender;
+import net.minecraft.init.Biomes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.BiomeProvider;
+import net.minecraft.world.biome.BiomeProviderSingle;
 import net.minecraft.world.gen.structure.StructureBoundingBox;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -90,6 +97,37 @@ public final class RetroLocaterAPI {
     @Nullable
     public static BlockPos locateStructure(WorldServer world, String query, BlockPos origin) {
         return world.findNearestStructure(query, origin, false);
+    }
+
+    /**
+     * The biomes that can be in this dimension as far as can be told cheaply: the one biome of a single-biome
+     * dimension (the nether, the end), otherwise every registered biome but those single-biome dimensions' own
+     * (vanilla's hell, sky and void). There is no general way to ask a dimension which biomes it generates.
+     */
+    public static List<Biome> listBiomes(WorldServer world) {
+        BiomeProvider provider = world.getBiomeProvider();
+        if (provider instanceof BiomeProviderSingle) {
+            return Collections.singletonList(provider.getBiome(BlockPos.ORIGIN));
+        }
+        List<Biome> biomes = new ArrayList<>();
+        for (Biome biome : ForgeRegistries.BIOMES.getValuesCollection()) {
+            if (biome != Biomes.HELL && biome != Biomes.SKY && biome != Biomes.VOID) {
+                biomes.add(biome);
+            }
+        }
+        return biomes;
+    }
+
+    /**
+     * The nearest block of a biome, exactly like /locate biome: from the seed, so unexplored areas too, within
+     * biomes.searchRadius. Runs on the calling thread; when the biome isn't anywhere in the radius it takes about a
+     * second.
+     *
+     * @return a position (its y is not meaningful), or null if there is none within the radius
+     */
+    @Nullable
+    public static BlockPos locateBiome(WorldServer world, Biome biome, BlockPos origin) {
+        return BiomeLocator.locate(world, Collections.singletonList(biome), origin, RetroLocaterConfig.biomes.searchRadius);
     }
 
     /**

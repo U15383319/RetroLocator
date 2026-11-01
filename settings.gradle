@@ -27,3 +27,4 @@ rootProject.name = rootProject.projectDir.getName()
 include 'retro-locater'
 include 'retro-structure-compass'
 include 'retro-loot-compass'
+include 'retro-biome-compass'
