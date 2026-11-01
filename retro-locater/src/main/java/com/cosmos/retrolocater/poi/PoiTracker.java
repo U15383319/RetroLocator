@@ -17,22 +17,64 @@ import net.minecraft.world.chunk.storage.ExtendedBlockStorage;
 import net.minecraftforge.event.world.ChunkDataEvent;
 import net.minecraftforge.event.world.ChunkEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * Keeps {@link PoiIndex} up to date and answers /locate poi: nether portals and mob spawners in chunks that
- * have loaded since Retro Locater was installed.
+ * Keeps {@link PoiIndex} up to date and answers /locate poi: nether portals, mob spawners and Future MC's bee nests
+ * and beehives in chunks that have loaded since Retro Locater was installed.
  */
 public final class PoiTracker {
 
     public static final String NETHER_PORTAL = "minecraft:nether_portal";
     public static final String SPAWNER = "minecraft:spawner";
+    public static final String BEE_NEST = "futuremc:bee_nest";
+    public static final String BEEHIVE = "futuremc:beehive";
+
+    /**
+     * Blocks with a tile entity that are points of interest, and their type; filled once blocks are registered
+     */
+    @Nullable
+    private static Map<Block, String> tileEntityTypes;
 
     private PoiTracker() {
+    }
+
+    private static Map<Block, String> tileEntityTypes() {
+        if (tileEntityTypes == null) {
+            Map<Block, String> types = new IdentityHashMap<>();
+            types.put(Blocks.MOB_SPAWNER, SPAWNER);
+            // Future MC's bee nests and beehives are both its BeeHiveBlock with a BeeHiveTile
+            for (String id : new String[]{BEE_NEST, BEEHIVE}) {
+                ResourceLocation name = new ResourceLocation(id);
+                if (ForgeRegistries.BLOCKS.containsKey(name)) {
+                    types.put(ForgeRegistries.BLOCKS.getValue(name), id);
+                }
+            }
+            tileEntityTypes = types;
+        }
+        return tileEntityTypes;
+    }
+
+    /**
+     * The types /locate poi can find with the mods that are installed
+     */
+    public static List<String> availableTypes() {
+        List<String> types = new ArrayList<>();
+        types.add(NETHER_PORTAL);
+        for (String type : tileEntityTypes().values()) {
+            if (!types.contains(type)) {
+                types.add(type);
+            }
+        }
+        return types;
     }
 
     /**
@@ -46,25 +88,27 @@ public final class PoiTracker {
         }
         Block before = previous.getBlock();
         Block after = state.getBlock();
-        if (before == after || !isTracked(before) && !isTracked(after)) {
+        if (before == after) {
+            return;
+        }
+        Map<Block, String> types = tileEntityTypes();
+        String typeBefore = types.get(before);
+        String typeAfter = types.get(after);
+        if (before != Blocks.PORTAL && after != Blocks.PORTAL && typeBefore == null && typeAfter == null) {
             return;
         }
         PoiIndex index = PoiIndex.get(chunk.getWorld());
         if (before == Blocks.PORTAL) {
             index.removePortal(pos);
-        } else if (before == Blocks.MOB_SPAWNER) {
-            index.removeSpawner(pos);
+        } else if (typeBefore != null) {
+            index.removeTileEntity(pos);
         }
         if (after == Blocks.PORTAL) {
             index.addPortal(pos);
-        } else if (after == Blocks.MOB_SPAWNER) {
-            // Whoever placed it sets the mob next; the chunk's next save picks it up
-            index.putSpawner(pos, null);
+        } else if (typeAfter != null) {
+            // A spawner gets its mob from whoever placed it, right after; the chunk's next save picks it up
+            index.putTileEntity(pos, new PoiIndex.Entry(typeAfter, null));
         }
-    }
-
-    private static boolean isTracked(Block block) {
-        return block == Blocks.PORTAL || block == Blocks.MOB_SPAWNER;
     }
 
     @SubscribeEvent
@@ -79,14 +123,14 @@ public final class PoiTracker {
             scanPortals(chunk, index);
             index.markScanned(chunk.x, chunk.z);
         }
-        index.setSpawners(chunk.x, chunk.z, spawnersIn(chunk));
+        index.setTileEntities(chunk.x, chunk.z, tileEntitiesIn(chunk));
     }
 
     @SubscribeEvent
     public static void onChunkSave(ChunkDataEvent.Save event) {
         Chunk chunk = event.getChunk();
         if (RetroLocaterConfig.poi.enabled && !chunk.getWorld().isRemote) {
-            PoiIndex.get(chunk.getWorld()).setSpawners(chunk.x, chunk.z, spawnersIn(chunk));
+            PoiIndex.get(chunk.getWorld()).setTileEntities(chunk.x, chunk.z, tileEntitiesIn(chunk));
         }
     }
 
@@ -107,11 +151,15 @@ public final class PoiTracker {
         }
     }
 
-    private static Map<Long, String> spawnersIn(Chunk chunk) {
-        Map<Long, String> found = new LinkedHashMap<>();
+    private static Map<Long, PoiIndex.Entry> tileEntitiesIn(Chunk chunk) {
+        Map<Block, String> types = tileEntityTypes();
+        Map<Long, PoiIndex.Entry> found = new LinkedHashMap<>();
         for (Map.Entry<BlockPos, TileEntity> entry : chunk.getTileEntityMap().entrySet()) {
-            if (entry.getValue() instanceof TileEntityMobSpawner && !entry.getValue().isInvalid()) {
-                found.put(entry.getKey().toLong(), mobOf((TileEntityMobSpawner) entry.getValue()));
+            TileEntity tileEntity = entry.getValue();
+            String type = tileEntity.isInvalid() ? null : types.get(chunk.getBlockState(entry.getKey()).getBlock());
+            if (type != null) {
+                String detail = tileEntity instanceof TileEntityMobSpawner ? mobOf((TileEntityMobSpawner) tileEntity) : null;
+                found.put(entry.getKey().toLong(), new PoiIndex.Entry(type, detail));
             }
         }
         return found;
@@ -141,11 +189,18 @@ public final class PoiTracker {
                     best = closer(best, BlockPos.fromLong(packed), null, origin, radiusSq);
                 }
             }
-        } else if (SPAWNER.equals(type)) {
-            for (Map.Entry<Long, Map<Long, String>> chunk : index.spawnersByChunk().entrySet()) {
-                for (Map.Entry<Long, String> spawner : chunk.getValue().entrySet()) {
-                    BlockPos pos = BlockPos.fromLong(spawner.getKey());
-                    String id = currentMob(world, pos, spawner.getValue());
+        } else {
+            for (Map<Long, PoiIndex.Entry> inChunk : index.tileEntitiesByChunk().values()) {
+                for (Map.Entry<Long, PoiIndex.Entry> entry : inChunk.entrySet()) {
+                    if (!entry.getValue().type.equals(type)) {
+                        continue;
+                    }
+                    BlockPos pos = BlockPos.fromLong(entry.getKey());
+                    if (!SPAWNER.equals(type)) {
+                        best = closer(best, pos, null, origin, radiusSq);
+                        continue;
+                    }
+                    String id = currentMob(world, pos, entry.getValue().detail);
                     if (mobQuery == null || !id.isEmpty() && mobQuery.matches(id)) {
                         best = closer(best, pos, id.isEmpty() ? null : id, origin, radiusSq);
                     }

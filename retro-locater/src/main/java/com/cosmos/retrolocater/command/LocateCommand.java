@@ -41,7 +41,7 @@ import java.util.Locale;
  * /locate &lt;structure&gt;
  * /locate structure &lt;structure&gt; [predict|default|confirm]
  * /locate biome &lt;biome&gt;
- * /locate poi nether_portal|spawner [mob]
+ * /locate poi nether_portal|spawner|bee_nest|beehive [mob]
  * </pre>
  * Replaces CommandLocate's behaviour through MixinCommandLocate, so the command keeps its name, permission level
  * and place in /help. Messages reuse vanilla's translation keys, so clients without this mod still see them in
@@ -50,12 +50,11 @@ import java.util.Locale;
 public final class LocateCommand {
 
     public static final String USAGE = "/locate <structure> | /locate structure <structure> [predict|default|confirm] | /locate biome <biome>"
-            + " | /locate poi <nether_portal|spawner> [mob]";
+            + " | /locate poi <nether_portal|spawner|bee_nest|beehive> [mob]";
 
     private static final String STRUCTURE = "structure";
     private static final String BIOME = "biome";
     private static final String POI = "poi";
-    private static final List<String> POI_TYPES = Arrays.asList(PoiTracker.NETHER_PORTAL, PoiTracker.SPAWNER);
     private static final List<String> VANILLA_STRUCTURES = Arrays.asList("Stronghold", "Monument", "Village", "Mansion", "EndCity", "Fortress", "Temple", "Mineshaft");
 
     private LocateCommand() {
@@ -169,7 +168,7 @@ public final class LocateCommand {
             throw new CommandException(chinese ? "这个服务器没有开启 /locate poi" : "/locate poi is turned off on this server");
         }
         String type = null;
-        for (String candidate : POI_TYPES) {
+        for (String candidate : PoiTracker.availableTypes()) {
             if (StructureQuery.parse(typeName).matches(candidate)) {
                 type = candidate;
             }
@@ -209,6 +208,12 @@ public final class LocateCommand {
     private static ITextComponent poiName(String type, @Nullable String mob, boolean chinese) {
         if (PoiTracker.NETHER_PORTAL.equals(type)) {
             return new TextComponentString(chinese ? "下界传送门" : "nether portal");
+        }
+        if (PoiTracker.BEE_NEST.equals(type)) {
+            return new TextComponentString(chinese ? "蜂巢" : "bee nest");
+        }
+        if (PoiTracker.BEEHIVE.equals(type)) {
+            return new TextComponentString(chinese ? "蜂箱" : "beehive");
         }
         ITextComponent name = new TextComponentString(chinese ? "刷怪笼" : "spawner");
         String translation = mob == null ? null : EntityList.getTranslationName(new ResourceLocation(mob));
@@ -257,7 +262,7 @@ public final class LocateCommand {
                 return matching(args[1], BiomeLocator.biomeIds());
             }
             if (POI.equals(mode)) {
-                return matching(args[1], POI_TYPES);
+                return matching(args[1], PoiTracker.availableTypes());
             }
         }
         if (args.length == 3 && POI.equals(args[0].toLowerCase(Locale.ROOT)) && StructureQuery.parse(args[1]).matches(PoiTracker.SPAWNER)) {

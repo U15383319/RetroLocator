@@ -30,8 +30,8 @@ public class RetroLocaterConfig {
     @Config.Comment("Dedicated support for mods whose structures the generic detection can only name per mod")
     public static final Compat compat = new Compat();
 
-    @Config.Comment({"/locate poi: nether portals and mob spawners, like later versions' points of interest. Only chunks that have loaded",
-            "since Retro Locater was installed are known."})
+    @Config.Comment({"/locate poi: nether portals, mob spawners and Future MC's bee nests and beehives, like later versions' points of",
+            "interest. Only chunks that have loaded since Retro Locater was installed are known."})
     public static final Poi poi = new Poi();
 
     public static class General {
@@ -110,7 +110,7 @@ public class RetroLocaterConfig {
 
     public static class Poi {
 
-        @Config.Comment("Keep track of nether portals and mob spawners for /locate poi")
+        @Config.Comment("Keep track of nether portals, mob spawners, bee nests and beehives for /locate poi")
         public boolean enabled = true;
 
         @Config.Comment("How far /locate poi searches, in blocks (later versions use 256)")

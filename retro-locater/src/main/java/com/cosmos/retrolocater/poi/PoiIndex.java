@@ -18,9 +18,10 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Nether portal blocks and mob spawners per dimension (saved in the dimension's data folder), like later versions'
- * points of interest. Kept up to date as blocks change, and filled from each chunk the first time it loads, so
- * chunks from before Retro Locater was installed are covered once they load again.
+ * Points of interest per dimension (saved in the dimension's data folder), like later versions': nether portal
+ * blocks, and blocks with a tile entity (mob spawners, Future MC's bee nests and beehives). Kept up to date as blocks
+ * change and filled from chunks as they load, so chunks from before Retro Locater was installed are covered once they
+ * load again.
  */
 public class PoiIndex extends WorldSavedData {
 
@@ -31,9 +32,9 @@ public class PoiIndex extends WorldSavedData {
      */
     private final Map<Long, Set<Long>> portals = new HashMap<>();
     /**
-     * chunk -> (spawner position -> mob id, "" while unknown)
+     * chunk -> (position -> what is there), for blocks with a tile entity, which every chunk load refreshes
      */
-    private final Map<Long, Map<Long, String>> spawners = new HashMap<>();
+    private final Map<Long, Map<Long, Entry>> tileEntities = new HashMap<>();
     /**
      * Chunks already searched for portal blocks, one bit per chunk in 32x32 regions
      */
@@ -73,41 +74,36 @@ public class PoiIndex extends WorldSavedData {
         }
     }
 
-    /**
-     * @param mob null when not known yet (a spawner gets its mob right after it is placed)
-     */
-    public synchronized void putSpawner(BlockPos pos, @Nullable String mob) {
-        Map<Long, String> inChunk = spawners.computeIfAbsent(chunkOf(pos), k -> new LinkedHashMap<>());
-        String value = mob == null ? "" : mob;
-        String previous = inChunk.put(pos.toLong(), value);
-        if (!value.equals(previous)) {
+    public synchronized void putTileEntity(BlockPos pos, Entry entry) {
+        Entry previous = tileEntities.computeIfAbsent(chunkOf(pos), k -> new LinkedHashMap<>()).put(pos.toLong(), entry);
+        if (!entry.equals(previous)) {
             markDirty();
         }
     }
 
-    public synchronized void removeSpawner(BlockPos pos) {
-        Map<Long, String> inChunk = spawners.get(chunkOf(pos));
+    public synchronized void removeTileEntity(BlockPos pos) {
+        Map<Long, Entry> inChunk = tileEntities.get(chunkOf(pos));
         if (inChunk != null && inChunk.remove(pos.toLong()) != null) {
             if (inChunk.isEmpty()) {
-                spawners.remove(chunkOf(pos));
+                tileEntities.remove(chunkOf(pos));
             }
             markDirty();
         }
     }
 
     /**
-     * Replaces what is known about the spawners of one chunk with what is there now
+     * Replaces what is known about the tile entities of one chunk with what is there now
      */
-    public synchronized void setSpawners(int chunkX, int chunkZ, Map<Long, String> found) {
+    public synchronized void setTileEntities(int chunkX, int chunkZ, Map<Long, Entry> found) {
         long key = ChunkPos.asLong(chunkX, chunkZ);
-        Map<Long, String> known = spawners.get(key);
+        Map<Long, Entry> known = tileEntities.get(key);
         if (found.isEmpty() ? known == null : found.equals(known)) {
             return;
         }
         if (found.isEmpty()) {
-            spawners.remove(key);
+            tileEntities.remove(key);
         } else {
-            spawners.put(key, new LinkedHashMap<>(found));
+            tileEntities.put(key, new LinkedHashMap<>(found));
         }
         markDirty();
     }
@@ -131,9 +127,9 @@ public class PoiIndex extends WorldSavedData {
         return copy;
     }
 
-    public synchronized Map<Long, Map<Long, String>> spawnersByChunk() {
-        Map<Long, Map<Long, String>> copy = new HashMap<>();
-        spawners.forEach((chunk, positions) -> copy.put(chunk, new LinkedHashMap<>(positions)));
+    public synchronized Map<Long, Map<Long, Entry>> tileEntitiesByChunk() {
+        Map<Long, Map<Long, Entry>> copy = new HashMap<>();
+        tileEntities.forEach((chunk, positions) -> copy.put(chunk, new LinkedHashMap<>(positions)));
         return copy;
     }
 
@@ -146,12 +142,13 @@ public class PoiIndex extends WorldSavedData {
             BlockPos pos = new BlockPos(flat[i], flat[i + 1], flat[i + 2]);
             portals.computeIfAbsent(chunkOf(pos), k -> new LinkedHashSet<>()).add(pos.toLong());
         }
-        spawners.clear();
-        NBTTagList spawnerList = nbt.getTagList("spawners", Constants.NBT.TAG_COMPOUND);
-        for (int i = 0; i < spawnerList.tagCount(); i++) {
-            NBTTagCompound spawner = spawnerList.getCompoundTagAt(i);
-            long pos = spawner.getLong("pos");
-            spawners.computeIfAbsent(chunkOf(BlockPos.fromLong(pos)), k -> new LinkedHashMap<>()).put(pos, spawner.getString("mob"));
+        tileEntities.clear();
+        NBTTagList list = nbt.getTagList("tileEntities", Constants.NBT.TAG_COMPOUND);
+        for (int i = 0; i < list.tagCount(); i++) {
+            NBTTagCompound tag = list.getCompoundTagAt(i);
+            long pos = tag.getLong("pos");
+            tileEntities.computeIfAbsent(chunkOf(BlockPos.fromLong(pos)), k -> new LinkedHashMap<>())
+                    .put(pos, new Entry(tag.getString("type"), tag.getString("detail")));
         }
         scannedRegions.clear();
         NBTTagCompound scanned = nbt.getCompoundTag("scannedChunks");
@@ -177,16 +174,17 @@ public class PoiIndex extends WorldSavedData {
             }
         }
         compound.setTag("portals", new NBTTagIntArray(flat));
-        NBTTagList spawnerList = new NBTTagList();
-        for (Map<Long, String> inChunk : spawners.values()) {
-            for (Map.Entry<Long, String> spawner : inChunk.entrySet()) {
+        NBTTagList list = new NBTTagList();
+        for (Map<Long, Entry> inChunk : tileEntities.values()) {
+            for (Map.Entry<Long, Entry> entry : inChunk.entrySet()) {
                 NBTTagCompound tag = new NBTTagCompound();
-                tag.setLong("pos", spawner.getKey());
-                tag.setString("mob", spawner.getValue());
-                spawnerList.appendTag(tag);
+                tag.setLong("pos", entry.getKey());
+                tag.setString("type", entry.getValue().type);
+                tag.setString("detail", entry.getValue().detail);
+                list.appendTag(tag);
             }
         }
-        compound.setTag("spawners", spawnerList);
+        compound.setTag("tileEntities", list);
         NBTTagCompound scanned = new NBTTagCompound();
         for (Map.Entry<Long, int[]> region : scannedRegions.entrySet()) {
             // ChunkPos.asLong packs x in the low 32 bits and z in the high 32 bits
@@ -196,6 +194,34 @@ public class PoiIndex extends WorldSavedData {
         }
         compound.setTag("scannedChunks", scanned);
         return compound;
+    }
+
+    /**
+     * A point of interest with a tile entity
+     */
+    public static final class Entry {
+
+        public final String type;
+        /**
+         * What a spawner spawns, "" when unknown or not a spawner
+         */
+        public final String detail;
+
+        public Entry(String type, @Nullable String detail) {
+            this.type = type;
+            this.detail = detail == null ? "" : detail;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof Entry && type.equals(((Entry) other).type) && detail.equals(((Entry) other).detail);
+        }
+
+        @Override
+        public int hashCode() {
+            return type.hashCode() * 31 + detail.hashCode();
+        }
+
     }
 
 }
