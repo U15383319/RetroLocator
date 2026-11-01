@@ -91,6 +91,9 @@ dependencies {
         runtimeOnly rfg.deobf('curse.maven:geckolib-388172:4020277')
         runtimeOnly rfg.deobf('curse.maven:reach-fix-556777:6327271')
         runtimeOnly rfg.deobf('curse.maven:doomlike-dungeons-74246:8122642')
+        // Future MC 0.2.21 (bee nests and beehives for /locate poi) and the Forgelin-Continuous 2.4.20.0 it needs
+        runtimeOnly rfg.deobf('maven.modrinth:future-mc:0.2.21')
+        runtimeOnly rfg.deobf('maven.modrinth:forgelin-continuous:2.4.20.0')
     }
 
     if (propertyBool('use_dev_test_mods')) {
