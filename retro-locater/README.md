@@ -35,6 +35,7 @@
 - `/locate poi nether_portal`：最近的下界传送门方块，不管是玩家点燃的、还是进下界时自动生成的出口。
 - `/locate poi spawner`：最近的刷怪笼，提示里写着它刷什么。后面可以加生物，只找刷这种生物的，比如 `/locate poi spawner blaze`、`/locate poi spawner minecraft:cave_spider`。
 - `/locate poi loot_chest`：最近的**还没打开过**的战利品箱，也包括废弃矿井里的运输矿车，以及其他模组同样用战利品表的箱子。提示里写着它的战利品表，后面可以加战利品表只找某一种，比如 `/locate poi loot_chest desert_pyramid`、`/locate poi loot_chest simple_dungeon`。箱子第一次被打开（或者被漏斗抽、被放进东西）时才按战利品表生成物品，之后就不算了；正在加载的区域按当前状态找，刚打开的马上就不算。
+  - 装了 [Lootr](https://modrinth.com/mod/lootr) 时，同一个箱子每个玩家都能各拿一份，所以按**发指令的玩家自己**有没有打开过来判断：别人开过的，对你仍然算没开过。从控制台发指令时没有具体玩家，有人开过就不算了。
 - `/locate poi bee_nest`、`/locate poi beehive`：装了 [Future MC](https://modrinth.com/mod/future-mc)（测试用的是 0.2.21）时可用，分别是自然生成的蜂巢和玩家做的蜂箱，和高版本一样分开找。
 - 结果带高度，点击提示会把 `/tp @s x y z` 填进聊天框。
 - 装本模组之前就有的，在它们所在的区域下次加载时收录（检查一个区块的传送门约 0.06 毫秒）；老存档后来才装 Future MC 也一样。`poi.enabled` 关掉期间的变化不会被记下。

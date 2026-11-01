@@ -3,6 +3,7 @@ package com.cosmos.retrolocater.poi;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagIntArray;
 import net.minecraft.nbt.NBTTagList;
+import net.minecraft.nbt.NBTTagString;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
@@ -12,10 +13,13 @@ import net.minecraftforge.common.util.Constants;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Points of interest per dimension (saved in the dimension's data folder), like later versions': nether portal
@@ -147,8 +151,16 @@ public class PoiIndex extends WorldSavedData {
         for (int i = 0; i < list.tagCount(); i++) {
             NBTTagCompound tag = list.getCompoundTagAt(i);
             long pos = tag.getLong("pos");
+            Set<UUID> openers = null;
+            if (tag.hasKey("openers", Constants.NBT.TAG_LIST)) {
+                openers = new HashSet<>();
+                NBTTagList uuids = tag.getTagList("openers", Constants.NBT.TAG_STRING);
+                for (int j = 0; j < uuids.tagCount(); j++) {
+                    openers.add(UUID.fromString(uuids.getStringTagAt(j)));
+                }
+            }
             tileEntities.computeIfAbsent(chunkOf(BlockPos.fromLong(pos)), k -> new LinkedHashMap<>())
-                    .put(pos, new Entry(tag.getString("type"), tag.getString("detail")));
+                    .put(pos, new Entry(tag.getString("type"), tag.getString("detail"), openers));
         }
         scannedRegions.clear();
         NBTTagCompound scanned = nbt.getCompoundTag("scannedChunks");
@@ -181,6 +193,13 @@ public class PoiIndex extends WorldSavedData {
                 tag.setLong("pos", entry.getKey());
                 tag.setString("type", entry.getValue().type);
                 tag.setString("detail", entry.getValue().detail);
+                if (entry.getValue().openers != null) {
+                    NBTTagList uuids = new NBTTagList();
+                    for (UUID opener : entry.getValue().openers) {
+                        uuids.appendTag(new NBTTagString(opener.toString()));
+                    }
+                    tag.setTag("openers", uuids);
+                }
                 list.appendTag(tag);
             }
         }
@@ -206,20 +225,31 @@ public class PoiIndex extends WorldSavedData {
          * What a spawner spawns or a loot container's loot table, "" when unknown or neither
          */
         public final String detail;
+        /**
+         * For Lootr's containers, the players who have opened it (each gets their own loot); null for the others
+         */
+        @Nullable
+        public final Set<UUID> openers;
 
         public Entry(String type, @Nullable String detail) {
+            this(type, detail, null);
+        }
+
+        public Entry(String type, @Nullable String detail, @Nullable Set<UUID> openers) {
             this.type = type;
             this.detail = detail == null ? "" : detail;
+            this.openers = openers;
         }
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Entry && type.equals(((Entry) other).type) && detail.equals(((Entry) other).detail);
+            return other instanceof Entry && type.equals(((Entry) other).type) && detail.equals(((Entry) other).detail)
+                    && Objects.equals(openers, ((Entry) other).openers);
         }
 
         @Override
         public int hashCode() {
-            return type.hashCode() * 31 + detail.hashCode();
+            return (type.hashCode() * 31 + detail.hashCode()) * 31 + Objects.hashCode(openers);
         }
 
     }

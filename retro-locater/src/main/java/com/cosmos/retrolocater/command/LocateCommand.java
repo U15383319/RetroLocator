@@ -13,7 +13,9 @@ import com.cosmos.retrolocater.poi.PoiTracker;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
@@ -35,6 +37,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 /**
  * /locate like in later versions, keeping the 1.12 form:
@@ -185,7 +188,10 @@ public final class LocateCommand {
             throw new CommandException(chinese ? "没有叫 " + filter + " 的生物" : "Unknown mob: " + filter);
         }
         int radius = RetroLocaterConfig.poi.searchRadius;
-        PoiTracker.Found found = PoiTracker.findNearest((WorldServer) world, type, filter, sender.getPosition(), radius);
+        // Lootr's containers count as unopened until whoever asks has opened them (anyone, for the console)
+        Entity asking = sender.getCommandSenderEntity();
+        UUID player = asking instanceof EntityPlayer ? asking.getUniqueID() : null;
+        PoiTracker.Found found = PoiTracker.findNearest((WorldServer) world, type, filter, player, sender.getPosition(), radius);
         ITextComponent name = poiName(type, found != null ? found.detail : filter, found != null && found.minecart, chinese);
         if (found == null) {
             ITextComponent failure = new TextComponentString(chinese ? radius + " 格内没有找到" : "No ");

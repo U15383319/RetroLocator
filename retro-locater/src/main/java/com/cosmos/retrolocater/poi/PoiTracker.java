@@ -29,6 +29,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Keeps {@link PoiIndex} up to date and answers /locate poi: nether portals, mob spawners, unopened loot containers and
@@ -178,29 +179,45 @@ public final class PoiTracker {
                 continue;
             }
             String type = types.get(chunk.getBlockState(entry.getKey()).getBlock());
-            String lootTable = lootTableOf(tileEntity);
+            Loot loot = lootOf(tileEntity);
             if (type != null) {
                 String detail = tileEntity instanceof TileEntityMobSpawner ? mobOf((TileEntityMobSpawner) tileEntity) : null;
                 found.put(entry.getKey().toLong(), new PoiIndex.Entry(type, detail));
-            } else if (lootTable != null) {
-                found.put(entry.getKey().toLong(), new PoiIndex.Entry(LOOT_CHEST, lootTable));
+            } else if (loot != null) {
+                found.put(entry.getKey().toLong(), new PoiIndex.Entry(LOOT_CHEST, loot.table, loot.openers));
             }
         }
         for (ClassInheritanceMultiMap<Entity> entities : chunk.getEntityLists()) {
             for (Entity entity : entities) {
-                String lootTable = entity.isDead ? null : lootTableOf(entity);
-                if (lootTable != null) {
-                    found.put(new BlockPos(entity).toLong(), new PoiIndex.Entry(LOOT_MINECART, lootTable));
+                Loot loot = entity.isDead ? null : lootOf(entity);
+                if (loot != null) {
+                    found.put(new BlockPos(entity).toLong(), new PoiIndex.Entry(LOOT_MINECART, loot.table, loot.openers));
                 }
             }
         }
         return found;
     }
 
+    /**
+     * A loot container that may still hold loot: a vanilla (or modded) one that still has its loot table, or any of
+     * Lootr's, which keep theirs and remember who opened them instead. Null for anything else.
+     */
     @Nullable
-    private static String lootTableOf(Object container) {
+    private static Loot lootOf(Object container) {
+        Set<UUID> openers = LootrCompat.openersOf(container);
+        if (openers != null) {
+            return new Loot(LootrCompat.tableOf(container), openers);
+        }
         ResourceLocation table = container instanceof ILootContainer ? ((ILootContainer) container).getLootTable() : null;
-        return table == null ? null : table.toString();
+        return table == null ? null : new Loot(table.toString(), null);
+    }
+
+    /**
+     * @param openers Lootr's list of who opened it, null for other containers
+     * @param player  who asks, null for the console
+     */
+    private static boolean isUnopened(@Nullable Set<UUID> openers, @Nullable UUID player) {
+        return openers == null || LootrCompat.isUnopened(openers, player);
     }
 
     private static String mobOf(TileEntityMobSpawner spawner) {
@@ -214,9 +231,11 @@ public final class PoiTracker {
      * The nearest one by horizontal distance within the radius, null if none
      *
      * @param filter for spawners a mob id or name ("blaze"), for loot chests a loot table ("desert_pyramid"); null for any
+     * @param player for loot chests, who asks: Lootr's containers count as unopened until this player opens them; null
+     *               (the console) counts them until anyone does
      */
     @Nullable
-    public static Found findNearest(WorldServer world, String type, @Nullable String filter, BlockPos origin, int radius) {
+    public static Found findNearest(WorldServer world, String type, @Nullable String filter, @Nullable UUID player, BlockPos origin, int radius) {
         PoiIndex index = PoiIndex.get(world);
         StructureQuery filterQuery = filter == null ? null : StructureQuery.parse(filter);
         long radiusSq = (long) radius * radius;
@@ -230,15 +249,15 @@ public final class PoiTracker {
         } else if (LOOT_CHEST.equals(type)) {
             // Loaded areas as they are now, so a chest opened since its chunk last saved doesn't count
             for (TileEntity tileEntity : new ArrayList<>(world.loadedTileEntityList)) {
-                String table = tileEntity.isInvalid() ? null : lootTableOf(tileEntity);
-                if (table != null && (filterQuery == null || filterQuery.matches(table))) {
-                    best = closer(best, tileEntity.getPos(), table, false, origin, radiusSq);
+                Loot loot = tileEntity.isInvalid() ? null : lootOf(tileEntity);
+                if (loot != null && isUnopened(loot.openers, player) && matches(filterQuery, loot.table)) {
+                    best = closer(best, tileEntity.getPos(), detailOf(loot.table), false, origin, radiusSq);
                 }
             }
             for (Entity entity : new ArrayList<>(world.loadedEntityList)) {
-                String table = entity.isDead ? null : lootTableOf(entity);
-                if (table != null && (filterQuery == null || filterQuery.matches(table))) {
-                    best = closer(best, new BlockPos(entity), table, true, origin, radiusSq);
+                Loot loot = entity.isDead ? null : lootOf(entity);
+                if (loot != null && isUnopened(loot.openers, player) && matches(filterQuery, loot.table)) {
+                    best = closer(best, new BlockPos(entity), detailOf(loot.table), true, origin, radiusSq);
                 }
             }
             for (Map<Long, PoiIndex.Entry> inChunk : index.tileEntitiesByChunk().values()) {
@@ -247,8 +266,8 @@ public final class PoiTracker {
                     BlockPos pos = BlockPos.fromLong(entry.getKey());
                     boolean minecart = LOOT_MINECART.equals(loot.type);
                     if ((minecart || LOOT_CHEST.equals(loot.type)) && world.getChunkProvider().getLoadedChunk(pos.getX() >> 4, pos.getZ() >> 4) == null
-                            && (filterQuery == null || filterQuery.matches(loot.detail))) {
-                        best = closer(best, pos, loot.detail, minecart, origin, radiusSq);
+                            && isUnopened(loot.openers, player) && matches(filterQuery, loot.detail)) {
+                        best = closer(best, pos, detailOf(loot.detail), minecart, origin, radiusSq);
                     }
                 }
             }
@@ -286,6 +305,18 @@ public final class PoiTracker {
         return known;
     }
 
+    private static boolean matches(@Nullable StructureQuery filter, @Nullable String table) {
+        return filter == null || table != null && !table.isEmpty() && filter.matches(table);
+    }
+
+    /**
+     * Lootr's containers converted from chests filled without a loot table have none to show
+     */
+    @Nullable
+    private static String detailOf(@Nullable String table) {
+        return table == null || table.isEmpty() ? null : table;
+    }
+
     private static Found closer(@Nullable Found best, BlockPos pos, @Nullable String detail, boolean minecart, BlockPos origin, long radiusSq) {
         long dx = pos.getX() - origin.getX();
         long dz = pos.getZ() - origin.getZ();
@@ -319,6 +350,23 @@ public final class PoiTracker {
 
         public int distance() {
             return (int) Math.round(Math.sqrt(distanceSq));
+        }
+
+    }
+
+    private static final class Loot {
+
+        /**
+         * Null for Lootr's containers converted from chests filled without one
+         */
+        @Nullable
+        final String table;
+        @Nullable
+        final Set<UUID> openers;
+
+        Loot(@Nullable String table, @Nullable Set<UUID> openers) {
+            this.table = table;
+            this.openers = openers;
         }
 
     }
