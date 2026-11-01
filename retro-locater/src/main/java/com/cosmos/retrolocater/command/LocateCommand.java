@@ -26,6 +26,7 @@ import net.minecraft.util.text.event.HoverEvent;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.storage.loot.LootTableList;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -41,7 +42,7 @@ import java.util.Locale;
  * /locate &lt;structure&gt;
  * /locate structure &lt;structure&gt; [predict|default|confirm]
  * /locate biome &lt;biome&gt;
- * /locate poi nether_portal|spawner|bee_nest|beehive [mob]
+ * /locate poi nether_portal|spawner|loot_chest|bee_nest|beehive [mob or loot table]
  * </pre>
  * Replaces CommandLocate's behaviour through MixinCommandLocate, so the command keeps its name, permission level
  * and place in /help. Messages reuse vanilla's translation keys, so clients without this mod still see them in
@@ -50,7 +51,7 @@ import java.util.Locale;
 public final class LocateCommand {
 
     public static final String USAGE = "/locate <structure> | /locate structure <structure> [predict|default|confirm] | /locate biome <biome>"
-            + " | /locate poi <nether_portal|spawner|bee_nest|beehive> [mob]";
+            + " | /locate poi <nether_portal|spawner|loot_chest|bee_nest|beehive> [mob|loot table]";
 
     private static final String STRUCTURE = "structure";
     private static final String BIOME = "biome";
@@ -158,7 +159,10 @@ public final class LocateCommand {
         sender.sendMessage(located(name, pos));
     }
 
-    private static void locatePoi(ICommandSender sender, String typeName, @Nullable String mob) throws CommandException {
+    /**
+     * @param filter a spawner's mob, or a loot chest's loot table
+     */
+    private static void locatePoi(ICommandSender sender, String typeName, @Nullable String filter) throws CommandException {
         World world = sender.getEntityWorld();
         if (!(world instanceof WorldServer)) {
             throw new CommandException("This command only works on the server");
@@ -173,15 +177,16 @@ public final class LocateCommand {
                 type = candidate;
             }
         }
-        if (type == null || mob != null && !PoiTracker.SPAWNER.equals(type)) {
+        boolean spawner = PoiTracker.SPAWNER.equals(type);
+        if (type == null || filter != null && !spawner && !PoiTracker.LOOT_CHEST.equals(type)) {
             throw new WrongUsageException(USAGE);
         }
-        if (mob != null && matching(mob, mobIds()).isEmpty()) {
-            throw new CommandException(chinese ? "没有叫 " + mob + " 的生物" : "Unknown mob: " + mob);
+        if (spawner && filter != null && matching(filter, mobIds()).isEmpty()) {
+            throw new CommandException(chinese ? "没有叫 " + filter + " 的生物" : "Unknown mob: " + filter);
         }
         int radius = RetroLocaterConfig.poi.searchRadius;
-        PoiTracker.Found found = PoiTracker.findNearest((WorldServer) world, type, mob, sender.getPosition(), radius);
-        ITextComponent name = poiName(type, found != null ? found.mob : mob, chinese);
+        PoiTracker.Found found = PoiTracker.findNearest((WorldServer) world, type, filter, sender.getPosition(), radius);
+        ITextComponent name = poiName(type, found != null ? found.detail : filter, found != null && found.minecart, chinese);
         if (found == null) {
             ITextComponent failure = new TextComponentString(chinese ? radius + " 格内没有找到" : "No ");
             failure.appendSibling(name).appendText(chinese ? "（只知道装了本模组之后加载过的区域）"
@@ -204,10 +209,16 @@ public final class LocateCommand {
 
     /**
      * "nether portal", "spawner" or "spawner (Blaze)", the mob in the reader's own language
+     *
+     * @param detail the spawner's mob or the loot chest's loot table
      */
-    private static ITextComponent poiName(String type, @Nullable String mob, boolean chinese) {
+    private static ITextComponent poiName(String type, @Nullable String detail, boolean minecart, boolean chinese) {
         if (PoiTracker.NETHER_PORTAL.equals(type)) {
             return new TextComponentString(chinese ? "下界传送门" : "nether portal");
+        }
+        if (PoiTracker.LOOT_CHEST.equals(type)) {
+            String name = minecart ? chinese ? "未开过的运输矿车" : "unopened chest minecart" : chinese ? "未开过的战利品箱" : "unopened loot chest";
+            return new TextComponentString(detail == null ? name : chinese ? name + "（" + detail + "）" : name + " (" + detail + ")");
         }
         if (PoiTracker.BEE_NEST.equals(type)) {
             return new TextComponentString(chinese ? "蜂巢" : "bee nest");
@@ -216,12 +227,12 @@ public final class LocateCommand {
             return new TextComponentString(chinese ? "蜂箱" : "beehive");
         }
         ITextComponent name = new TextComponentString(chinese ? "刷怪笼" : "spawner");
-        String translation = mob == null ? null : EntityList.getTranslationName(new ResourceLocation(mob));
+        String translation = detail == null ? null : EntityList.getTranslationName(new ResourceLocation(detail));
         if (translation != null) {
             name.appendText(chinese ? "（" : " (").appendSibling(new TextComponentTranslation("entity." + translation + ".name"))
                     .appendText(chinese ? "）" : ")");
-        } else if (mob != null) {
-            name.appendText(chinese ? "（" + mob + "）" : " (" + mob + ")");
+        } else if (detail != null) {
+            name.appendText(chinese ? "（" + detail + "）" : " (" + detail + ")");
         }
         return name;
     }
@@ -267,6 +278,15 @@ public final class LocateCommand {
         }
         if (args.length == 3 && POI.equals(args[0].toLowerCase(Locale.ROOT)) && StructureQuery.parse(args[1]).matches(PoiTracker.SPAWNER)) {
             return matching(args[2], mobIds());
+        }
+        if (args.length == 3 && POI.equals(args[0].toLowerCase(Locale.ROOT)) && StructureQuery.parse(args[1]).matches(PoiTracker.LOOT_CHEST)) {
+            List<String> tables = new ArrayList<>();
+            for (ResourceLocation table : LootTableList.getAll()) {
+                if (table.getPath().startsWith("chests/")) {
+                    tables.add(table.toString());
+                }
+            }
+            return matching(args[2], tables);
         }
         if (args.length == 3 && STRUCTURE.equals(args[0].toLowerCase(Locale.ROOT)) && RetroLocaterAPI.canChooseSearchMode(sender)) {
             List<String> modes = new ArrayList<>();

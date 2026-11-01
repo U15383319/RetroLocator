@@ -19,9 +19,9 @@ import java.util.Set;
 
 /**
  * Points of interest per dimension (saved in the dimension's data folder), like later versions': nether portal
- * blocks, and blocks with a tile entity (mob spawners, Future MC's bee nests and beehives). Kept up to date as blocks
- * change and filled from chunks as they load, so chunks from before Retro Locater was installed are covered once they
- * load again.
+ * blocks, blocks with a tile entity (mob spawners, Future MC's bee nests and beehives) and unopened loot containers.
+ * Kept up to date as blocks change and filled from chunks as they load, so chunks from before Retro Locater was
+ * installed are covered once they load again.
  */
 public class PoiIndex extends WorldSavedData {
 
@@ -203,7 +203,7 @@ public class PoiIndex extends WorldSavedData {
 
         public final String type;
         /**
-         * What a spawner spawns, "" when unknown or not a spawner
+         * What a spawner spawns or a loot container's loot table, "" when unknown or neither
          */
         public final String detail;
 

@@ -1,6 +1,6 @@
 ## Retro Locater
 
-让 Minecraft 1.12.2 原版的 `/locate` 指令也能定位**其他模组添加的结构**，并像高版本一样支持 `/locate biome` 查找群系（包括模组群系），用 `/locate poi` 查找下界传送门、刷怪笼，以及 Future MC 的蜂巢和蜂箱。
+让 Minecraft 1.12.2 原版的 `/locate` 指令也能定位**其他模组添加的结构**，并像高版本一样支持 `/locate biome` 查找群系（包括模组群系），用 `/locate poi` 查找下界传送门、刷怪笼、未开过的战利品箱，以及 Future MC 的蜂巢和蜂箱。
 
 **运行依赖**：[MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter)（测试用的是 11.18，需要带 MixinExtras 的版本）。服务端安装即可，客户端可选（装上之后单人游戏也能用）。
 
@@ -14,6 +14,7 @@
 /locate biome <群系名>
 /locate poi nether_portal
 /locate poi spawner [生物]
+/locate poi loot_chest [战利品表]
 /locate poi bee_nest | beehive    需要 Future MC
 ```
 
@@ -27,12 +28,13 @@
 - 结果如果只是预测、那里还没生成，提示后面会加一句灰字“（预测位置，那里还没生成，可能不存在；可信度：高）”，按玩家客户端的语言显示。
 - Tab 补全会列出 `structure` / `biome` / `poi`、当前维度所有已知的结构 id，以及所有已注册的群系和生物。
 
-### 下界传送门、刷怪笼和蜂巢
+### 下界传送门、刷怪笼、战利品箱和蜂巢
 
 和高版本的 `/locate poi` 一样，只找**已经生成、而且装了本模组之后加载过**的区域，默认半径 256 格（`poi.searchRadius`）。
 
 - `/locate poi nether_portal`：最近的下界传送门方块，不管是玩家点燃的、还是进下界时自动生成的出口。
 - `/locate poi spawner`：最近的刷怪笼，提示里写着它刷什么。后面可以加生物，只找刷这种生物的，比如 `/locate poi spawner blaze`、`/locate poi spawner minecraft:cave_spider`。
+- `/locate poi loot_chest`：最近的**还没打开过**的战利品箱，也包括废弃矿井里的运输矿车，以及其他模组同样用战利品表的箱子。提示里写着它的战利品表，后面可以加战利品表只找某一种，比如 `/locate poi loot_chest desert_pyramid`、`/locate poi loot_chest simple_dungeon`。箱子第一次被打开（或者被漏斗抽、被放进东西）时才按战利品表生成物品，之后就不算了；正在加载的区域按当前状态找，刚打开的马上就不算。
 - `/locate poi bee_nest`、`/locate poi beehive`：装了 [Future MC](https://modrinth.com/mod/future-mc)（测试用的是 0.2.21）时可用，分别是自然生成的蜂巢和玩家做的蜂箱，和高版本一样分开找。
 - 结果带高度，点击提示会把 `/tp @s x y z` 填进聊天框。
 - 装本模组之前就有的，在它们所在的区域下次加载时收录（检查一个区块的传送门约 0.06 毫秒）；老存档后来才装 Future MC 也一样。`poi.enabled` 关掉期间的变化不会被记下。
