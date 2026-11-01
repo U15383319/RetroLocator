@@ -170,6 +170,12 @@ if (propertyBool('use_mixins')) {
     }
 }
 
+// The dev server's test world outlives every change to the test mods; answer FML's "missing blocks/items, confirm?"
+// prompt by itself instead of waiting for console input
+tasks.named('runServer', JavaExec).configure {
+    jvmArgs '-Dfml.queryResult=confirm'
+}
+
 // Adds Access Transformer files to tasks
 if (propertyBool('use_access_transformer')) {
     def atFiles = propertyStringList('access_transformer_locations').collect { location ->
