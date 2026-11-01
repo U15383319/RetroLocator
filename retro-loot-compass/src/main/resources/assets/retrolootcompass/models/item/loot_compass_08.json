@@ -1,0 +1,7 @@
+{
+    "parent": "item/generated",
+    "textures": {
+        "layer0": "minecraft:items/compass_08",
+        "layer1": "retrolootcompass:items/loot_compass_overlay"
+    }
+}
