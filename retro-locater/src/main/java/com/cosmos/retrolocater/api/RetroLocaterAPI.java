@@ -3,11 +3,11 @@ package com.cosmos.retrolocater.api;
 import com.cosmos.retrolocater.RetroLocaterConfig;
 import com.cosmos.retrolocater.compat.prediction.PredictionConfirmer;
 import com.cosmos.retrolocater.compat.prediction.Predictions;
+import com.cosmos.retrolocater.locate.BiomeHomes;
 import com.cosmos.retrolocater.locate.BiomeLocator;
 import com.cosmos.retrolocater.locate.StructureLocateHandler;
 import com.cosmos.retrolocater.record.StructureRecorder;
 import net.minecraft.command.ICommandSender;
-import net.minecraft.init.Biomes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
@@ -100,9 +100,11 @@ public final class RetroLocaterAPI {
     }
 
     /**
-     * The biomes that can be in this dimension as far as can be told cheaply: the one biome of a single-biome
-     * dimension (the nether, the end), otherwise every registered biome but those single-biome dimensions' own
-     * (vanilla's hell, sky and void). There is no general way to ask a dimension which biomes it generates.
+     * The biomes that can be in this dimension, as far as can be told: the one biome of a single-biome dimension
+     * (the vanilla nether and end), otherwise the registered biomes that a table of vanilla's and popular mods'
+     * biomes doesn't place in another dimension. A mod dimension the table fully knows (the Twilight Forest, the
+     * Betweenlands...) lists only its own biomes; biomes the table doesn't know are listed in every other dimension.
+     * There is no general way to ask a dimension which biomes it generates.
      */
     public static List<Biome> listBiomes(WorldServer world) {
         BiomeProvider provider = world.getBiomeProvider();
@@ -111,7 +113,7 @@ public final class RetroLocaterAPI {
         }
         List<Biome> biomes = new ArrayList<>();
         for (Biome biome : ForgeRegistries.BIOMES.getValuesCollection()) {
-            if (biome != Biomes.HELL && biome != Biomes.SKY && biome != Biomes.VOID) {
+            if (BiomeHomes.mayBeIn(biome, world)) {
                 biomes.add(biome);
             }
         }
