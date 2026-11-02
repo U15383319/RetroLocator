@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Pick the biome the compass should point to. Each row shows the biome's mod and climate, like Nature's Compass.
@@ -51,11 +52,11 @@ public class GuiBiomeCompass extends GuiScreen {
     private GuiButton locateButton;
     private GuiButton sortButton;
 
-    public GuiBiomeCompass(EnumHand hand, List<String> biomes) {
+    public GuiBiomeCompass(EnumHand hand, List<String> biomes, Set<String> unconfirmed) {
         this.hand = hand;
         sortByMod = RetroBiomeCompassConfig.client.sortByMod;
         for (String id : biomes) {
-            rows.add(new Row(id));
+            rows.add(new Row(id, unconfirmed.contains(id)));
         }
     }
 
@@ -194,9 +195,14 @@ public class GuiBiomeCompass extends GuiScreen {
         final String ownName;
         final String modName;
         final String climate;
+        /**
+         * Listed only because it isn't known which dimension the biome belongs to
+         */
+        final boolean unconfirmed;
 
-        Row(String id) {
+        Row(String id, boolean unconfirmed) {
             this.id = id;
+            this.unconfirmed = unconfirmed;
             name = ClientBiomeNames.displayName(id);
             ownName = BiomeNames.ownName(id);
             String namespace = BiomeNames.namespace(id);
@@ -251,7 +257,14 @@ public class GuiBiomeCompass extends GuiScreen {
         @Override
         protected void drawSlot(int slotIndex, int x, int y, int height, int mouseX, int mouseY, float partialTicks) {
             Row row = shown.get(slotIndex);
-            fontRenderer.drawString(row.name, x + 2, y + 1, 0xFFFFFF);
+            int nameWidth = getListWidth() - 8;
+            if (row.unconfirmed) {
+                String note = I18n.format(Tags.MOD_ID + ".gui.unconfirmed");
+                int noteWidth = fontRenderer.getStringWidth(note);
+                fontRenderer.drawString(note, x + getListWidth() - 6 - noteWidth, y + 1, 0xC09050);
+                nameWidth -= noteWidth + 6;
+            }
+            fontRenderer.drawString(fontRenderer.trimStringToWidth(row.name, nameWidth), x + 2, y + 1, 0xFFFFFF);
             String detail = row.climate.isEmpty() ? row.modName : row.modName + "  " + row.climate;
             fontRenderer.drawString(fontRenderer.trimStringToWidth(detail, getListWidth() - 8), x + 2, y + 11, 0x909090);
             if (mc.gameSettings.advancedItemTooltips) {

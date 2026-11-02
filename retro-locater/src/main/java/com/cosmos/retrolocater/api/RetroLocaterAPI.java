@@ -121,6 +121,15 @@ public final class RetroLocaterAPI {
     }
 
     /**
+     * Whether a biome {@link #listBiomes} gives for this dimension is known to be there: the one biome of a
+     * single-biome dimension, or a biome the table places in this dimension. False for the biomes listed only because
+     * the table doesn't know where they belong, and in a mod dimension the table doesn't know, for every biome.
+     */
+    public static boolean isBiomeConfirmedIn(WorldServer world, Biome biome) {
+        return world.getBiomeProvider() instanceof BiomeProviderSingle || BiomeHomes.dimensionOf(world).equals(BiomeHomes.homeOf(biome, world));
+    }
+
+    /**
      * The nearest block of a biome, exactly like /locate biome: from the seed, so unexplored areas too, within
      * biomes.searchRadius. Runs on the calling thread; when the biome isn't anywhere in the radius it takes about a
      * second.

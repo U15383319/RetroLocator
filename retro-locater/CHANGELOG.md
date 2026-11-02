@@ -64,3 +64,4 @@
 - Also Thaumcraft's magical forest and Traverse's biomes in the overworld, NetherEx's in the nether and the Erebus's in its own dimension; Thaumcraft's unused eerie and eldritch biomes aren't listed
 - Also Defiled Lands' and Vampirism's biomes in the overworld and the Midnight's in its own dimension
 - Also Advent of Ascension's biomes, each in its dimension of the same name, Tropicraft's, the Aurorian's and Lands of Icaria's in their own dimensions and Stygian End's in the end; five Tropicraft biomes that never generate aren't listed
+- `RetroLocaterAPI.isBiomeConfirmedIn`: whether a listed biome is known to be in the dimension, or listed only because it isn't known where it belongs
