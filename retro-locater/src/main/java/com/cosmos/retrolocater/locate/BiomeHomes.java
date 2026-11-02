@@ -46,6 +46,10 @@ public final class BiomeHomes {
      * Biome id prefixes, for mods whose biomes another mod registers under its own namespace
      */
     private static final Map<String, String> PREFIX_DIMENSIONS = new HashMap<>();
+    /**
+     * Mods with a single-biome dimension per biome, named like the biome
+     */
+    private static final Set<String> SELF_NAMED_DIMENSIONS = new HashSet<>();
     private static final Map<String, String> BIOME_DIMENSIONS = new HashMap<>();
     /**
      * Mod dimensions whose biomes are all in this table: only those are listed there
@@ -62,7 +66,14 @@ public final class BiomeHomes {
         MOD_DIMENSIONS.put("aether_legacy", "AetherI");
         MOD_DIMENSIONS.put("erebus", "EREBUS");
         MOD_DIMENSIONS.put("midnight", "midnight");
+        MOD_DIMENSIONS.put("theaurorian", "theaurorian");
+        MOD_DIMENSIONS.put("landsoficaria", "loi");
+        MOD_DIMENSIONS.put("tropicraft", "Tropics");
         FULLY_KNOWN.addAll(MOD_DIMENSIONS.values());
+        // Advent of Ascension: aoa3:abyss is the only biome of the abyss dimension, and so on
+        SELF_NAMED_DIMENSIONS.add("aoa3");
+        // Stygian End gives the end a biome map, its two biomes among the vanilla one
+        MOD_HOMES.put("stygian", END);
         MOD_HOMES.put("traverse", OVERWORLD);
         MOD_HOMES.put("defiledlands", OVERWORLD);
         MOD_HOMES.put("vampirism", OVERWORLD);
@@ -94,6 +105,12 @@ public final class BiomeHomes {
         BIOME_DIMENSIONS.put("thaumcraft:magical_forest", OVERWORLD);
         BIOME_DIMENSIONS.put("thaumcraft:eerie", NOWHERE);
         BIOME_DIMENSIONS.put("thaumcraft:eldritch", NOWHERE);
+        // Tropicraft 7.1.9: these never come out of its biome map (sampled over 48000 blocks); only its tropics, ocean, beach,
+        // river and rainforest mountains do
+        for (String biome : Arrays.asList("tc_tropics_kelp_forest", "tc_tropics_rainforest_plains", "tc_tropics_rainforest_hills",
+                "tc_tropics_rainforest_island_mountains", "tc_tropics_lake")) {
+            BIOME_DIMENSIONS.put("tropicraft:" + biome, NOWHERE);
+        }
         // BetterNether 0.1.8 has no biomes of its own; Nether API registers them for it, in the nether
         PREFIX_DIMENSIONS.put("nether_api:betternether_", NETHER);
         // BetterEnd Forge Backport (through Nether API): the end's outer islands. Its cave biomes are underground and
@@ -131,6 +148,9 @@ public final class BiomeHomes {
         }
         if (home != null) {
             return home;
+        }
+        if (SELF_NAMED_DIMENSIONS.contains(id.getNamespace())) {
+            return id.getPath();
         }
         for (Map.Entry<String, String> prefix : PREFIX_DIMENSIONS.entrySet()) {
             if (id.toString().startsWith(prefix.getKey())) {
