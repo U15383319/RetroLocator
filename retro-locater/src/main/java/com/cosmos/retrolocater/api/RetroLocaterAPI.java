@@ -104,7 +104,9 @@ public final class RetroLocaterAPI {
      * (the vanilla nether and end), otherwise the registered biomes that a table of vanilla's and popular mods'
      * biomes doesn't place in another dimension. A mod dimension the table fully knows (the Twilight Forest, the
      * Betweenlands...) lists only its own biomes; biomes the table doesn't know are listed in every other dimension.
-     * There is no general way to ask a dimension which biomes it generates.
+     * There is no general way to ask a dimension which biomes it generates. A mod's biomes that never generate or
+     * can't be found are still listed in its dimension, see {@link #biomeStatus}; biomes this world's settings rule
+     * out (Biomes O' Plenty's outside its world type) aren't.
      */
     public static List<Biome> listBiomes(WorldServer world) {
         BiomeProvider provider = world.getBiomeProvider();
@@ -121,12 +123,20 @@ public final class RetroLocaterAPI {
     }
 
     /**
-     * Whether a biome {@link #listBiomes} gives for this dimension is known to be there: the one biome of a
-     * single-biome dimension, or a biome the table places in this dimension. False for the biomes listed only because
-     * the table doesn't know where they belong, and in a mod dimension the table doesn't know, for every biome.
+     * What is known about a biome {@link #listBiomes} gives for this dimension: whether it's known to be there, and
+     * whether a search can find it at all
      */
-    public static boolean isBiomeConfirmedIn(WorldServer world, Biome biome) {
-        return world.getBiomeProvider() instanceof BiomeProviderSingle || BiomeHomes.dimensionOf(world).equals(BiomeHomes.homeOf(biome, world));
+    public static BiomeStatus biomeStatus(WorldServer world, Biome biome) {
+        if (world.getBiomeProvider() instanceof BiomeProviderSingle) {
+            return BiomeStatus.CONFIRMED;
+        }
+        if (BiomeHomes.neverGenerates(biome)) {
+            return BiomeStatus.NEVER_GENERATES;
+        }
+        if (BiomeHomes.isUnlocatable(biome)) {
+            return BiomeStatus.UNLOCATABLE;
+        }
+        return BiomeHomes.dimensionOf(world).equals(BiomeHomes.homeOf(biome, world)) ? BiomeStatus.CONFIRMED : BiomeStatus.UNCONFIRMED;
     }
 
     /**

@@ -7,6 +7,7 @@ import com.cosmos.retrobiomecompass.Tags;
 import com.cosmos.retrobiomecompass.client.ClientBiomeNames;
 import com.cosmos.retrobiomecompass.network.MessageOpenCompass;
 import com.cosmos.retrolocater.RetroLocaterConfig;
+import com.cosmos.retrolocater.api.BiomeStatus;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
@@ -31,10 +32,10 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
+import java.util.Map;
 
 /**
  * Right-click to pick a biome, then the needle points to the nearest place with it. The list and the search both
@@ -58,17 +59,15 @@ public class ItemBiomeCompass extends Item {
         ItemStack stack = player.getHeldItem(hand);
         if (!world.isRemote && player instanceof EntityPlayerMP) {
             List<String> biomes = new ArrayList<>();
-            Set<String> unconfirmed = new HashSet<>();
+            Map<String, BiomeStatus> statuses = new HashMap<>();
             for (Biome biome : RetroLocaterAPI.listBiomes((WorldServer) world)) {
                 ResourceLocation id = biome.getRegistryName();
                 if (id != null && !RetroBiomeCompassConfig.isBlacklisted(id.toString())) {
                     biomes.add(id.toString());
-                    if (!RetroLocaterAPI.isBiomeConfirmedIn((WorldServer) world, biome)) {
-                        unconfirmed.add(id.toString());
-                    }
+                    statuses.put(id.toString(), RetroLocaterAPI.biomeStatus((WorldServer) world, biome));
                 }
             }
-            RetroBiomeCompass.NETWORK.sendTo(new MessageOpenCompass(hand, biomes, unconfirmed), (EntityPlayerMP) player);
+            RetroBiomeCompass.NETWORK.sendTo(new MessageOpenCompass(hand, biomes, statuses), (EntityPlayerMP) player);
         }
         return new ActionResult<>(EnumActionResult.SUCCESS, stack);
     }

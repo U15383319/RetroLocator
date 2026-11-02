@@ -23,8 +23,9 @@ RetroLocaterAPI.registerSource(new IStructureSource() { ... });
 
 // 群系：这个维度可能有的群系（只有一种群系的维度只返回它），以及和 /locate biome 相同的查找
 List<Biome> biomes = RetroLocaterAPI.listBiomes(worldServer);
-// 其中哪些确定在这个维度：只列出来是因为不知道它属于哪个维度的，返回 false（表里没有的模组维度里全是 false）
-boolean confirmed = RetroLocaterAPI.isBiomeConfirmedIn(worldServer, biome);
+// 每个群系的状态：CONFIRMED 确定在这个维度、UNCONFIRMED 不知道属于哪个维度（表里没有的模组维度里全是）、
+// NEVER_GENERATES 属于这里但从不生成、UNLOCATABLE 会生成但按种子找不到
+BiomeStatus status = RetroLocaterAPI.biomeStatus(worldServer, biome);
 BlockPos plains = RetroLocaterAPI.locateBiome(worldServer, Biomes.PLAINS, player.getPosition());
 
 // 查询：当前维度能定位的所有结构（id、来源、能否找到未探索区域），以及和 /locate structure 相同的查找

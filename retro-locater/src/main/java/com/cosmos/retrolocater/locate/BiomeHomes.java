@@ -28,7 +28,8 @@ public final class BiomeHomes {
     public static final String NETHER = "nether";
     public static final String END = "the_end";
     /**
-     * Never generates by itself (the superflat void, Biomes O' Plenty's overworld biomes outside its world type)
+     * Not in this world: the superflat void outside its own preset, Biomes O' Plenty's overworld biomes outside its
+     * world type
      */
     private static final String NOWHERE = "";
 
@@ -55,6 +56,14 @@ public final class BiomeHomes {
      * Mod dimensions whose biomes are all in this table: only those are listed there
      */
     private static final Set<String> FULLY_KNOWN = new HashSet<>();
+    /**
+     * Registered, but never placed by their dimension's biome map. Listed in that dimension all the same
+     */
+    private static final Set<String> NEVER_GENERATED = new HashSet<>();
+    /**
+     * Generated, but not on the biome map searches read (underground), so they can't be found
+     */
+    private static final Set<String> UNLOCATABLE = new HashSet<>();
 
     @Nullable
     private static Field bopHellBiomesOption;
@@ -102,14 +111,14 @@ public final class BiomeHomes {
         }
         BIOME_DIMENSIONS.put("iceandfire:glacier", OVERWORLD);
         // Thaumcraft 6 only generates its magical forest; the eerie and eldritch biomes are registered but unused
-        BIOME_DIMENSIONS.put("thaumcraft:magical_forest", OVERWORLD);
-        BIOME_DIMENSIONS.put("thaumcraft:eerie", NOWHERE);
-        BIOME_DIMENSIONS.put("thaumcraft:eldritch", NOWHERE);
+        MOD_HOMES.put("thaumcraft", OVERWORLD);
+        NEVER_GENERATED.add("thaumcraft:eerie");
+        NEVER_GENERATED.add("thaumcraft:eldritch");
         // Tropicraft 7.1.9: these never come out of its biome map (sampled over 48000 blocks); only its tropics, ocean, beach,
         // river and rainforest mountains do
         for (String biome : Arrays.asList("tc_tropics_kelp_forest", "tc_tropics_rainforest_plains", "tc_tropics_rainforest_hills",
                 "tc_tropics_rainforest_island_mountains", "tc_tropics_lake")) {
-            BIOME_DIMENSIONS.put("tropicraft:" + biome, NOWHERE);
+            NEVER_GENERATED.add("tropicraft:" + biome);
         }
         // BetterNether 0.1.8 has no biomes of its own; Nether API registers them for it, in the nether
         PREFIX_DIMENSIONS.put("nether_api:betternether_", NETHER);
@@ -118,7 +127,7 @@ public final class BiomeHomes {
         MOD_HOMES.put("betterendforge", END);
         for (String cave : Arrays.asList("end_cave", "empty_end_cave", "jade_cave", "empty_aurora_cave", "lush_aurora_cave", "empty_smaragdant_cave",
                 "lush_smaragdant_cave")) {
-            BIOME_DIMENSIONS.put("betterendforge:" + cave, NOWHERE);
+            UNLOCATABLE.add("betterendforge:" + cave);
         }
     }
 
@@ -162,6 +171,20 @@ public final class BiomeHomes {
         }
         // The rest of vanilla's biomes are the overworld's
         return "minecraft".equals(id.getNamespace()) ? OVERWORLD : null;
+    }
+
+    /**
+     * Registered, but never placed by its dimension's biome map
+     */
+    public static boolean neverGenerates(Biome biome) {
+        return biome.getRegistryName() != null && NEVER_GENERATED.contains(biome.getRegistryName().toString());
+    }
+
+    /**
+     * Generated, but not where a search from the seed can find it
+     */
+    public static boolean isUnlocatable(Biome biome) {
+        return biome.getRegistryName() != null && UNLOCATABLE.contains(biome.getRegistryName().toString());
     }
 
     /**

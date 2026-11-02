@@ -54,19 +54,24 @@
 | Biomes O' Plenty 7.0.1 | 5 个下界群系在下界：BOP 自己替换下界的群系时任何世界类型都有；装了 Nether API 时由它接管下界，它的配置“World-Type Dependency (Nether)”（默认开）让这 5 个也只在 BOP 世界类型里出现，本模组会读这个配置。其余群系只在世界类型是 Biomes O' Plenty（`BIOMESOP`）时出现在主世界，其他世界类型里一个都不生成 |
 | Ice and Fire 的 `glacier` | 主世界 |
 | BetterNether 0.1.8.6 | 下界。它自己不注册真正的群系，装了 Nether API（1.5.4）时由 Nether API 以 `nether_api:betternether_*` 注册；只装 BetterNether 时下界仍然只有原版群系 |
-| Thaumcraft 6.1.BETA26 | `magical_forest` 在主世界；`eerie` 和 `eldritch` 注册了但不生成，不列出 |
+| Thaumcraft 6.1.BETA26 | 主世界。只生成 `magical_forest`；`eerie` 和 `eldritch` 注册了但没有任何地方用到，列在主世界、标“不生成” |
 | Traverse 1.6.0、Defiled Lands 1.4.3、Vampirism 1.6.2 | 主世界 |
 | NetherEx 2.2.5 | 下界（装不装 Nether API 都一样） |
 | Advent of Ascension 3.3.6 | 22 个维度各一种群系，群系和维度同名（`aoa3:abyss` 在 abyss 维度……） |
-| Tropicraft 7.1.9 | 热带维度（Tropics）。`kelp_forest`、`rainforest_plains`、`rainforest_hills`、`rainforest_island_mountains`、`lake` 这 5 个在 48000 格范围的采样里一次都没出现，也定位不到，不列出 |
+| Tropicraft 7.1.9 | 热带维度（Tropics）。`kelp_forest`、`rainforest_plains`、`rainforest_hills`、`rainforest_island_mountains`、`lake` 这 5 个在 48000 格范围的采样里一次都没出现，也定位不到，列在热带维度、标“不生成” |
 | Stygian End 1.0.4 | 末地，和原版的末地群系混在一起 |
-| BetterEnd Forge Backport 1.3.9（依赖 Nether API） | 末地的外围岛屿（离中心约 2000 格以外）；7 个洞穴群系（`end_cave`、`jade_cave`……）在地下、不在群系分布图上，按种子找不到，不列出 |
+| BetterEnd Forge Backport 1.3.9（依赖 Nether API） | 末地的外围岛屿（离中心约 2000 格以外）；7 个洞穴群系（`end_cave`、`jade_cave`……）在地下、不在群系分布图上，按种子找不到，列在末地、标“无法定位” |
 
 - 表里完整知道的模组维度（暮色森林、Betweenlands、Atum、Aether、Erebus、Midnight、The Aurorian、Icaria、Tropicraft 的热带维度、恐惧之地）只列它自己的群系。
 - 主世界、下界、末地列出属于它的群系，加上表里没有的群系（其他模组的群系，不知道就不排除）。
 - 表里没有的模组维度：列出除了明确属于下界、末地或上面那些模组维度之外的所有群系，因为很多模组维度直接用主世界的群系。
 - 表里没有的群系照旧到处都列，最坏也就是“找不到”。新的模组照样加一行即可。
-- `RetroLocaterAPI.isBiomeConfirmedIn` 区分两种：确定在这个维度的（只有一种群系的维度那一种、表里登记在这个维度的），和只因为不知道才列出来的。群系罗盘给后一种标“未确认维度”。表里没有的模组维度里，连主世界群系也算未确认。
+- `RetroLocaterAPI.biomeStatus` 给每个列出的群系一个状态，群系罗盘按它标注：
+  - `CONFIRMED`：确定在这个维度（只有一种群系的维度那一种、表里登记在这个维度的），不标注。
+  - `UNCONFIRMED`：只因为不知道它属于哪个维度才列出来，标“未确认维度”。表里没有的模组维度里，连主世界群系也算未确认。
+  - `NEVER_GENERATES`：属于这个维度、注册了，但群系分布里从不出现（Thaumcraft、Tropicraft 那几个），标“不生成”。
+  - `UNLOCATABLE`：会生成，但不在按种子查找的群系分布图上（BetterEnd 的洞穴），标“无法定位”。
+- 只是这个世界的设置下不生成的群系仍然不列：BOP 的群系在别的世界类型里、超平坦的 `void` 在别的预设里。
 
 ### 下界传送门、刷怪笼、战利品箱和蜂巢（/locate poi）
 

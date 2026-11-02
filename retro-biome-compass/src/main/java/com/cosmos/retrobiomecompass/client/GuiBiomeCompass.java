@@ -8,6 +8,7 @@ import com.cosmos.retrobiomecompass.item.CompassTarget;
 import com.cosmos.retrobiomecompass.item.ItemBiomeCompass;
 import com.cosmos.retrobiomecompass.network.MessageLocate;
 import com.cosmos.retrobiomecompass.network.MessageTeleport;
+import com.cosmos.retrolocater.api.BiomeStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
@@ -29,7 +30,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Pick the biome the compass should point to. Each row shows the biome's mod and climate, like Nature's Compass.
@@ -52,11 +53,11 @@ public class GuiBiomeCompass extends GuiScreen {
     private GuiButton locateButton;
     private GuiButton sortButton;
 
-    public GuiBiomeCompass(EnumHand hand, List<String> biomes, Set<String> unconfirmed) {
+    public GuiBiomeCompass(EnumHand hand, List<String> biomes, Function<String, BiomeStatus> statuses) {
         this.hand = hand;
         sortByMod = RetroBiomeCompassConfig.client.sortByMod;
         for (String id : biomes) {
-            rows.add(new Row(id, unconfirmed.contains(id)));
+            rows.add(new Row(id, statuses.apply(id)));
         }
     }
 
@@ -195,14 +196,11 @@ public class GuiBiomeCompass extends GuiScreen {
         final String ownName;
         final String modName;
         final String climate;
-        /**
-         * Listed only because it isn't known which dimension the biome belongs to
-         */
-        final boolean unconfirmed;
+        final BiomeStatus status;
 
-        Row(String id, boolean unconfirmed) {
+        Row(String id, BiomeStatus status) {
             this.id = id;
-            this.unconfirmed = unconfirmed;
+            this.status = status;
             name = ClientBiomeNames.displayName(id);
             ownName = BiomeNames.ownName(id);
             String namespace = BiomeNames.namespace(id);
@@ -258,10 +256,12 @@ public class GuiBiomeCompass extends GuiScreen {
         protected void drawSlot(int slotIndex, int x, int y, int height, int mouseX, int mouseY, float partialTicks) {
             Row row = shown.get(slotIndex);
             int nameWidth = getListWidth() - 8;
-            if (row.unconfirmed) {
-                String note = I18n.format(Tags.MOD_ID + ".gui.unconfirmed");
+            if (row.status != BiomeStatus.CONFIRMED) {
+                String note = I18n.format(Tags.MOD_ID + ".gui.status." + row.status.name().toLowerCase(Locale.ROOT));
                 int noteWidth = fontRenderer.getStringWidth(note);
-                fontRenderer.drawString(note, x + getListWidth() - 6 - noteWidth, y + 1, 0xC09050);
+                // Can't be found at all: red; may not be here: amber
+                int color = row.status == BiomeStatus.UNCONFIRMED ? 0xC09050 : 0xC06060;
+                fontRenderer.drawString(note, x + getListWidth() - 6 - noteWidth, y + 1, color);
                 nameWidth -= noteWidth + 6;
             }
             fontRenderer.drawString(fontRenderer.trimStringToWidth(row.name, nameWidth), x + 2, y + 1, 0xFFFFFF);

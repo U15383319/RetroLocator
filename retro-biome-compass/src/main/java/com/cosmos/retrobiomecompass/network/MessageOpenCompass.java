@@ -1,6 +1,7 @@
 package com.cosmos.retrobiomecompass.network;
 
 import com.cosmos.retrobiomecompass.RetroBiomeCompass;
+import com.cosmos.retrolocater.api.BiomeStatus;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.util.EnumHand;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
@@ -10,28 +11,28 @@ import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 
 /**
  * Server to client: the biomes the compass can look for in the player's dimension (by registry name), opens the
  * selection screen. The server decides, since it knows the dimension's biome provider and its own blacklist. Also
- * which of them aren't known to be in this dimension, see RetroLocaterAPI#isBiomeConfirmedIn.
+ * what is known about each of them, see RetroLocaterAPI#biomeStatus.
  */
 public class MessageOpenCompass implements IMessage {
 
     private EnumHand hand;
     private List<String> biomes;
-    private Set<String> unconfirmed;
+    private Map<String, BiomeStatus> statuses;
 
     public MessageOpenCompass() {
     }
 
-    public MessageOpenCompass(EnumHand hand, List<String> biomes, Set<String> unconfirmed) {
+    public MessageOpenCompass(EnumHand hand, List<String> biomes, Map<String, BiomeStatus> statuses) {
         this.hand = hand;
         this.biomes = biomes;
-        this.unconfirmed = unconfirmed;
+        this.statuses = statuses;
     }
 
     public EnumHand getHand() {
@@ -42,8 +43,8 @@ public class MessageOpenCompass implements IMessage {
         return Collections.unmodifiableList(biomes);
     }
 
-    public Set<String> getUnconfirmed() {
-        return Collections.unmodifiableSet(unconfirmed);
+    public BiomeStatus getStatus(String biome) {
+        return statuses.getOrDefault(biome, BiomeStatus.CONFIRMED);
     }
 
     @Override
@@ -51,13 +52,13 @@ public class MessageOpenCompass implements IMessage {
         hand = buf.readBoolean() ? EnumHand.OFF_HAND : EnumHand.MAIN_HAND;
         int size = buf.readInt();
         biomes = new ArrayList<>(size);
-        unconfirmed = new HashSet<>();
+        statuses = new HashMap<>();
+        BiomeStatus[] values = BiomeStatus.values();
         for (int i = 0; i < size; i++) {
             String biome = ByteBufUtils.readUTF8String(buf);
             biomes.add(biome);
-            if (buf.readBoolean()) {
-                unconfirmed.add(biome);
-            }
+            int status = buf.readByte();
+            statuses.put(biome, status < values.length ? values[status] : BiomeStatus.CONFIRMED);
         }
     }
 
@@ -67,7 +68,7 @@ public class MessageOpenCompass implements IMessage {
         buf.writeInt(biomes.size());
         for (String biome : biomes) {
             ByteBufUtils.writeUTF8String(buf, biome);
-            buf.writeBoolean(unconfirmed.contains(biome));
+            buf.writeByte(getStatus(biome).ordinal());
         }
     }
 
