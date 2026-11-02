@@ -49,17 +49,17 @@
 | 群系 | 属于 |
 | --- | --- |
 | 原版群系 | 主世界（`hell` 下界、`sky` 末地；`void` 只在超平坦的虚空预设里，那是单一群系，不进其他列表） |
-| 暮色森林 3.11、The Betweenlands 3.9.6、Atum 2 2.0.20、The Aether 1.5.4.1、The Erebus 1.0.32 | 各自的维度（Erebus 的 `fields_sub_forest` 只在大片极乐原野中间偶尔出现，很稀少，6400 格内常常找不到） |
+| 暮色森林 3.11、The Betweenlands 3.9.6、Atum 2 2.0.20、The Aether 1.5.4.1、The Erebus 1.0.32、The Midnight 0.3.5 | 各自的维度（Erebus 的 `fields_sub_forest` 只在大片极乐原野中间偶尔出现，很稀少，6400 格内常常找不到） |
 | AbyssalCraft 1.11.3 | darklands 系列和 `coralium_infested_swamp` 在主世界，dreadlands 系列在恐惧之地，其余三个各在自己的维度 |
 | Biomes O' Plenty 7.0.1 | 5 个下界群系在下界：BOP 自己替换下界的群系时任何世界类型都有；装了 Nether API 时由它接管下界，它的配置“World-Type Dependency (Nether)”（默认开）让这 5 个也只在 BOP 世界类型里出现，本模组会读这个配置。其余群系只在世界类型是 Biomes O' Plenty（`BIOMESOP`）时出现在主世界，其他世界类型里一个都不生成 |
 | Ice and Fire 的 `glacier` | 主世界 |
 | BetterNether 0.1.8.6 | 下界。它自己不注册真正的群系，装了 Nether API（1.5.4）时由 Nether API 以 `nether_api:betternether_*` 注册；只装 BetterNether 时下界仍然只有原版群系 |
 | Thaumcraft 6.1.BETA26 | `magical_forest` 在主世界；`eerie` 和 `eldritch` 注册了但不生成，不列出 |
-| Traverse 1.6.0 | 主世界 |
+| Traverse 1.6.0、Defiled Lands 1.4.3、Vampirism 1.6.2 | 主世界 |
 | NetherEx 2.2.5 | 下界（装不装 Nether API 都一样） |
 | BetterEnd Forge Backport 1.3.9（依赖 Nether API） | 末地的外围岛屿（离中心约 2000 格以外）；7 个洞穴群系（`end_cave`、`jade_cave`……）在地下、不在群系分布图上，按种子找不到，不列出 |
 
-- 表里完整知道的模组维度（暮色森林、Betweenlands、Atum、Aether、Erebus、恐惧之地）只列它自己的群系。
+- 表里完整知道的模组维度（暮色森林、Betweenlands、Atum、Aether、Erebus、Midnight、恐惧之地）只列它自己的群系。
 - 主世界、下界、末地列出属于它的群系，加上表里没有的群系（其他模组的群系，不知道就不排除）。
 - 表里没有的模组维度：列出除了明确属于下界、末地或上面那些模组维度之外的所有群系，因为很多模组维度直接用主世界的群系。
 - 表里没有的群系照旧到处都列，最坏也就是“找不到”。新的模组照样加一行即可。

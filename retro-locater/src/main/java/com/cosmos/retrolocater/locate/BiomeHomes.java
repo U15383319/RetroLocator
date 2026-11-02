@@ -61,8 +61,11 @@ public final class BiomeHomes {
         MOD_DIMENSIONS.put("atum", "atum");
         MOD_DIMENSIONS.put("aether_legacy", "AetherI");
         MOD_DIMENSIONS.put("erebus", "EREBUS");
+        MOD_DIMENSIONS.put("midnight", "midnight");
         FULLY_KNOWN.addAll(MOD_DIMENSIONS.values());
         MOD_HOMES.put("traverse", OVERWORLD);
+        MOD_HOMES.put("defiledlands", OVERWORLD);
+        MOD_HOMES.put("vampirism", OVERWORLD);
         // NetherEx replaces the nether's biomes, with or without Nether API
         MOD_HOMES.put("netherex", NETHER);
 
