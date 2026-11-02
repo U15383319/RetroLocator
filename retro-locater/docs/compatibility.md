@@ -25,7 +25,7 @@
 | The Erebus 1.0.32 | `WorldGenSpiderDungeons`、`WorldGenWaspDungeon`、`WorldGenAntlionDungeon`、`WorldGenLocustShrine`、`WorldGenDragonflyDungeon` | 生成步骤 |
 | Thaumcraft 6.1.BETA26 | `WorldGenMound`（古冢） | 生成步骤 |
 | Advent of Ascension 3.3.6 | 各维度的地牢、神殿、符文神龛、塔、乐透小屋…，如 `FleshTemple`、`DawnlightDungeon`、`WaterRuneShrine`；远古洞穴、不朽地牢按房间列出；分几块生成的只列第一块 | 生成步骤 |
-| The Aurorian 1.2 | `RuinsWorldGenerator`、`GraveyardWorldGenerator`、`RunestoneTowerWorldGenerator`、`UmbraTowerWorldGenerator`（月宫、暗石地牢没在测试范围里出现） | 生成步骤 |
+| The Aurorian 1.2 | `RuinsWorldGenerator`、`GraveyardWorldGenerator`、`UmbraTowerWorldGenerator`；三个地牢（`MoonTempleWorldGenerator`、`RunestoneTowerWorldGenerator`、`DarkstoneDungeonWorldGenerator`）未探索区域也行，见下文“按种子预测” | 生成步骤 |
 | NetherEx 2.2.5 | `ghast_queen_shrine`、`pigtificate_village/tiny_pigtificate_village`（都很少见，测试范围里没出现） | 模板 |
 
 测试中的误判 `quark:SpeleothemGenerator`（钟乳石）和 `iceandfire:WorldGenRoostBoulder`（龙巢旁的巨石）已默认加进 `disabledGenerators`。后来测的群系模组也一样：Erebus、Thaumcraft、Advent of Ascension、The Aurorian 的树、花、蘑菇、岩石、水晶、珊瑚，The Midnight 用模板放的蘑菇和树，BetterEnd 的地形装饰，都默认排除；NetherEx 的群系特性处理器整个排除，它的神龛和猪民村庄按各自的模板名记录。小结构（Vampirism 的猎人营地是一顶帐篷加篝火，Erebus 的蝗虫神龛只有几十个方块）登记为已知结构，不管大小都记录。The Midnight（只有熔岩陨坑这种地形）、Traverse、Stygian End、BetterNether 没有结构；Tropicraft 的火山和 Koa 村庄、Lands of Icaria 的村庄和遗迹、BetterEnd 的飞船残骸和永恒传送门在测试范围里没出现。`quark:UndergroundBiomes`（地下生物群系）保留，它也算一种有意义的地点。Ruins 用自己的结构格式，目前只能按模组笼统定位。
@@ -74,6 +74,7 @@ ReC 的结构全是两个地形事件处理器放的，通用捕获只能叫它�
 | Mowzie's Mobs | 铁魔像房间 `mowziesmobs:MowzieWorldGenerator`、巴拉科亚村 `mowziesmobs:ServerEventHandler` | 和原版村庄一样的网格：每格用种子选一个点，再掷概率、看群系。村庄用的是区块生成器的“填充”随机数，只支持原版主世界、超平坦和 BoP 的主世界 |
 | Roguelike Dungeons | 地牢 `roguelike:DungeonGenerator` | 网格 + 概率选出区块，然后在离它 40~100 格的地方随机试 50 个点，第一个群系合适、300 格内没有要塞的点就是预测位置。地形不合格时它会换下一个点，所以实际地牢可能离预测点最多 200 格；生成后罗盘会改指真正的位置 |
 | Doomlike Dungeons | 地牢 `dldungeonsjbg:GenerationHandler` | 按网格（格子大小由频率配置决定）每格用“种子 + 维度 + 格子”播种的随机数选一个中心区块，排除配置里的群系和出生点附近，再按中心的群系选主题，没有合适主题的不建。都不看地形，所以是精确的；地牢随着周围最多 6 个区块生成一块块建出来 |
+| The Aurorian | 月宫 `theaurorian:MoonTempleWorldGenerator`、符石地牢 `theaurorian:RunestoneTowerWorldGenerator`、暗石地牢 `theaurorian:DarkstoneDungeonWorldGenerator` | 三个地牢都在固定的区块网格上：区块坐标加上地牢密度配置算出的偏移，能被间距（默认符石地牢 32、暗石地牢 64、月宫 128 个区块）整除的区块就是中心，不看种子也不看地形，模组自己的地牢定位器也是这么找的。直接调用模组自己的判断方法，所以跟着它的配置走。地牢以中心区块为准，随周围的区块填充一块块建出来，暗石地牢的通道最远伸出 6 个区块 |
 | Electroblob's Wizardry | 法师塔、方尖碑、神龛、图书馆遗迹、地下图书馆遗迹（`ebwizardry:WorldGenWizardTower`、`WorldGenObelisk`、`WorldGenShrine`、`WorldGenLibraryRuins`、`WorldGenUndergroundLibraryRuins`） | 每种用 Forge 的区块随机数加上自己的常数重新播种，掷一次稀有度（地上的图书馆还要森林、丛林或沼泽），选模板、旋转、镜像，然后在区块里试 10 个点。第一个点精确预测；地形（地面平不平、水多不多，地下图书馆要旁边正好有空洞）决定 10 个点里有没有合格的 |
 
 - 预测以和记录相同的 id 注册，`/locate`、罗盘取预测和记录里最近的一个；已经生成并记录下来的，直接用记录的真实位置。
@@ -98,5 +99,7 @@ RLCraft 及其衍生整合包用的不是原版冰与火和 Roguelike Dungeons�
 ### 没做的
 
 冰与火雪村（它用一个**没有种子**的随机数决定生不生成，每次都不一样）；Quark 的变种地牢（替换原版地牢，原版地牢要在地下找空腔）；Ruins（按地表形状和附近已有遗迹选址）；Battle Towers、Astral Sorcery（选址取决于探索顺序，只读它们自己的记录，见上文）；Recurrent Complex（已经有它自己的生成记录，见上文）；暮色森林的结构走原版 MapGen 体系，本来就能预测。
+
+群系模组里：Aurorian 的本影塔（用一个不随种子的随机数掷概率，还要求地面平坦）；Vampirism 的吸血鬼地牢（和原版地牢一样在地下找空腔）和猎人营地（要平地）；Erebus 的各种地牢（放在群系装饰的最后，前面池塘、湖泊、琥珀等用掉多少随机数取决于地形，轮到地牢时已经算不出来）。
 
 没有候选位置的结构（选址取决于探索顺序或完全看地形的）也不做“生成区块去找”：那等于替玩家跑图，代价没有上限，还会永久改变存档。

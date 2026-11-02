@@ -8,6 +8,7 @@ import com.cosmos.retrolocater.compat.LycanitesDungeonCompat;
 import com.cosmos.retrolocater.compat.RecurrentComplexCompat;
 import com.cosmos.retrolocater.compat.VillageComponentSource;
 import com.cosmos.retrolocater.compat.WizardryCompat;
+import com.cosmos.retrolocater.compat.prediction.AurorianDungeonPrediction;
 import com.cosmos.retrolocater.compat.prediction.DoomlikePrediction;
 import com.cosmos.retrolocater.compat.prediction.IceAndFirePrediction;
 import com.cosmos.retrolocater.compat.prediction.IceAndFireRLCraftPrediction;
@@ -81,6 +82,9 @@ public class RetroLocater {
             }
             if (Loader.isModLoaded("ebwizardry")) {
                 WizardryPrediction.register();
+            }
+            if (Loader.isModLoaded("theaurorian")) {
+                AurorianDungeonPrediction.register();
             }
             if (Loader.isModLoaded("roguelike")) {
                 if (RoguelikeFnarPrediction.isPresent()) {
