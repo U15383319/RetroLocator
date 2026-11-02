@@ -25,6 +25,14 @@ public final class KnownStructures {
             // Doomlike Dungeons builds each dungeon a chunk at a time from this generator
             {"dldungeonsjbg", "GenerationHandler"},
             {"ebwizardry", "WorldGenWizardTower", "WorldGenObelisk", "WorldGenShrine", "WorldGenLibraryRuins", "WorldGenUndergroundLibraryRuins"},
+            // Small ones too: the hunter camp is a tent and a campfire, the locust shrine a few dozen blocks
+            {"vampirism", "WorldGenVampireDungeon", "WorldGenHunterCamp"},
+            {"erebus", "WorldGenAntlionDungeon", "WorldGenAntlionLair", "WorldGenDragonflyDungeon", "WorldGenLocustShrine", "WorldGenSpiderDungeons",
+                    "WorldGenWaspDungeon"},
+            {"thaumcraft", "WorldGenMound"},
+            {"defiledlands", "WorldGenConjuringAltar", "WorldGenDungeonsDefiled"},
+            {"theaurorian", "RuinsWorldGenerator", "GraveyardWorldGenerator", "MoonTempleWorldGenerator", "UmbraTowerWorldGenerator",
+                    "DarkstoneDungeonWorldGenerator", "RunestoneTowerWorldGenerator"},
     };
 
     private KnownStructures() {

@@ -21,8 +21,14 @@
 | AbyssalCraft 1.11.3 | `AbyStronghold`、`Dreadlands_Mineshaft`、`Omothol`（未探索区域也行，起点就是中心的杰扎哈神殿）；Omothol 城的建筑、修格斯巢穴、暗域的神龛和遗迹 | MapGen（重放）+ 模板 + 生成步骤 |
 | The Betweenlands 3.9.6 | `WorldGenSludgeWormDungeon`、`WorldGenUndergroundRuins`、`WorldGenTarPoolDungeon`、`WorldGenWightFortress`… | 生成步骤（结构和树、矿共用一串随机数，没法预测） |
 | YUNG's Better Mineshafts 2.2.1 | `bettermineshafts:Mineshaft`（替换原版矿井，`/locate Mineshaft` 也能找到；未探索区域也行） | MapGen（重放） |
+| Vampirism 1.6.2 | `WorldGenVampireDungeon`、`WorldGenHunterCamp`；村庄里的教堂、图腾、猎人训练师小屋（`Vampirism-MC/To/TR`，未探索区域也行） | 生成步骤 + 村庄组件 |
+| The Erebus 1.0.32 | `WorldGenSpiderDungeons`、`WorldGenWaspDungeon`、`WorldGenAntlionDungeon`、`WorldGenLocustShrine`、`WorldGenDragonflyDungeon` | 生成步骤 |
+| Thaumcraft 6.1.BETA26 | `WorldGenMound`（古冢） | 生成步骤 |
+| Advent of Ascension 3.3.6 | 各维度的地牢、神殿、符文神龛、塔、乐透小屋…，如 `FleshTemple`、`DawnlightDungeon`、`WaterRuneShrine`；远古洞穴、不朽地牢按房间列出；分几块生成的只列第一块 | 生成步骤 |
+| The Aurorian 1.2 | `RuinsWorldGenerator`、`GraveyardWorldGenerator`、`RunestoneTowerWorldGenerator`、`UmbraTowerWorldGenerator`（月宫、暗石地牢没在测试范围里出现） | 生成步骤 |
+| NetherEx 2.2.5 | `ghast_queen_shrine`、`pigtificate_village/tiny_pigtificate_village`（都很少见，测试范围里没出现） | 模板 |
 
-测试中的误判 `quark:SpeleothemGenerator`（钟乳石）和 `iceandfire:WorldGenRoostBoulder`（龙巢旁的巨石）已默认加进 `disabledGenerators`。`quark:UndergroundBiomes`（地下生物群系）保留，它也算一种有意义的地点。Ruins 用自己的结构格式，目前只能按模组笼统定位。
+测试中的误判 `quark:SpeleothemGenerator`（钟乳石）和 `iceandfire:WorldGenRoostBoulder`（龙巢旁的巨石）已默认加进 `disabledGenerators`。后来测的群系模组也一样：Erebus、Thaumcraft、Advent of Ascension、The Aurorian 的树、花、蘑菇、岩石、水晶、珊瑚，The Midnight 用模板放的蘑菇和树，BetterEnd 的地形装饰，都默认排除；NetherEx 的群系特性处理器整个排除，它的神龛和猪民村庄按各自的模板名记录。小结构（Vampirism 的猎人营地是一顶帐篷加篝火，Erebus 的蝗虫神龛只有几十个方块）登记为已知结构，不管大小都记录。The Midnight（只有熔岩陨坑这种地形）、Traverse、Stygian End、BetterNether 没有结构；Tropicraft 的火山和 Koa 村庄、Lands of Icaria 的村庄和遗迹、BetterEnd 的飞船残骸和永恒传送门在测试范围里没出现。`quark:UndergroundBiomes`（地下生物群系）保留，它也算一种有意义的地点。Ruins 用自己的结构格式，目前只能按模组笼统定位。
 
 ### Recurrent Complex
 

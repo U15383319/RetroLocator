@@ -5,6 +5,7 @@ import net.minecraftforge.fml.common.ModContainer;
 
 import javax.annotation.Nullable;
 import java.io.File;
+import java.io.IOException;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.security.CodeSource;
@@ -75,6 +76,8 @@ public final class ModOwnerLookup {
         if (modSource == null) {
             return false;
         }
+        // A dedicated server knows its mods as "./mods/x.jar": compare the files, not how their paths are written
+        modSource = canonical(modSource);
         if (classSource.equals(modSource)) {
             return true;
         }
@@ -99,9 +102,17 @@ public final class ModOwnerLookup {
             if (!path.startsWith("file:")) {
                 return null;
             }
-            return new File(URLDecoder.decode(new URL(path).getPath(), "UTF-8")).getAbsoluteFile();
+            return canonical(new File(URLDecoder.decode(new URL(path).getPath(), "UTF-8")));
         } catch (Exception e) {
             return null;
+        }
+    }
+
+    private static File canonical(File file) {
+        try {
+            return file.getCanonicalFile();
+        } catch (IOException e) {
+            return file.getAbsoluteFile();
         }
     }
 

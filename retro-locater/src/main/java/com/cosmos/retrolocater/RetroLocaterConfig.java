@@ -79,12 +79,39 @@ public class RetroLocaterConfig {
 
         @Config.Comment({"Generators to ignore, by structure id (modid:ClassName) or fully qualified class name.", "'*' is a wildcard. Example: \"somemod:*\", \"com.example.gen.*\"",
                 "The defaults are decorations that were mistaken for structures in testing: Quark stalactites, the boulders around Ice and Fire dragon",
-                "roosts, Aether clouds, Atum's dead trees and springs, Betweenlands trees, mushrooms, logs and ores, and AbyssalCraft's Abyssal lakes."})
+                "roosts, Aether clouds, Atum's dead trees and springs, Betweenlands trees, mushrooms, logs and ores, AbyssalCraft's Abyssal lakes,",
+                "Thaumcraft's trees, Erebus trees, mushrooms, logs, rocks, lakes, amber and gems, the Midnight's ores and its tree and mushroom",
+                "templates, the Aurorian's willows (and its ruin templates, recorded by their generator already), BetterEnd's terrain features,",
+                "Advent of Ascension's trees, plants, candy, crystals, corals, rocks and wreckage (and the further pieces of its structures",
+                "built in parts), Lands of Icaria's pillars,",
+                "and NetherEx's biome features (its shrines and villages are recorded by their templates, its arches and mushrooms not)."})
         public String[] disabledGenerators = {"quark:SpeleothemGenerator", "iceandfire:WorldGenRoostBoulder", "aether_legacy:AetherGenClouds",
                 "atum:WorldGenDeadwood", "atum:WorldGenSpring", "thebetweenlands:WorldGenWeedwoodTree", "thebetweenlands:WorldGenRottenWeedwoodTree",
                 "thebetweenlands:WorldGenHearthgroveTree", "thebetweenlands:WorldGenNibbletwigTree", "thebetweenlands:WorldGenSapTree",
                 "thebetweenlands:WorldGenRubberTree", "thebetweenlands:WorldGenBigBulbCappedMushroom", "thebetweenlands:WorldGenRottenLogs",
-                "thebetweenlands:WorldGenBLMinable", "abyssalcraft:WorldGenAbyLake"};
+                "thebetweenlands:WorldGenBLMinable", "abyssalcraft:WorldGenAbyLake",
+                "thaumcraft:WorldGenGreatwoodTrees", "thaumcraft:WorldGenSilverwoodTrees",
+                "erebus:WorldGenAmberGround", "erebus:WorldGenBamboo", "erebus:WorldGenBigLogs", "erebus:WorldGenCypressTree",
+                "erebus:WorldGenErebusHugeTree", "erebus:WorldGenEucalyptusTree", "erebus:WorldGenGiantMushrooms", "erebus:WorldGenMarshwoodTree",
+                "erebus:WorldGenRedGem", "erebus:WorldGenRottenTreeStump", "erebus:WorldGenBaobabTree", "erebus:WorldGenPetrifiedTrees",
+                "erebus:WorldGenRockSpike", "erebus:WorldGenDesertRockGneiss", "erebus:WorldGenErebusLakesWithEdge",
+                "midnight:MidnightOreGenerator", "midnight:mushroom/*", "midnight:trees/*",
+                "theaurorian:weepingwillow/*", "theaurorian:ruins/*",
+                "betterendforge:ArchFeature", "betterendforge:ThinArchFeature", "betterendforge:EndLakeFeature", "betterendforge:IceStarFeature",
+                "betterendforge:JellyshroomFeature", "betterendforge:LucerniaFeature", "betterendforge:MossyGlowshroomFeature",
+                "betterendforge:TunelCaveFeature",
+                "aoa3:*Tree*", "aoa3:*CandyCane*", "aoa3:Lollypop*", "aoa3:SwirlPop*", "aoa3:*Chocolate*", "aoa3:CandyStack", "aoa3:CandyTube",
+                "aoa3:*PeppermintStack", "aoa3:*CrystalChunk*", "aoa3:*Coral*", "aoa3:*BaronRock*", "aoa3:BaronArch*", "aoa3:AbyssalArch*",
+                "aoa3:Blood*", "aoa3:BulbStock", "aoa3:Eye*", "aoa3:ShadeBush*", "aoa3:Celebulb", "aoa3:CelevePole", "aoa3:*Deepshroom*",
+                "aoa3:DeepSpire*", "aoa3:FossilisedRibs*", "aoa3:BoneCircle", "aoa3:DawnCage*", "aoa3:*Starflower*", "aoa3:*Tulip",
+                "aoa3:DayseeFlower", "aoa3:GardenGrass", "aoa3:MarshLilly*", "aoa3:Sunflower*", "aoa3:WizardFlower", "aoa3:*Havendales",
+                "aoa3:RockriderBoulder", "aoa3:*LelyetianStem", "aoa3:*LelyetianWiggler", "aoa3:GrawPillar", "aoa3:LunarIsland*",
+                "aoa3:Fungshroom", "aoa3:Tiny*", "aoa3:MiniTentacles", "aoa3:Toxic*", "aoa3:VoxBranch*", "aoa3:VoxFungi",
+                "aoa3:*DegradedLampPost", "aoa3:DegradedSupportBeam*", "aoa3:ShyreDecoration*", "aoa3:*ShyreStock",
+                // Further pieces of structures built in parts: the first piece stands for the whole
+                "aoa3:*Pt2", "aoa3:*Pt3", "aoa3:*Pt4", "aoa3:*Pt5", "aoa3:*Pt6", "aoa3:*Pt7", "aoa3:*Pt8",
+                "landsoficaria:pillar/*",
+                "netherex:BiomeTraitGenerationHandler", "netherex:soul_sandstone_arch/*", "netherex:spoul_shroom/*"};
 
         @Config.Comment({"Generators whose every non-air block counts, including terrain-like blocks (dirt, grass, leaves...) that are normally ignored.",
                 "For structures made of natural blocks, e.g. \"tconstruct:SlimeIslandGenerator\". Same id/class/wildcard format as disabledGenerators."})

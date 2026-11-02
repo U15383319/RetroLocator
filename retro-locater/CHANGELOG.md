@@ -65,3 +65,5 @@
 - Also Defiled Lands' and Vampirism's biomes in the overworld and the Midnight's in its own dimension
 - Also Advent of Ascension's biomes, each in its dimension of the same name, Tropicraft's, the Aurorian's and Lands of Icaria's in their own dimensions and Stygian End's in the end; five Tropicraft biomes that never generate are marked as such
 - `RetroLocaterAPI.biomeStatus`: whether a listed biome is known to be in the dimension or listed only because it isn't known where it belongs, and whether it never generates or can't be located
+- Structures of the biome mods tested in their worlds (Advent of Ascension, the Erebus, Vampirism, the Aurorian, Thaumcraft, Defiled Lands, NetherEx, Lands of Icaria): their decorations mistaken for structures are ignored by default (trees, plants, mushrooms, rocks, crystals...), their small dungeons, camps and shrines are recorded whatever their size, and NetherEx's shrines and villages by their own template names
+- Structures are named after the right mod on dedicated servers too when the mod's classes aren't in its main class's package (Advent of Ascension's showed up as "unknown:")
