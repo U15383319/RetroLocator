@@ -31,7 +31,7 @@ Minecraft 1.12.2 的群系罗盘：选一种群系，指针就指向离你最近
 
 ### 群系名称
 
-1.12 的群系只有英文名，没有翻译。原版群系的中文名放在本模组的语言文件里（取自高版本的官方译名），键是 `biome.<注册名>`，比如 `biome.minecraft:plains=平原`；资源包可以照样给模组群系加上中文名。没有翻译的群系显示它自己的英文名，缺空格的会补上（`ForestHills` 显示成 `Forest Hills`）。
+1.12 的群系只有英文名，没有翻译。本模组的语言文件里放了原版群系（取自高版本的官方译名）和已兼容维度的热门模组群系（共 266 个）的中文名，键是 `biome.<注册名>`，比如 `biome.minecraft:plains=平原`、`biome.traverse:autumnal_woods=秋树林`。模组群系的译名优先用模组自己的：Biomes O' Plenty、暮色森林、BetterEnd、BetterNether、Traverse、Tropicraft、Vampirism 和 Advent of Ascension 用它们新版本的官方中文；AbyssalCraft、Atum、Betweenlands 用它们 1.12 版自己文本里的地名；其余按同样的风格翻译。资源包可以照样补充或改写。没有翻译的群系显示它自己的英文名，缺空格的会补上（`ForestHills` 显示成 `Forest Hills`）。
 
 ### 开发环境
 
