@@ -17,3 +17,4 @@
 - A predicted target that stops being predicted (e.g. a myrmex hive ruled out by one that generated nearby) makes the compass move on instead of counting as confirmed
 - English and Chinese translations
 - Its own 32 needle frames, shaped like vanilla's compass: a stone casing with moss on four sides like its recipe's mossy stone bricks, a slate dial and a torch-orange needle
+- The list is translucent, dimmed like behind an inventory, so the world stays in view while choosing

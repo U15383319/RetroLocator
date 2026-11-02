@@ -12,3 +12,4 @@
 - Recipe after Nature's Compass, with leaves instead of logs so the two don't clash
 - Biomes listed only because it isn't known which dimension they belong to are marked "Dimension unconfirmed" in yellow; biomes that never generate "Doesn't generate", and underground ones a search can't find "Can't be located", in red; after the mod name, like the Structure Compass's reliability
 - Its own 32 needle frames, shaped like vanilla's compass: a leafy casing with a sapling sprouting at each corner like its recipe, a dial the colour of soil and a fresh-leaf needle
+- The list is translucent, dimmed like behind an inventory, so the world stays in view while choosing

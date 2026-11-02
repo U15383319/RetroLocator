@@ -14,6 +14,8 @@ import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiSlot;
 import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.ResourceLocation;
@@ -25,6 +27,7 @@ import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.opengl.GL11;
 
 import javax.annotation.Nullable;
 import java.io.IOException;
@@ -149,6 +152,8 @@ public class GuiBiomeCompass extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        // The world stays visible behind the list, dimmed like behind an inventory
+        drawDefaultBackground();
         list.drawScreen(mouseX, mouseY, partialTicks);
         drawCenteredString(fontRenderer, I18n.format(Tags.MOD_ID + ".gui.title"), width / 2, 8, 0xFFFFFF);
         search.drawTextBox();
@@ -265,6 +270,33 @@ public class GuiBiomeCompass extends GuiScreen {
 
         @Override
         protected void drawBackground() {
+        }
+
+        /**
+         * Without the dirt bands that normally cover the rows scrolled past the list's edges, clip the list to its
+         * area instead, or they would show over the search box and the buttons
+         */
+        @Override
+        public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+            int scale = new ScaledResolution(mc).getScaleFactor();
+            GL11.glEnable(GL11.GL_SCISSOR_TEST);
+            GL11.glScissor(0, mc.displayHeight - bottom * scale, mc.displayWidth, (bottom - top) * scale);
+            super.drawScreen(mouseX, mouseY, partialTicks);
+            GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        }
+
+        /**
+         * No dirt behind the rows: the world shows through
+         */
+        @Override
+        protected void drawContainerBackground(Tessellator tessellator) {
+        }
+
+        /**
+         * No dirt bands above and below the list either
+         */
+        @Override
+        protected void overlayBackground(int startY, int endY, int startAlpha, int endAlpha) {
         }
 
         @Override
