@@ -21,25 +21,32 @@ public class MessageLocate implements IMessage {
 
     private EnumHand hand;
     private String biome;
+    private boolean teleport;
 
     public MessageLocate() {
     }
 
-    public MessageLocate(EnumHand hand, String biome) {
+    /**
+     * @param teleport then teleport there, for the teleport button with a biome selected
+     */
+    public MessageLocate(EnumHand hand, String biome, boolean teleport) {
         this.hand = hand;
         this.biome = biome;
+        this.teleport = teleport;
     }
 
     @Override
     public void fromBytes(ByteBuf buf) {
         hand = buf.readBoolean() ? EnumHand.OFF_HAND : EnumHand.MAIN_HAND;
         biome = ByteBufUtils.readUTF8String(buf);
+        teleport = buf.readBoolean();
     }
 
     @Override
     public void toBytes(ByteBuf buf) {
         buf.writeBoolean(hand == EnumHand.OFF_HAND);
         ByteBufUtils.writeUTF8String(buf, biome);
+        buf.writeBoolean(teleport);
     }
 
     public static class Handler implements IMessageHandler<MessageLocate, IMessage> {
@@ -51,7 +58,7 @@ public class MessageLocate implements IMessage {
                 return null;
             }
             // Network thread: the search reads the world, run it on the server thread
-            player.getServerWorld().addScheduledTask(() -> ItemBiomeCompass.locate(player, message.hand, message.biome));
+            player.getServerWorld().addScheduledTask(() -> ItemBiomeCompass.locate(player, message.hand, message.biome, message.teleport));
             return null;
         }
 

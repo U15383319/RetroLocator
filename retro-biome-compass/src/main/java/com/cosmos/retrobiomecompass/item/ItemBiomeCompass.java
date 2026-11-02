@@ -74,8 +74,10 @@ public class ItemBiomeCompass extends Item {
 
     /**
      * Runs the search the player picked on the server and points the compass in their hand at the result.
+     *
+     * @param teleport then teleport there, if the player may
      */
-    public static void locate(EntityPlayerMP player, EnumHand hand, String id) {
+    public static void locate(EntityPlayerMP player, EnumHand hand, String id, boolean teleport) {
         ItemStack stack = player.getHeldItem(hand);
         Biome biome = ForgeRegistries.BIOMES.getValue(new ResourceLocation(id));
         if (!(stack.getItem() instanceof ItemBiomeCompass) || biome == null || RetroBiomeCompassConfig.isBlacklisted(id)) {
@@ -90,6 +92,9 @@ public class ItemBiomeCompass extends Item {
         } else {
             int distance = (int) Math.sqrt(player.getDistanceSq(position.getX() + 0.5, player.posY, position.getZ() + 0.5));
             player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.found", name, distance), true);
+            if (teleport) {
+                teleport(player, hand);
+            }
         }
     }
 

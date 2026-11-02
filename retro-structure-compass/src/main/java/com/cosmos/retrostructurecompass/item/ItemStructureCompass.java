@@ -81,8 +81,11 @@ public class ItemStructureCompass extends Item {
 
     /**
      * Runs the search the player picked on the server and points the compass in their hand at the result.
+     *
+     * @param teleport then teleport there, if the player may: once the search is done, which with predictions
+     *                 being confirmed is a few ticks later
      */
-    public static void locate(EntityPlayerMP player, EnumHand hand, String structure, SearchMode mode) {
+    public static void locate(EntityPlayerMP player, EnumHand hand, String structure, SearchMode mode, boolean teleport) {
         ItemStack stack = player.getHeldItem(hand);
         if (!(stack.getItem() instanceof ItemStructureCompass) || structure.isEmpty() || structure.length() > MAX_ID_LENGTH) {
             return;
@@ -90,19 +93,25 @@ public class ItemStructureCompass extends Item {
         if (RetroLocaterAPI.canChooseSearchMode(player)) {
             CompassSearchMode.set(stack, mode);
         }
-        point(player, stack, structure, ".message.found", ".message.found_predicted");
+        point(player, stack, structure, ".message.found", ".message.found_predicted", teleport);
     }
 
     /**
      * Searches from the player's position and stores the result, then tells the player with one of two messages
      * depending on whether the result is certain or only predicted.
      */
-    private static void point(EntityPlayerMP player, ItemStack stack, String structure, String foundKey, String predictedKey) {
+    private static void point(EntityPlayerMP player, ItemStack stack, String structure, String foundKey, String predictedKey, boolean teleport) {
         WorldServer world = player.getServerWorld();
         int dimension = world.provider.getDimension();
         // Predictions may first be settled by generating their area (Retro Locater's compat.confirmMode)
         boolean later = RetroLocaterAPI.locateStructureConfirmed(world, structure, player.getPosition(), stack, player, CompassSearchMode.get(stack),
-                (position, status, ruledOut) -> show(player, stack, structure, dimension, position, status, ruledOut, foundKey, predictedKey));
+                (position, status, ruledOut) -> {
+                    show(player, stack, structure, dimension, position, status, ruledOut, foundKey, predictedKey);
+                    // Not if the player left the dimension or the game while the prediction was being confirmed
+                    if (teleport && position != null && !player.hasDisconnected() && player.dimension == dimension) {
+                        teleportTo(player, position);
+                    }
+                });
         if (later) {
             CompassTarget.writeConfirming(stack, structure, dimension);
             player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.confirming", StructureNames.component(structure)), true);
@@ -150,7 +159,7 @@ public class ItemStructureCompass extends Item {
         EntityPlayerMP player = (EntityPlayerMP) entity;
         if (target != null && target.isConfirming() && !RetroLocaterAPI.isConfirming(stack) && target.getDimension() == world.provider.getDimension()) {
             // Left busy by a search that no longer runs, e.g. across a restart
-            point(player, stack, target.getStructure(), ".message.found", ".message.found_predicted");
+            point(player, stack, target.getStructure(), ".message.found", ".message.found_predicted", false);
             return;
         }
         if (target == null || !target.isPredicted() || target.getPosition() == null || target.getDimension() != world.provider.getDimension()) {
@@ -158,7 +167,7 @@ public class ItemStructureCompass extends Item {
         }
         PredictionStatus status = RetroLocaterAPI.predictionStatus((WorldServer) world, target.getStructure(), target.getPosition());
         if (status == PredictionStatus.CONTRADICTED || status == PredictionStatus.NOT_PREDICTED) {
-            point(player, stack, target.getStructure(), ".message.moved_on", ".message.moved_on_predicted");
+            point(player, stack, target.getStructure(), ".message.moved_on", ".message.moved_on_predicted", false);
         } else if (status == PredictionStatus.CONFIRMED) {
             BlockPos position = target.getPosition();
             // The structure that generated is the one nearest to the prediction; point at where it really is
@@ -187,11 +196,19 @@ public class ItemStructureCompass extends Item {
         ItemStack stack = player.getHeldItem(hand);
         CompassTarget target = stack.getItem() instanceof ItemStructureCompass ? CompassTarget.read(stack) : null;
         WorldServer world = player.getServerWorld();
-        if (target == null || target.getPosition() == null || target.getDimension() != world.provider.getDimension() || !canTeleport(player)) {
+        if (target == null || target.getPosition() == null || target.getDimension() != world.provider.getDimension()) {
             return;
         }
-        int x = target.getPosition().getX();
-        int z = target.getPosition().getZ();
+        teleportTo(player, target.getPosition());
+    }
+
+    private static void teleportTo(EntityPlayerMP player, BlockPos position) {
+        WorldServer world = player.getServerWorld();
+        if (!canTeleport(player)) {
+            return;
+        }
+        int x = position.getX();
+        int z = position.getZ();
         String command = String.format(Locale.ROOT, "%s %.1f %d %.1f", TELEPORT_COMMAND, x + 0.5, safeY(world, x, z), z + 0.5);
         world.getMinecraftServer().getCommandManager().executeCommand(player, command);
     }

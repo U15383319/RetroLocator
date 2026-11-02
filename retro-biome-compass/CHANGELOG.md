@@ -7,7 +7,7 @@
 - Biome list with search (by name, the biome's own English name, registry name or mod), sorting by name or mod (remembered in `client.sortByMod`), each row showing the biome's mod and climate; with advanced tooltips (F3+H) also its registry name
 - Each dimension lists the biomes Retro Locater places there: single-biome dimensions only theirs, vanilla's and popular mods' biomes only in their own dimension (the Twilight Forest lists only its own, the overworld lists Biomes O' Plenty's only in its world type); `biomeBlacklist` hides biomes from the list and the search
 - Target, coordinates and distance in the tooltip and in the top left corner while held (`client.showHud`)
-- Teleport button for players allowed to use /tp, landing on the surface or, without a sky, in the highest air pocket below the roof
+- Teleport button for players allowed to use /tp, to the selected biome (located first) or with none selected to the compass's target, landing on the surface or, without a sky, in the highest air pocket below the roof
 - Chinese names for vanilla biomes (`biome.<registry name>` lang keys, which resource packs can add for other biomes); other biomes show their own name with missing spaces put back
 - Recipe after Nature's Compass, with leaves instead of logs so the two don't clash
-- Biomes listed only because it isn't known which dimension they belong to are marked "Dimension unconfirmed"; biomes that never generate "Doesn't generate", and underground ones a search can't find "Can't be located"
+- Biomes listed only because it isn't known which dimension they belong to are marked "Dimension unconfirmed" in yellow; biomes that never generate "Doesn't generate", and underground ones a search can't find "Can't be located", in red; after the mod name, like the Structure Compass's reliability

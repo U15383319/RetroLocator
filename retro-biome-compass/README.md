@@ -20,13 +20,13 @@ Minecraft 1.12.2 的群系罗盘：选一种群系，指针就指向离你最近
    - 选中后点“寻找”（或双击、回车）。
 3. 服务器按种子查找最近的这种群系，快捷栏上方提示“找到了平原，距离 N 格”，之后指针一直指向它。
 4. 手持罗盘时左上角显示目标群系、坐标和当前距离（客户端配置 `client.showHud` 可关闭）。物品提示里也有目标和坐标。
-5. 有 `/tp` 权限的玩家（管理员）在列表里会看到“传送”按钮，传送到罗盘当前指向的地方：有天空的维度落在地表（水面也算），下界这种有顶的维度落在顶层基岩下最高的空洞里。
+5. 有 `/tp` 权限的玩家（管理员）在列表里会看到“传送”按钮：选中了一个群系时，先找它（罗盘也改为指向它）再传送过去；没选中时，传送到罗盘当前指向的地方。落点：有天空的维度落在地表（水面也算），下界这种有顶的维度落在顶层基岩下最高的空洞里。
 
 ### 查找
 
 - 和 `/locate biome` 完全相同：按种子直接计算群系分布，不生成区块，未探索区域也能找到；模组群系、模组维度的群系都一样。
 - 范围是 Retro Locater 的 `biomes.searchRadius`（默认 6400 格）。附近就有的群系几毫秒；很远或者整个范围内都没有时要 1 秒左右，期间服务器会卡这么久。
-- 列表里有哪些群系：由 Retro Locater 判断，见它的[群系属于哪个维度](../retro-locater/docs/how-it-works.md#群系属于哪个维度)。下界、末地这种只有一种群系的维度只列这一种；原版和热门模组（暮色森林、BOP、Betweenlands、Atum、Aether、AbyssalCraft、BetterNether、BetterEnd Forge Backport、Thaumcraft、Traverse、NetherEx、The Erebus、Defiled Lands、Vampirism、The Midnight、Advent of Ascension、Tropicraft、Lands of Icaria、The Aurorian、Stygian End）的群系只出现在它们所属的维度，比如暮色森林里只列暮色森林的群系，没选 Biomes O' Plenty 世界类型时主世界不列 BOP 的群系。没登记过的模组群系在各个维度都会列出，行的右边标着“未确认维度”；选了不在这里的，会提示“6400 格内没有找到”。在没登记过的模组维度里，每个群系都标“未确认维度”。注册了但从不生成的群系（比如 Thaumcraft 的 eerie）照样列在所属维度，标“不生成”；会生成但在地下、按种子找不到的（BetterEnd 的洞穴群系）标“无法定位”。
+- 列表里有哪些群系：由 Retro Locater 判断，见它的[群系属于哪个维度](../retro-locater/docs/how-it-works.md#群系属于哪个维度)。下界、末地这种只有一种群系的维度只列这一种；原版和热门模组（暮色森林、BOP、Betweenlands、Atum、Aether、AbyssalCraft、BetterNether、BetterEnd Forge Backport、Thaumcraft、Traverse、NetherEx、The Erebus、Defiled Lands、Vampirism、The Midnight、Advent of Ascension、Tropicraft、Lands of Icaria、The Aurorian、Stygian End）的群系只出现在它们所属的维度，比如暮色森林里只列暮色森林的群系，没选 Biomes O' Plenty 世界类型时主世界不列 BOP 的群系。没登记过的模组群系在各个维度都会列出，第二行模组名后面标着黄色的“未确认维度”；选了不在这里的，会提示“6400 格内没有找到”。在没登记过的模组维度里，每个群系都标“未确认维度”。注册了但从不生成的群系（比如 Thaumcraft 的 eerie）照样列在所属维度，标红色的“不生成”；会生成但在地下、按种子找不到的（BetterEnd 的洞穴群系）标红色的“无法定位”。颜色和结构罗盘的可信度一样：黄色是可能找不到，红色是找不到。
 - 配置 `biomeBlacklist`（服务端）：不列出、也不让找的群系，按注册名，比如 `minecraft:ocean`。
 
 ### 群系名称

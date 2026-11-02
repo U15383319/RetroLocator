@@ -17,6 +17,7 @@ import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.biome.Biome;
 import net.minecraftforge.common.config.Config;
 import net.minecraftforge.common.config.ConfigManager;
@@ -25,6 +26,7 @@ import net.minecraftforge.fml.common.ModContainer;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import org.lwjgl.input.Keyboard;
 
+import javax.annotation.Nullable;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -51,6 +53,8 @@ public class GuiBiomeCompass extends GuiScreen {
     private GuiTextField search;
     private RowList list;
     private GuiButton locateButton;
+    @Nullable
+    private GuiButton teleportButton;
     private GuiButton sortButton;
 
     public GuiBiomeCompass(EnumHand hand, List<String> biomes, Function<String, BiomeStatus> statuses) {
@@ -72,10 +76,10 @@ public class GuiBiomeCompass extends GuiScreen {
         list = new RowList(mc, width, height, 46, height - 36, mc.gameSettings.advancedItemTooltips ? 32 : 22);
         buttonList.clear();
         locateButton = addButton(new GuiButton(LOCATE, 0, height - 28, 0, 20, I18n.format(Tags.MOD_ID + ".gui.locate")));
-        // Ops only, like /tp. Goes to where the compass already points
+        // Ops only, like /tp. Goes to the selected biome, or with none selected to where the compass already points
+        teleportButton = null;
         if (ItemBiomeCompass.canTeleport(mc.player)) {
-            GuiButton teleportButton = addButton(new GuiButton(TELEPORT, 0, height - 28, 0, 20, I18n.format(Tags.MOD_ID + ".gui.teleport")));
-            teleportButton.enabled = hasTargetHere();
+            teleportButton = addButton(new GuiButton(TELEPORT, 0, height - 28, 0, 20, I18n.format(Tags.MOD_ID + ".gui.teleport")));
         }
         sortButton = addButton(new GuiButton(SORT, 0, height - 28, 0, 20, ""));
         addButton(new GuiButton(CANCEL, 0, height - 28, 0, 20, I18n.format("gui.cancel")));
@@ -126,7 +130,11 @@ public class GuiBiomeCompass extends GuiScreen {
         if (button.id == LOCATE && selected >= 0) {
             locate(shown.get(selected));
         } else if (button.id == TELEPORT) {
-            RetroBiomeCompass.NETWORK.sendToServer(new MessageTeleport(hand));
+            if (selected >= 0) {
+                RetroBiomeCompass.NETWORK.sendToServer(new MessageLocate(hand, shown.get(selected).id, true));
+            } else {
+                RetroBiomeCompass.NETWORK.sendToServer(new MessageTeleport(hand));
+            }
             mc.displayGuiScreen(null);
         } else if (button.id == SORT) {
             sortByMod = !sortByMod;
@@ -173,7 +181,14 @@ public class GuiBiomeCompass extends GuiScreen {
         shown.sort(sortByMod ? Comparator.comparing((Row row) -> row.modName, String.CASE_INSENSITIVE_ORDER).thenComparing(byName) : byName);
         selected = shown.indexOf(previous);
         sortButton.displayString = I18n.format(Tags.MOD_ID + (sortByMod ? ".gui.sort.mod" : ".gui.sort.name"));
+        updateButtons();
+    }
+
+    private void updateButtons() {
         locateButton.enabled = selected >= 0;
+        if (teleportButton != null) {
+            teleportButton.enabled = selected >= 0 || hasTargetHere();
+        }
     }
 
     private boolean hasTargetHere() {
@@ -182,7 +197,7 @@ public class GuiBiomeCompass extends GuiScreen {
     }
 
     private void locate(Row row) {
-        RetroBiomeCompass.NETWORK.sendToServer(new MessageLocate(hand, row.id));
+        RetroBiomeCompass.NETWORK.sendToServer(new MessageLocate(hand, row.id, false));
         mc.displayGuiScreen(null);
     }
 
@@ -237,7 +252,7 @@ public class GuiBiomeCompass extends GuiScreen {
         @Override
         protected void elementClicked(int slotIndex, boolean isDoubleClick, int mouseX, int mouseY) {
             selected = slotIndex;
-            locateButton.enabled = true;
+            updateButtons();
             if (isDoubleClick) {
                 locate(shown.get(slotIndex));
             }
@@ -255,17 +270,17 @@ public class GuiBiomeCompass extends GuiScreen {
         @Override
         protected void drawSlot(int slotIndex, int x, int y, int height, int mouseX, int mouseY, float partialTicks) {
             Row row = shown.get(slotIndex);
-            int nameWidth = getListWidth() - 8;
+            fontRenderer.drawString(row.name, x + 2, y + 1, 0xFFFFFF);
+            String detail = row.modName;
             if (row.status != BiomeStatus.CONFIRMED) {
-                String note = I18n.format(Tags.MOD_ID + ".gui.status." + row.status.name().toLowerCase(Locale.ROOT));
-                int noteWidth = fontRenderer.getStringWidth(note);
-                // Can't be found at all: red; may not be here: amber
-                int color = row.status == BiomeStatus.UNCONFIRMED ? 0xC09050 : 0xC06060;
-                fontRenderer.drawString(note, x + getListWidth() - 6 - noteWidth, y + 1, color);
-                nameWidth -= noteWidth + 6;
+                // Coloured like the Structure Compass's reliability: yellow when it may not be here, red when no
+                // search can find it
+                TextFormatting color = row.status == BiomeStatus.UNCONFIRMED ? TextFormatting.YELLOW : TextFormatting.RED;
+                detail += "  " + color + I18n.format(Tags.MOD_ID + ".gui.status." + row.status.name().toLowerCase(Locale.ROOT)) + TextFormatting.GRAY;
             }
-            fontRenderer.drawString(fontRenderer.trimStringToWidth(row.name, nameWidth), x + 2, y + 1, 0xFFFFFF);
-            String detail = row.climate.isEmpty() ? row.modName : row.modName + "  " + row.climate;
+            if (!row.climate.isEmpty()) {
+                detail += "  " + row.climate;
+            }
             fontRenderer.drawString(fontRenderer.trimStringToWidth(detail, getListWidth() - 8), x + 2, y + 11, 0x909090);
             if (mc.gameSettings.advancedItemTooltips) {
                 fontRenderer.drawString(row.id, x + 2, y + 21, 0x606060);

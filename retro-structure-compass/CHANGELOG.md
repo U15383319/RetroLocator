@@ -6,7 +6,7 @@
 - Structure Compass item: right-click to choose a structure, the needle points to the nearest one
 - Structure list with search, sorting by name or mod (remembered in `client.sortByMod`), and a note on every structure: found exactly, how reliable its prediction is, or only found in explored areas; with advanced tooltips (F3+H) each row also shows the full structure id
 - Target, coordinates and distance in the tooltip and in the top left corner while held
-- Teleport button for players allowed to use /tp: runs /tp as the player to the compass's target, landing on the surface (water included) or, without a sky, in the highest air pocket below the roof
+- Teleport button for players allowed to use /tp: runs /tp as the player to the selected structure, located first (once confirmed, when the search confirms predictions), or with none selected to the compass's target, landing on the surface (water included) or, without a sky, in the highest air pocket below the roof
 - Predicted targets are marked as possibly absent; once the area generates the compass confirms them, pointing at where the structure really is, or moves on to the next one by itself
 - Structure names from lang keys (`structure.<structure id>`), with English and Chinese names for vanilla, Ice and Fire, Quark, Mowzie's Mobs, Roguelike Dungeons, Tinkers' Construct, the Twilight Forest, Ruins, Recurrent Complex, Lycanites Mobs, Electroblob's Wizardry, Battle Towers, Astral Sorcery, Waystones, AbyssalCraft, the Aether, Atum 2, YUNG's Better Mineshafts, the Betweenlands, Chocolate Quest Repoured and Doomlike Dungeons' own structures; resource packs can add or change them, and other structures get a name derived from their id
 - The structure search also matches the derived English names

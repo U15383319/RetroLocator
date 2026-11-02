@@ -55,6 +55,7 @@ public class GuiStructureCompass extends GuiScreen {
     private GuiTextField search;
     private RowList list;
     private GuiButton locateButton;
+    @Nullable
     private GuiButton teleportButton;
     private GuiButton sortButton;
     private GuiButton modeButton;
@@ -81,10 +82,11 @@ public class GuiStructureCompass extends GuiScreen {
         list = new RowList(mc, width, height, 46, height - 36, mc.gameSettings.advancedItemTooltips ? 32 : 22);
         buttonList.clear();
         locateButton = addButton(new GuiButton(LOCATE, 0, height - 28, 0, 20, I18n.format(Tags.MOD_ID + ".gui.locate")));
-        // Ops only, like /tp. Goes to the structure the compass already points at
+        // Ops only, like /tp. Goes to the selected structure, or with none selected to the one the compass already
+        // points at
+        teleportButton = null;
         if (ItemStructureCompass.canTeleport(mc.player)) {
             teleportButton = addButton(new GuiButton(TELEPORT, 0, height - 28, 0, 20, I18n.format(Tags.MOD_ID + ".gui.teleport")));
-            teleportButton.enabled = hasTargetHere();
         }
         sortButton = addButton(new GuiButton(SORT, 0, height - 28, 0, 20, ""));
         addButton(new GuiButton(CANCEL, 0, height - 28, 0, 20, I18n.format("gui.cancel")));
@@ -138,7 +140,11 @@ public class GuiStructureCompass extends GuiScreen {
         if (button.id == LOCATE && selected >= 0) {
             locate(shown.get(selected));
         } else if (button.id == TELEPORT) {
-            RetroStructureCompass.NETWORK.sendToServer(new MessageTeleport(hand));
+            if (selected >= 0) {
+                RetroStructureCompass.NETWORK.sendToServer(new MessageLocate(hand, shown.get(selected).id, mode, true));
+            } else {
+                RetroStructureCompass.NETWORK.sendToServer(new MessageTeleport(hand));
+            }
             mc.displayGuiScreen(null);
         } else if (button.id == SORT) {
             sortByMod = !sortByMod;
@@ -193,7 +199,14 @@ public class GuiStructureCompass extends GuiScreen {
         shown.sort(sortByMod ? Comparator.comparing((Row row) -> row.modName, String.CASE_INSENSITIVE_ORDER).thenComparing(byName) : byName);
         selected = shown.indexOf(previous);
         sortButton.displayString = I18n.format(Tags.MOD_ID + (sortByMod ? ".gui.sort.mod" : ".gui.sort.name"));
+        updateButtons();
+    }
+
+    private void updateButtons() {
         locateButton.enabled = selected >= 0;
+        if (teleportButton != null) {
+            teleportButton.enabled = selected >= 0 || hasTargetHere();
+        }
     }
 
     private boolean hasTargetHere() {
@@ -206,7 +219,7 @@ public class GuiStructureCompass extends GuiScreen {
     }
 
     private void locate(Row row) {
-        RetroStructureCompass.NETWORK.sendToServer(new MessageLocate(hand, row.id, mode));
+        RetroStructureCompass.NETWORK.sendToServer(new MessageLocate(hand, row.id, mode, false));
         mc.displayGuiScreen(null);
     }
 
@@ -249,7 +262,7 @@ public class GuiStructureCompass extends GuiScreen {
         @Override
         protected void elementClicked(int slotIndex, boolean isDoubleClick, int mouseX, int mouseY) {
             selected = slotIndex;
-            locateButton.enabled = true;
+            updateButtons();
             if (isDoubleClick) {
                 locate(shown.get(slotIndex));
             }
