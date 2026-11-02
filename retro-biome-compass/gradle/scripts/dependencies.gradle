@@ -45,6 +45,23 @@ dependencies {
         // Biomes O' Plenty 7.0.1.2445, lots of modded biomes to search for; JEI to grab the compass
         runtimeOnly rfg.deobf('curse.maven:biomes-o-plenty-220318:3558882')
         runtimeOnly rfg.deobf('curse.maven:jei-238222:8964563')
+        // Overworld biome mods: Traverse Reforged 1.6.0, Defiled Lands 1.4.3, and Thaumcraft 6.1.BETA26 (two of its
+        // biomes never generate) with the Baubles 1.5.2 both need
+        runtimeOnly rfg.deobf('curse.maven:traverse-reforged-267769:2613657')
+        runtimeOnly rfg.deobf('curse.maven:defiled-lands-273502:2835318')
+        runtimeOnly rfg.deobf('curse.maven:thaumcraft-223628:2629023')
+        runtimeOnly rfg.deobf('curse.maven:baubles-227083:2518667')
+        // Dimension mods: the Twilight Forest 3.11, The Aether 1.5.4.1, Atum 2 2.0.20, AbyssalCraft 1.11.3, and
+        // Tropicraft 7.1.9 (five of its biomes never generate)
+        runtimeOnly rfg.deobf('curse.maven:the-twilight-forest-227639:3051450')
+        runtimeOnly rfg.deobf('curse.maven:aether-legacy-255308:6316434')
+        runtimeOnly rfg.deobf('curse.maven:atum-59621:3116599')
+        runtimeOnly rfg.deobf('curse.maven:abyssalcraft-53686:7253998')
+        runtimeOnly rfg.deobf('curse.maven:tropicraft-254794:2713918')
+        // Nether API 1.5.4, which gives the nether and the end several biomes, and BetterEnd Forge Backport 1.3.9 on
+        // it (its cave biomes can't be located)
+        runtimeOnly rfg.deobf('curse.maven:nether-api-1306115:9271331')
+        runtimeOnly rfg.deobf('curse.maven:betterendforge-backport-1165149:7593909')
     }
     // Include OSXNarratorBlocker by default for the dev env, for M1+ Macs
     runtimeOnly 'com.cleanroommc:osxnarratorblocker:1.0'
