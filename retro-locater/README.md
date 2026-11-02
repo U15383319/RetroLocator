@@ -74,10 +74,11 @@
 | Roguelike Dungeons（原版和 Fnar 版） | 地牢 | ✅ 预测 |
 | Doomlike Dungeons | 地牢 | ✅ 预测（可信度高） |
 | The Aurorian | 月宫、符石地牢、暗石地牢 | ✅ 预测（按固定网格，可信度高） |
+| Advent of Ascension | 各维度的地牢、神殿、符文神龛、塔、乐透小屋、村庄；主世界和下界的符文神龛、两栖洞穴、废弃传送门框、Nethengeic 坑 | ✅ 预测（大多可信度高，看地形的中或低） |
 | Electroblob's Wizardry | 法师塔、方尖碑、神龛、图书馆遗迹；地下图书馆遗迹 | ✅ 预测；后者只在“全部确认”时预测 |
 | Recurrent Complex | 全部结构，按名字找 | ❌ 已生成的（装本模组之前的也行） |
 | Battle Towers、Astral Sorcery | 战斗塔；各种神殿和遗迹 | ❌ 已生成的（装本模组之前的也行），选址取决于探索顺序，没法预测 |
-| Advent of Ascension、The Erebus、Vampirism、The Aurorian、Thaumcraft、Defiled Lands、NetherEx、Lands of Icaria | 各维度的地牢、神殿、神龛、塔、乐透小屋；各种昆虫地牢、蝗虫神龛；吸血鬼地牢、猎人营地（村庄组件可预测）；本影塔、遗迹、墓地；古冢；召唤祭坛、污秽地牢；恶魂女王神龛、猪民村庄；村庄、神殿 | ❌ 已生成的（树、花、蘑菇、岩石等装饰默认排除） |
+| The Erebus、Vampirism、The Aurorian、Thaumcraft、Defiled Lands、NetherEx、Lands of Icaria | 各种昆虫地牢、蝗虫神龛；吸血鬼地牢、猎人营地（村庄组件可预测）；本影塔、遗迹、墓地；古冢；召唤祭坛、污秽地牢；恶魂女王神龛、猪民村庄；村庄、神殿 | ❌ 已生成的（树、花、蘑菇、岩石等装饰默认排除） |
 | The Betweenlands、Ruins 等其他模组 | 各种结构 | ❌ 已生成的 |
 
 每种结构具体怎么推算、有哪些限制，见 [各模组的兼容](docs/compatibility.md)；每种预测的可信度和实测数据见 [可信度和实测数据](docs/reliability.md)。

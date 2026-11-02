@@ -24,7 +24,7 @@
 | Vampirism 1.6.2 | `WorldGenVampireDungeon`、`WorldGenHunterCamp`；村庄里的教堂、图腾、猎人训练师小屋（`Vampirism-MC/To/TR`，未探索区域也行） | 生成步骤 + 村庄组件 |
 | The Erebus 1.0.32 | `WorldGenSpiderDungeons`、`WorldGenWaspDungeon`、`WorldGenAntlionDungeon`、`WorldGenLocustShrine`、`WorldGenDragonflyDungeon` | 生成步骤 |
 | Thaumcraft 6.1.BETA26 | `WorldGenMound`（古冢） | 生成步骤 |
-| Advent of Ascension 3.3.6 | 各维度的地牢、神殿、符文神龛、塔、乐透小屋…，如 `FleshTemple`、`DawnlightDungeon`、`WaterRuneShrine`；远古洞穴、不朽地牢按房间列出；分几块生成的只列第一块 | 生成步骤 |
+| Advent of Ascension 3.3.6 | 各维度的地牢、神殿、符文神龛、塔、乐透小屋…，如 `FleshTemple`、`DawnlightDungeon`、`WaterRuneShrine`；远古洞穴、不朽地牢按房间列出；分几块生成的只列第一块。除了远古洞穴和不朽地牢，未探索区域也行，见下文“按种子预测” | 生成步骤 |
 | The Aurorian 1.2 | `RuinsWorldGenerator`、`GraveyardWorldGenerator`、`UmbraTowerWorldGenerator`；三个地牢（`MoonTempleWorldGenerator`、`RunestoneTowerWorldGenerator`、`DarkstoneDungeonWorldGenerator`）未探索区域也行，见下文“按种子预测” | 生成步骤 |
 | NetherEx 2.2.5 | `ghast_queen_shrine`、`pigtificate_village/tiny_pigtificate_village`（都很少见，测试范围里没出现） | 模板 |
 
@@ -75,6 +75,7 @@ ReC 的结构全是两个地形事件处理器放的，通用捕获只能叫它�
 | Roguelike Dungeons | 地牢 `roguelike:DungeonGenerator` | 网格 + 概率选出区块，然后在离它 40~100 格的地方随机试 50 个点，第一个群系合适、300 格内没有要塞的点就是预测位置。地形不合格时它会换下一个点，所以实际地牢可能离预测点最多 200 格；生成后罗盘会改指真正的位置 |
 | Doomlike Dungeons | 地牢 `dldungeonsjbg:GenerationHandler` | 按网格（格子大小由频率配置决定）每格用“种子 + 维度 + 格子”播种的随机数选一个中心区块，排除配置里的群系和出生点附近，再按中心的群系选主题，没有合适主题的不建。都不看地形，所以是精确的；地牢随着周围最多 6 个区块生成一块块建出来 |
 | The Aurorian | 月宫 `theaurorian:MoonTempleWorldGenerator`、符石地牢 `theaurorian:RunestoneTowerWorldGenerator`、暗石地牢 `theaurorian:DarkstoneDungeonWorldGenerator` | 三个地牢都在固定的区块网格上：区块坐标加上地牢密度配置算出的偏移，能被间距（默认符石地牢 32、暗石地牢 64、月宫 128 个区块）整除的区块就是中心，不看种子也不看地形，模组自己的地牢定位器也是这么找的。直接调用模组自己的判断方法，所以跟着它的配置走。地牢以中心区块为准，随周围的区块填充一块块建出来，暗石地牢的通道最远伸出 6 个区块 |
+| Advent of Ascension | 20 个维度的结构（`aoa3:FleshTemple`、`aoa3:LunarAtom` 等，月之村庄的每栋房子各算一种），主世界的两栖洞穴、废弃传送门框、风之符文神龛，下界的 Nethengeic 坑、火之符文神龛；树、花、蘑菇等默认排除的装饰不预测 | 每个维度的区块生成器在填充区块时决定结构：像原版一样用种子和区块坐标给随机数播种，有的维度先挖几个湖、放浮岛或路灯（用掉的随机数和地形无关，照样重放），然后按固定顺序逐个按配置的概率掷。掷中的结构在区块里随机取一点，那里的地形合适（地表方块对、上方是空气等）才建，不管建没建，同一组后面的都不再掷；之后的组因为建造时也用这个随机数，标为“未知”。主世界和下界的结构来自它的 IWorldGenerator，在矿脉之后掷，矿脉用掉的随机数也重放。预测点是结构的中心（从它的建造代码里量出来的）。Haven 的守护塔检查地形时把 x 坐标当成了 z（模组自己的问题），几乎总是不通过，所以很少建成 |
 | Electroblob's Wizardry | 法师塔、方尖碑、神龛、图书馆遗迹、地下图书馆遗迹（`ebwizardry:WorldGenWizardTower`、`WorldGenObelisk`、`WorldGenShrine`、`WorldGenLibraryRuins`、`WorldGenUndergroundLibraryRuins`） | 每种用 Forge 的区块随机数加上自己的常数重新播种，掷一次稀有度（地上的图书馆还要森林、丛林或沼泽），选模板、旋转、镜像，然后在区块里试 10 个点。第一个点精确预测；地形（地面平不平、水多不多，地下图书馆要旁边正好有空洞）决定 10 个点里有没有合格的 |
 
 - 预测以和记录相同的 id 注册，`/locate`、罗盘取预测和记录里最近的一个；已经生成并记录下来的，直接用记录的真实位置。
