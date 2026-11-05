@@ -241,10 +241,9 @@ public class ItemStructureCompass extends Item {
         CompassTarget target = CompassTarget.read(stack);
         if (target != null) {
             tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.target", ClientStructureNames.displayName(target.getStructure())));
-            if (target.isPredicted() && target.getReliability() != null && target.getReliability().getReliability() == Reliability.EXACT) {
-                tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.unexplored"));
-            } else if (target.isPredicted()) {
-                tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.predicted"));
+            if (target.isPredicted()) {
+                // An exact position is there for sure, it only hasn't generated
+                tooltip.add(I18n.format(Tags.MOD_ID + (target.isExactUnexplored() ? ".tooltip.unexplored" : ".tooltip.predicted")));
                 if (target.getRuledOut() > 0) {
                     tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.ruled_out", target.getRuledOut()));
                 }

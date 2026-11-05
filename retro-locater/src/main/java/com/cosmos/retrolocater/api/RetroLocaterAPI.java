@@ -21,6 +21,7 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -80,14 +81,25 @@ public final class RetroLocaterAPI {
      * included as "minecraft:Village" etc. once their generators are known in the dimension.
      */
     public static List<StructureEntry> listStructures(WorldServer world) {
+        // What sources that plan ahead say of their structures; everything else found from the seed is exact
+        Map<String, PredictionReliability> rated = new HashMap<>();
+        for (IStructureSource source : getSources()) {
+            if (source.findsUnexplored()) {
+                Reliability tier = source.reliability(world);
+                if (tier != Reliability.EXACT) {
+                    PredictionReliability reliability = new PredictionReliability(tier, false, source.getName(), null, null);
+                    source.collectIds(world, id -> rated.put(id, reliability));
+                }
+            }
+        }
         List<StructureEntry> entries = new ArrayList<>();
         for (Map.Entry<String, List<String>> entry : StructureLocateHandler.describeIds(world).entrySet()) {
             PredictionReliability reliability = null;
             if (entry.getValue().contains(SOURCE_PREDICTED)) {
-                // Retro Locater's own predictions are rated; everything else found from the seed is exact
+                // Retro Locater's own predictions are rated in testing
                 reliability = Predictions.reliability(entry.getKey());
                 if (reliability == null) {
-                    reliability = EXACT;
+                    reliability = rated.getOrDefault(entry.getKey(), EXACT);
                 }
             }
             entries.add(new StructureEntry(entry.getKey(), entry.getValue(), reliability));

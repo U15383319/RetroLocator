@@ -40,7 +40,8 @@ public class CompassHud {
     private static void addLines(List<String> lines, CompassTarget target, EntityPlayerSP player) {
         lines.add(ClientStructureNames.displayName(target.getStructure()));
         if (target.isPredicted()) {
-            lines.add(I18n.format(Tags.MOD_ID + ".tooltip.predicted"));
+            // An exact position is there for sure, it only hasn't generated
+            lines.add(I18n.format(Tags.MOD_ID + (target.isExactUnexplored() ? ".tooltip.unexplored" : ".tooltip.predicted")));
             if (target.getRuledOut() > 0) {
                 lines.add(I18n.format(Tags.MOD_ID + ".tooltip.ruled_out", target.getRuledOut()));
             }

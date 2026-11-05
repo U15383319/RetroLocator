@@ -28,6 +28,15 @@ public interface IStructureSource {
     }
 
     /**
+     * For a source that {@link #findsUnexplored}: how sure its structures in chunks that haven't generated are to be
+     * there, which decides whether searches use them (see {@link SearchMode#forTier}). Exact unless what it plans
+     * can still change, e.g. with what generates meanwhile.
+     */
+    default Reliability reliability(WorldServer world) {
+        return Reliability.EXACT;
+    }
+
+    /**
      * Ids this source can locate in the world, for tab completion.
      */
     void collectIds(WorldServer world, Consumer<String> ids);

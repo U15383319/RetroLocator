@@ -57,7 +57,14 @@ public final class SearchPolicy {
      * already generated
      */
     public static boolean allowsExact(World world, BlockPos position) {
-        return !exactOnlyGenerated() || world.isChunkGeneratedAt(position.getX() >> 4, position.getZ() >> 4);
+        return allows(Reliability.EXACT, world, position);
+    }
+
+    /**
+     * The same for a position of this tier
+     */
+    public static boolean allows(Reliability tier, World world, BlockPos position) {
+        return forTier(tier) != SearchMode.GENERATED || world.isChunkGeneratedAt(position.getX() >> 4, position.getZ() >> 4);
     }
 
 }

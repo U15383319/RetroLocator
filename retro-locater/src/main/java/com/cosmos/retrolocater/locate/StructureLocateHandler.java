@@ -4,6 +4,7 @@ import com.cosmos.retrolocater.RetroLocater;
 import com.cosmos.retrolocater.RetroLocaterConfig;
 import com.cosmos.retrolocater.api.IStructureLocator;
 import com.cosmos.retrolocater.api.IStructureSource;
+import com.cosmos.retrolocater.api.Reliability;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
 import com.cosmos.retrolocater.record.StructureRecordData;
 import net.minecraft.util.math.BlockPos;
@@ -54,9 +55,10 @@ public final class StructureLocateHandler {
             }
             for (IStructureSource source : RetroLocaterAPI.getSources()) {
                 try {
-                    // A source that knows structures ahead of their chunks is exact; the search may only want generated ones
-                    Consumer<BlockPos> candidates = source.findsUnexplored() ? pos -> {
-                        if (pos != null && SearchPolicy.allowsExact(world, pos)) {
+                    // A source that knows structures ahead of their chunks rates them; the search may only want generated ones
+                    Reliability tier = source.findsUnexplored() ? source.reliability(world) : null;
+                    Consumer<BlockPos> candidates = tier != null ? pos -> {
+                        if (pos != null && SearchPolicy.allows(tier, world, pos)) {
                             result.offer(pos);
                         }
                     } : result::offer;

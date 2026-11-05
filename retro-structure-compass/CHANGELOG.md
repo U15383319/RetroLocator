@@ -19,3 +19,4 @@
 - Its own 32 needle frames, shaped like vanilla's compass: a stone casing with moss on four sides like its recipe's mossy stone bricks, a slate dial and a torch-orange needle
 - The list is translucent, dimmed like behind an inventory, so the world stays in view while choosing
 - The search mode button has a fourth choice, only what already generated; the list says which structures the chosen mode only finds where they generated, and shows the exact and very low tiers
+- The top-left text says "not generated yet" instead of "predicted, may not exist" for exact positions, like the tooltip

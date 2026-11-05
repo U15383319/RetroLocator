@@ -3,7 +3,9 @@ package com.cosmos.retrolocater.compat;
 import com.cosmos.retrolocater.RetroLocater;
 import com.cosmos.retrolocater.RetroLocaterConfig;
 import com.cosmos.retrolocater.api.IStructureSource;
+import com.cosmos.retrolocater.api.Reliability;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
+import com.cosmos.retrolocater.api.SearchMode;
 import com.cosmos.retrolocater.locate.SearchPolicy;
 import com.cosmos.retrolocater.locate.StructureQuery;
 import net.minecraft.util.math.BlockPos;
@@ -50,11 +52,19 @@ public final class ChocolateQuestCompat implements IStructureSource {
     private final Method getDungeonName;
     private final Method canSpawnInDim;
     private final Method getLocationsOfDungeon;
+    private final Method isDungeonDependencyMissing;
+    private final Method getSpawnLimit;
+    private final Method isDungeonSpawnLimitMet;
     private final Field infoPos;
     /**
      * The dungeon CQR would put in each chunk that hasn't generated, by dimension; "" for none
      */
     private final Map<Integer, Map<Long, String>> planned = new HashMap<>();
+    /**
+     * How many dungeons had generated when each dimension's plans were asked for: a dungeon waiting for another one
+     * to generate first, or limited to a number per world, changes CQR's answer once one more generates
+     */
+    private final Map<Integer, Integer> plannedAfter = new HashMap<>();
 
     private ChocolateQuestCompat() throws ReflectiveOperationException {
         String generation = "team.cqr.cqrepoured.world.structure.generation.";
@@ -67,7 +77,11 @@ public final class ChocolateQuestCompat implements IStructureSource {
         Class<?> dungeon = Class.forName(generation + "dungeons.DungeonBase");
         getDungeonName = dungeon.getMethod("getDungeonName");
         canSpawnInDim = dungeon.getMethod("canSpawnInDim", int.class);
-        getLocationsOfDungeon = Class.forName(generation + "DungeonDataManager").getMethod("getLocationsOfDungeon", World.class, dungeon);
+        isDungeonDependencyMissing = dungeon.getMethod("isDungeonDependencyMissing", World.class);
+        getSpawnLimit = dungeon.getMethod("getSpawnLimit");
+        Class<?> dataManager = Class.forName(generation + "DungeonDataManager");
+        getLocationsOfDungeon = dataManager.getMethod("getLocationsOfDungeon", World.class, dungeon);
+        isDungeonSpawnLimitMet = dataManager.getMethod("isDungeonSpawnLimitMet", World.class, dungeon);
         infoPos = Class.forName(generation + "DungeonDataManager$DungeonInfo").getDeclaredField("pos");
         infoPos.setAccessible(true);
     }
@@ -89,6 +103,7 @@ public final class ChocolateQuestCompat implements IStructureSource {
         if (instance != null) {
             synchronized (instance.planned) {
                 instance.planned.clear();
+                instance.plannedAfter.clear();
             }
         }
     }
@@ -101,6 +116,30 @@ public final class ChocolateQuestCompat implements IStructureSource {
     @Override
     public boolean findsUnexplored() {
         return true;
+    }
+
+    /**
+     * CQR picks each grid cell's dungeon among the ones the dimension allows, weighted. While one of them waits for
+     * another dungeon to generate first (the nether island for a nether city) or can still reach its limit per
+     * world, that choice changes once it does, and a cell may then get another dungeon than planned now.
+     */
+    @Override
+    public Reliability reliability(WorldServer world) {
+        try {
+            int dimension = world.provider.getDimension();
+            for (Object dungeon : dungeons()) {
+                if (!(Boolean) canSpawnInDim.invoke(dungeon, dimension)) {
+                    continue;
+                }
+                if ((Boolean) isDungeonDependencyMissing.invoke(dungeon, world)
+                        || (Integer) getSpawnLimit.invoke(dungeon) >= 0 && !(Boolean) isDungeonSpawnLimitMet.invoke(null, world, dungeon)) {
+                    return Reliability.HIGH;
+                }
+            }
+            return Reliability.EXACT;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return Reliability.HIGH;
+        }
     }
 
     @Override
@@ -125,7 +164,10 @@ public final class ChocolateQuestCompat implements IStructureSource {
     @Override
     public void locate(WorldServer world, Predicate<String> matches, BlockPos origin, boolean findUnexplored, Consumer<BlockPos> candidates) {
         try {
-            for (Map.Entry<String, List<BlockPos>> entry : generated(world).entrySet()) {
+            Map<String, List<BlockPos>> generated = generated(world);
+            int generatedCount = 0;
+            for (Map.Entry<String, List<BlockPos>> entry : generated.entrySet()) {
+                generatedCount += entry.getValue().size();
                 if (matches.test(entry.getKey())) {
                     entry.getValue().forEach(candidates);
                 }
@@ -135,8 +177,8 @@ public final class ChocolateQuestCompat implements IStructureSource {
                 asked |= matches.test(idOf(dungeon)) && (Boolean) canSpawnInDim.invoke(dungeon, world.provider.getDimension());
             }
             // The planned ones aren't generated yet, which the search may not want
-            if (asked && !SearchPolicy.exactOnlyGenerated() && (Boolean) canSpawnDungeonsInWorld.invoke(null, world)) {
-                searchUnexplored(world, matches, origin, candidates);
+            if (asked && SearchPolicy.forTier(reliability(world)) != SearchMode.GENERATED && (Boolean) canSpawnDungeonsInWorld.invoke(null, world)) {
+                searchUnexplored(world, matches, origin, candidates, generatedCount);
             }
         } catch (ReflectiveOperationException | RuntimeException e) {
             RetroLocater.LOGGER.warn("Could not locate Chocolate Quest Repoured dungeons", e);
@@ -147,11 +189,15 @@ public final class ChocolateQuestCompat implements IStructureSource {
      * Square rings of chunks outwards, asking CQR about the ones that haven't generated (the generated ones are in its
      * record), until no closer dungeon is possible
      */
-    private void searchUnexplored(WorldServer world, Predicate<String> matches, BlockPos origin, Consumer<BlockPos> candidates)
+    private void searchUnexplored(WorldServer world, Predicate<String> matches, BlockPos origin, Consumer<BlockPos> candidates, int generatedCount)
             throws ReflectiveOperationException {
         Map<Long, String> known;
+        int dimension = world.provider.getDimension();
         synchronized (planned) {
-            known = planned.computeIfAbsent(world.provider.getDimension(), d -> new HashMap<>());
+            if (!Integer.valueOf(generatedCount).equals(plannedAfter.put(dimension, generatedCount))) {
+                planned.remove(dimension);
+            }
+            known = planned.computeIfAbsent(dimension, d -> new HashMap<>());
         }
         int originChunkX = origin.getX() >> 4;
         int originChunkZ = origin.getZ() >> 4;

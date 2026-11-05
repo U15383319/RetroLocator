@@ -1,6 +1,7 @@
 package com.cosmos.retrostructurecompass.item;
 
 import com.cosmos.retrolocater.api.PredictionReliability;
+import com.cosmos.retrolocater.api.Reliability;
 import com.cosmos.retrostructurecompass.ReliabilityCodec;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -112,6 +113,13 @@ public final class CompassTarget {
      */
     public boolean isPredicted() {
         return predicted;
+    }
+
+    /**
+     * Whether the position is exact and only hasn't generated yet: the structure is there for sure
+     */
+    public boolean isExactUnexplored() {
+        return predicted && reliability != null && reliability.getReliability() == Reliability.EXACT;
     }
 
     /**
