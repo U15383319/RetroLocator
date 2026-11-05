@@ -8,8 +8,8 @@ import com.cosmos.retrolocater.api.RetroLocaterAPI;
 import com.cosmos.retrolocater.api.SearchMode;
 import com.cosmos.retrolocater.locate.SearchPolicy;
 import com.cosmos.retrolocater.locate.StructureQuery;
+import com.cosmos.retrolocater.util.ChunkCache;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.fml.common.Loader;
@@ -57,9 +57,12 @@ public final class ChocolateQuestCompat implements IStructureSource {
     private final Method isDungeonSpawnLimitMet;
     private final Field infoPos;
     /**
-     * The dungeon CQR would put in each chunk that hasn't generated, by dimension; "" for none
+     * The dungeon CQR would put in each chunk that hasn't generated, by dimension; "" for none. At most this many
+     * regions of 32 by 32 chunks per dimension, the least recently used ones dropped.
      */
-    private final Map<Integer, Map<Long, String>> planned = new HashMap<>();
+    private static final int CACHED_REGIONS = 4096;
+    private static final String NONE = "";
+    private final Map<Integer, ChunkCache<String>> planned = new HashMap<>();
     /**
      * How many dungeons had generated when each dimension's plans were asked for: a dungeon waiting for another one
      * to generate first, or limited to a number per world, changes CQR's answer once one more generates
@@ -191,13 +194,13 @@ public final class ChocolateQuestCompat implements IStructureSource {
      */
     private void searchUnexplored(WorldServer world, Predicate<String> matches, BlockPos origin, Consumer<BlockPos> candidates, int generatedCount)
             throws ReflectiveOperationException {
-        Map<Long, String> known;
+        ChunkCache<String> known;
         int dimension = world.provider.getDimension();
         synchronized (planned) {
             if (!Integer.valueOf(generatedCount).equals(plannedAfter.put(dimension, generatedCount))) {
                 planned.remove(dimension);
             }
-            known = planned.computeIfAbsent(dimension, d -> new HashMap<>());
+            known = planned.computeIfAbsent(dimension, d -> new ChunkCache<>(NONE, CACHED_REGIONS));
         }
         int originChunkX = origin.getX() >> 4;
         int originChunkZ = origin.getZ() >> 4;
@@ -215,12 +218,11 @@ public final class ChocolateQuestCompat implements IStructureSource {
                     }
                     int chunkX = originChunkX + dx;
                     int chunkZ = originChunkZ + dz;
-                    long key = ChunkPos.asLong(chunkX, chunkZ);
-                    String id = known.get(key);
+                    String id = known.get(chunkX, chunkZ);
                     if (id == null) {
                         Object dungeon = getDungeonAt.invoke(null, world, chunkX, chunkZ);
-                        id = dungeon == null ? "" : idOf(dungeon);
-                        known.put(key, id);
+                        id = dungeon == null ? NONE : idOf(dungeon);
+                        known.put(chunkX, chunkZ, id);
                     }
                     if (!id.isEmpty() && matches.test(id) && !world.isChunkGeneratedAt(chunkX, chunkZ)) {
                         BlockPos middle = new BlockPos((chunkX << 4) + 8, 64, (chunkZ << 4) + 8);

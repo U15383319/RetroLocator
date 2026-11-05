@@ -2,6 +2,7 @@ package com.cosmos.retrolocater.locate;
 
 import com.cosmos.retrolocater.mixin.MapGenBaseAccessor;
 import com.cosmos.retrolocater.mixin.MapGenStructureAccessor;
+import com.cosmos.retrolocater.util.ChunkCache;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
@@ -13,7 +14,6 @@ import net.minecraft.world.gen.structure.StructureStart;
 import javax.annotation.Nullable;
 import java.lang.reflect.Method;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 import java.util.WeakHashMap;
@@ -34,9 +34,11 @@ public final class MapGenReplay {
 
     private static final Map<Class<?>, Boolean> REPLAYABLE = new ConcurrentHashMap<>();
     /**
-     * Whether a structure starts in a chunk, by generator and chunk; the answer never changes within a world
+     * Whether a structure starts in a chunk, by generator and chunk; the answer never changes within a world. At
+     * most this many regions of 32 by 32 chunks per generator, the least recently used ones dropped.
      */
-    private static final Map<MapGenStructure, Map<Long, Boolean>> STARTS = new WeakHashMap<>();
+    private static final int CACHED_REGIONS = 4096;
+    private static final Map<MapGenStructure, ChunkCache<Boolean>> STARTS = new WeakHashMap<>();
 
     private MapGenReplay() {
     }
@@ -125,11 +127,11 @@ public final class MapGenReplay {
                 return true;
             }
         }
-        Map<Long, Boolean> known;
+        ChunkCache<Boolean> known;
         synchronized (STARTS) {
-            known = STARTS.computeIfAbsent(structure, s -> new HashMap<>());
+            known = STARTS.computeIfAbsent(structure, s -> new ChunkCache<>(Boolean.FALSE, CACHED_REGIONS));
         }
-        Boolean cached = known.get(key);
+        Boolean cached = known.get(chunkX, chunkZ);
         if (cached != null) {
             return cached;
         }
@@ -146,7 +148,7 @@ public final class MapGenReplay {
             MapGenStructureAccessor accessor = (MapGenStructureAccessor) structure;
             starts = accessor.retrolocater$canSpawnStructureAtCoords(chunkX, chunkZ) && accessor.retrolocater$getStructureStart(chunkX, chunkZ).isSizeableStructure();
         }
-        known.put(key, starts);
+        known.put(chunkX, chunkZ, starts);
         return starts;
     }
 

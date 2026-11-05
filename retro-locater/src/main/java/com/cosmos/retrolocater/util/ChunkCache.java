@@ -1,4 +1,4 @@
-package com.cosmos.retrolocater.compat.prediction;
+package com.cosmos.retrolocater.util;
 
 import net.minecraft.util.math.ChunkPos;
 
@@ -12,12 +12,12 @@ import java.util.Map;
  * same "nothing here" answer, so a region only keeps which of its chunks were answered and the few other answers.
  * The least recently used regions are dropped past the limit.
  */
-final class ChunkCache<T> {
+public final class ChunkCache<T> {
 
     private final T empty;
     private final LinkedHashMap<Long, Region<T>> regions;
 
-    ChunkCache(T empty, int maxRegions) {
+    public ChunkCache(T empty, int maxRegions) {
         this.empty = empty;
         regions = new LinkedHashMap<Long, Region<T>>(16, 0.75F, true) {
             @Override
@@ -28,12 +28,12 @@ final class ChunkCache<T> {
     }
 
     @Nullable
-    synchronized T get(int chunkX, int chunkZ) {
+    public synchronized T get(int chunkX, int chunkZ) {
         Region<T> region = regions.get(ChunkPos.asLong(chunkX >> 5, chunkZ >> 5));
         return region == null ? null : region.get(index(chunkX, chunkZ), empty);
     }
 
-    synchronized void put(int chunkX, int chunkZ, T value) {
+    public synchronized void put(int chunkX, int chunkZ, T value) {
         regions.computeIfAbsent(ChunkPos.asLong(chunkX >> 5, chunkZ >> 5), k -> new Region<>()).put(index(chunkX, chunkZ), value, empty);
     }
 

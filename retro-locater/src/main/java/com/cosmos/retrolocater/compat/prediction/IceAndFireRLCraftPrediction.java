@@ -1,6 +1,7 @@
 package com.cosmos.retrolocater.compat.prediction;
 
 import com.cosmos.retrolocater.api.Reliability;
+import com.cosmos.retrolocater.util.ChunkCache;
 import net.minecraft.entity.passive.EntitySheep;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;

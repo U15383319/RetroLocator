@@ -12,6 +12,7 @@ import com.cosmos.retrolocater.locate.SearchPolicy;
 import com.cosmos.retrolocater.locate.StructureQuery;
 import com.cosmos.retrolocater.record.StructureRecordData;
 import com.cosmos.retrolocater.record.WorldGenCapture;
+import com.cosmos.retrolocater.util.ChunkCache;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.WorldServer;
