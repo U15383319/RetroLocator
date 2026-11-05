@@ -36,6 +36,10 @@ public class StructureRecordData extends WorldSavedData {
      * Pieces closer than this (in blocks) are treated as one structure.
      */
     private static final int MERGE_MARGIN = 8;
+    /**
+     * Record centres are looked up by region of 512 by 512 blocks
+     */
+    private static final int REGION_SHIFT = 9;
 
     /**
      * id -> (chunk of the first piece -> {minX, minY, minZ, maxX, maxY, maxZ})
@@ -50,6 +54,12 @@ public class StructureRecordData extends WorldSavedData {
      * structure's chunk is in here and nothing was recorded there, it did not generate.
      */
     private final Map<Long, int[]> watchedRegions = new HashMap<>();
+    /**
+     * id -> (region -> centres {x, z}) of its records: a prediction search asks for every prediction it passes
+     * whether one is already there, which over all the records would grow with the square of the explored area.
+     * Built when first asked, and again after the id's records change. Not saved.
+     */
+    private final Map<String, Map<Long, List<int[]>>> centresByRegion = new HashMap<>();
 
     public StructureRecordData(String name) {
         super(name);
@@ -66,6 +76,8 @@ public class StructureRecordData extends WorldSavedData {
     }
 
     public synchronized void add(String id, StructureBoundingBox box) {
+        // A new record, or a merged one whose centre moves
+        centresByRegion.remove(id);
         Map<Long, int[]> byChunk = records.computeIfAbsent(id, k -> new LinkedHashMap<>());
         int centerChunkX = ((box.minX + box.maxX) >> 1) >> 4;
         int centerChunkZ = ((box.minZ + box.maxZ) >> 1) >> 4;
@@ -131,6 +143,44 @@ public class StructureRecordData extends WorldSavedData {
     }
 
     /**
+     * Whether an instance of the id is recorded with its centre at most this far (in blocks, along x and along z)
+     * from a position
+     */
+    public synchronized boolean hasRecordNear(String id, int x, int z, int distance) {
+        Map<Long, List<int[]>> regions = centresByRegion.computeIfAbsent(id, this::centresByRegion);
+        if (regions.isEmpty()) {
+            return false;
+        }
+        for (int regionX = (x - distance) >> REGION_SHIFT; regionX <= (x + distance) >> REGION_SHIFT; regionX++) {
+            for (int regionZ = (z - distance) >> REGION_SHIFT; regionZ <= (z + distance) >> REGION_SHIFT; regionZ++) {
+                List<int[]> centres = regions.get(ChunkPos.asLong(regionX, regionZ));
+                if (centres == null) {
+                    continue;
+                }
+                for (int[] centre : centres) {
+                    if (Math.abs(centre[0] - x) <= distance && Math.abs(centre[1] - z) <= distance) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private Map<Long, List<int[]>> centresByRegion(String id) {
+        Map<Long, List<int[]>> regions = new HashMap<>();
+        Map<Long, int[]> byChunk = records.get(id);
+        if (byChunk != null) {
+            for (int[] box : byChunk.values()) {
+                int x = (box[0] + box[3]) >> 1;
+                int z = (box[2] + box[5]) >> 1;
+                regions.computeIfAbsent(ChunkPos.asLong(x >> REGION_SHIFT, z >> REGION_SHIFT), k -> new ArrayList<>()).add(new int[]{x, z});
+            }
+        }
+        return regions;
+    }
+
+    /**
      * Centers of the recorded instances of one id (y is the bottom of the bounding box)
      */
     public synchronized List<BlockPos> centersOf(String id) {
@@ -173,6 +223,7 @@ public class StructureRecordData extends WorldSavedData {
     @Override
     public synchronized void readFromNBT(NBTTagCompound nbt) {
         records.clear();
+        centresByRegion.clear();
         NBTTagCompound structures = nbt.getCompoundTag("structures");
         for (String id : structures.getKeySet()) {
             // Flattened boxes, six ints each, keyed again by the chunk of their center

@@ -184,7 +184,6 @@ public final class Predictions {
         }
         long start = System.nanoTime();
         StructureRecordData records = StructureRecordData.get(world);
-        List<BlockPos> recorded = records.centersOf(registration.recordedId);
         boolean recordedHere = registration.recordedId.equals(id);
         int originChunkX = origin.getX() >> 4;
         int originChunkZ = origin.getZ() >> 4;
@@ -206,8 +205,8 @@ public final class Predictions {
                     chunks++;
                     Prediction prediction = predict(id, world, originChunkX + dx, originChunkZ + dz);
                     BlockPos position = prediction.getPosition();
-                    if (position == null || isContradicted(registration, records, recorded, prediction)
-                            || recordedHere && isConfirmed(registration, recorded, prediction.getAnchor())) {
+                    if (position == null || isContradicted(registration, records, prediction)
+                            || recordedHere && isConfirmed(registration, records, prediction.getAnchor())) {
                         continue;
                     }
                     long x = position.getX() - origin.getX();
@@ -244,11 +243,10 @@ public final class Predictions {
 
     private static PredictionStatus status(WorldServer world, Registration registration, Prediction prediction) {
         StructureRecordData records = StructureRecordData.get(world);
-        List<BlockPos> recorded = records.centersOf(registration.recordedId);
-        if (isConfirmed(registration, recorded, prediction.getAnchor())) {
+        if (isConfirmed(registration, records, prediction.getAnchor())) {
             return PredictionStatus.CONFIRMED;
         }
-        return isContradicted(registration, records, recorded, prediction) ? PredictionStatus.CONTRADICTED : PredictionStatus.UNCONFIRMED;
+        return isContradicted(registration, records, prediction) ? PredictionStatus.CONTRADICTED : PredictionStatus.UNCONFIRMED;
     }
 
     /**
@@ -355,14 +353,11 @@ public final class Predictions {
         return null;
     }
 
-    public static boolean isConfirmed(Registration registration, List<BlockPos> recorded, BlockPos anchor) {
-        for (BlockPos instance : recorded) {
-            if (Math.abs(instance.getX() - anchor.getX()) <= registration.matchDistance
-                    && Math.abs(instance.getZ() - anchor.getZ()) <= registration.matchDistance) {
-                return true;
-            }
-        }
-        return false;
+    /**
+     * Whether an instance was recorded close enough to the prediction's anchor to be the predicted structure
+     */
+    public static boolean isConfirmed(Registration registration, StructureRecordData records, BlockPos anchor) {
+        return records.hasRecordNear(registration.recordedId, anchor.getX(), anchor.getZ(), registration.matchDistance);
     }
 
     /**
@@ -370,8 +365,8 @@ public final class Predictions {
      * the mod decided against it after all (its own spacing rules, terrain, a deferred structure that never got
      * built...).
      */
-    public static boolean isContradicted(Registration registration, StructureRecordData records, List<BlockPos> recorded, Prediction prediction) {
-        return isSettled(registration, records, prediction) && !isConfirmed(registration, recorded, prediction.getAnchor());
+    public static boolean isContradicted(Registration registration, StructureRecordData records, Prediction prediction) {
+        return isSettled(registration, records, prediction) && !isConfirmed(registration, records, prediction.getAnchor());
     }
 
     /**
