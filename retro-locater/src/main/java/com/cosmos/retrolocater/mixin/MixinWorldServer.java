@@ -2,6 +2,7 @@ package com.cosmos.retrolocater.mixin;
 
 import com.cosmos.retrolocater.RetroLocater;
 import com.cosmos.retrolocater.locate.MapGenStructureTracker;
+import com.cosmos.retrolocater.locate.SearchPolicy;
 import com.cosmos.retrolocater.locate.StructureLocateHandler;
 import com.cosmos.retrolocater.locate.StructureQuery;
 import net.minecraft.util.math.BlockPos;
@@ -29,7 +30,8 @@ public abstract class MixinWorldServer {
 
     /**
      * A modded structure whose generation Retro Locater replays is answered before vanilla asks the chunk generator,
-     * which would only pass on the structure's own, possibly wrong, answer (see MapGenReplay)
+     * which would only pass on the structure's own, possibly wrong, answer (see MapGenReplay). So is every structure
+     * when the search only wants exact positions where they already generated: vanilla's answer may be anywhere.
      */
     @Inject(method = "findNearestStructure", at = @At(value = "HEAD"), cancellable = true)
     private void retrolocater$replayModdedStructures(String structureName, BlockPos position, boolean findUnexplored, CallbackInfoReturnable<BlockPos> cir) {
@@ -38,7 +40,9 @@ public abstract class MixinWorldServer {
         }
         try {
             WorldServer world = (WorldServer) (Object) this;
-            if (MapGenStructureTracker.replaysQuery(world, StructureQuery.parse(structureName))) {
+            if (SearchPolicy.exactOnlyGenerated()) {
+                cir.setReturnValue(StructureLocateHandler.locate(world, structureName, position, findUnexplored));
+            } else if (MapGenStructureTracker.replaysQuery(world, StructureQuery.parse(structureName))) {
                 BlockPos found = StructureLocateHandler.locate(world, structureName, position, findUnexplored);
                 if (found != null) {
                     cir.setReturnValue(found);

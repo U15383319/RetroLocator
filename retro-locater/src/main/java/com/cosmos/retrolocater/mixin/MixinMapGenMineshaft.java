@@ -2,6 +2,7 @@ package com.cosmos.retrolocater.mixin;
 
 import com.cosmos.retrolocater.locate.MapGenReplay;
 import com.cosmos.retrolocater.locate.MapGenStructureTracker;
+import com.cosmos.retrolocater.locate.SearchPolicy;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.MapGenMineshaft;
@@ -23,7 +24,7 @@ public abstract class MixinMapGenMineshaft {
     private void retrolocater$replay(World worldIn, BlockPos pos, boolean findUnexplored, CallbackInfoReturnable<BlockPos> cir) {
         MapGenStructure self = (MapGenStructure) (Object) this;
         if (MapGenReplay.canReplay(self)) {
-            cir.setReturnValue(MapGenReplay.nearest(self, worldIn, pos, findUnexplored, MapGenStructureTracker.replayRadius()));
+            cir.setReturnValue(MapGenReplay.nearest(self, worldIn, pos, findUnexplored, SearchPolicy.exactOnlyGenerated(), MapGenStructureTracker.replayRadius()));
         }
     }
 

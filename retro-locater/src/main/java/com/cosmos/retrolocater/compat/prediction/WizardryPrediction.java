@@ -66,7 +66,7 @@ public final class WizardryPrediction implements ChunkPredictor {
             define(new WizardryPrediction("WorldGenLibraryRuins", 10149523L, "libraryDimensions", "libraryRarity", "libraryFiles", false, 2, false,
                     LIBRARY_BIOMES), Reliability.HIGH, "d18d7f105154463a");
             define(new WizardryPrediction("WorldGenUndergroundLibraryRuins", 13012834L, "libraryDimensions", "libraryRarity", "undergroundLibraryFiles",
-                    false, 2, true, Collections.emptyList()), Reliability.LOW, "892b12f6bf5de5a7");
+                    false, 2, true, Collections.emptyList()), Reliability.VERY_LOW, "892b12f6bf5de5a7");
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             Predictions.warnUnsupported("Electroblob's Wizardry", e);
         }

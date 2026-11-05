@@ -32,11 +32,14 @@ BlockPos plains = RetroLocaterAPI.locateBiome(worldServer, Biomes.PLAINS, player
 List<StructureEntry> structures = RetroLocaterAPI.listStructures(worldServer);
 BlockPos nearest = RetroLocaterAPI.locateStructure(worldServer, "iceandfire:WorldGenFireDragonCave", player.getPosition());
 
-// 和 /locate 一样查找，按服务器的 confirmMode（以及玩家能选时玩家选的 SearchMode）先生成区块确认预测；
+// 和 /locate 一样查找，按搜索方式（服务器的 searchByReliability，玩家能选时玩家选的 SearchMode）
+// 直接给预测、先生成区块确认，或者只找已生成的；
 // 回调在服务器线程上，可能立刻、也可能几个 tick 后
 RetroLocaterAPI.locateStructureConfirmed(worldServer, "iceandfire:WorldGenHydraCave", player.getPosition(), owner, player, SearchMode.CONFIRM,
         (pos, status, ruledOut) -> { /* pos 为 null 表示没找到；ruledOut：途中生成确认后排除了几个预测 */ });
 boolean canChoose = RetroLocaterAPI.canChooseSearchMode(player);
+// 某种搜索方式对某一档可信度怎么做：PREDICT、CONFIRM 或 GENERATED
+SearchMode what = RetroLocaterAPI.searchModeFor(SearchMode.DEFAULT, Reliability.VERY_LOW);
 
 // 查到的位置有多确定：NOT_PREDICTED（记录或可靠来源）、UNCONFIRMED（预测，还没生成）、CONFIRMED（预测并已生成）、CONTRADICTED（预测但没生成）
 PredictionStatus status = RetroLocaterAPI.predictionStatus(worldServer, "iceandfire:WorldGenFireDragonCave", nearest);
@@ -45,6 +48,7 @@ PredictionStatus status = RetroLocaterAPI.predictionStatus(worldServer, "iceandf
 PredictionReliability reliability = RetroLocaterAPI.predictionReliability(worldServer, "iceandfire:WorldGenFireDragonCave", nearest);
 ```
 
-- `StructureEntry` 还提供 `canFindUnexplored()`、`canFindUnexploredWhenConfirmingAll()`（只在“全部确认”时预测的结构）和 `getReliability()`。
+- `StructureEntry` 还提供 `canFindUnexplored()`（按种子能算出来）、`canFindUnexplored(SearchMode)`（这种搜索方式会不会去未探索区域找）和 `getReliability()`（按种子找到的都有，原版结构等为 `EXACT`）。
+- 可信度档位 `Reliability`：`EXACT`、`HIGH`、`MEDIUM`、`LOW`、`VERY_LOW`、`UNKNOWN`；搜索方式 `SearchMode`：`PREDICT`、`DEFAULT`、`CONFIRM`、`GENERATED`。
 
 [Retro Structure Compass](../../retro-structure-compass) 就是只通过这些查询方法使用本模组的。

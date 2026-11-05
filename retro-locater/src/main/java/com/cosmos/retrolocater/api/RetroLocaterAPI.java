@@ -5,6 +5,7 @@ import com.cosmos.retrolocater.compat.prediction.PredictionConfirmer;
 import com.cosmos.retrolocater.compat.prediction.Predictions;
 import com.cosmos.retrolocater.locate.BiomeHomes;
 import com.cosmos.retrolocater.locate.BiomeLocator;
+import com.cosmos.retrolocater.locate.SearchPolicy;
 import com.cosmos.retrolocater.locate.StructureLocateHandler;
 import com.cosmos.retrolocater.record.StructureRecorder;
 import net.minecraft.command.ICommandSender;
@@ -37,10 +38,10 @@ public final class RetroLocaterAPI {
     public static final String SOURCE_PREDICTED = "predicted";
 
     /**
-     * Source of structures predicted only for searches that confirm all (compat.confirmOnlyPredictions), see
-     * {@link StructureEntry#canFindUnexploredWhenConfirmingAll()}
+     * The reliability of structures whose position follows from the seed alone: vanilla's, other MapGen structures,
+     * pieces mods add to villages, dungeons a mod plans ahead
      */
-    public static final String SOURCE_CONFIRM_ALL = "predicted when confirming all";
+    private static final PredictionReliability EXACT = new PredictionReliability(Reliability.EXACT, false, "", null, null);
 
     private static final Map<String, IStructureLocator> LOCATORS = new LinkedHashMap<>();
     private static final List<IStructureSource> SOURCES = new ArrayList<>();
@@ -81,8 +82,14 @@ public final class RetroLocaterAPI {
     public static List<StructureEntry> listStructures(WorldServer world) {
         List<StructureEntry> entries = new ArrayList<>();
         for (Map.Entry<String, List<String>> entry : StructureLocateHandler.describeIds(world).entrySet()) {
-            PredictionReliability reliability = entry.getValue().contains(SOURCE_PREDICTED) || entry.getValue().contains(SOURCE_CONFIRM_ALL)
-                    ? Predictions.reliability(entry.getKey()) : null;
+            PredictionReliability reliability = null;
+            if (entry.getValue().contains(SOURCE_PREDICTED)) {
+                // Retro Locater's own predictions are rated; everything else found from the seed is exact
+                reliability = Predictions.reliability(entry.getKey());
+                if (reliability == null) {
+                    reliability = EXACT;
+                }
+            }
             entries.add(new StructureEntry(entry.getKey(), entry.getValue(), reliability));
         }
         return entries;
@@ -152,8 +159,9 @@ public final class RetroLocaterAPI {
     }
 
     /**
-     * Like {@link #locateStructure}, but when the server asks for it (compat.confirmMode), a prediction is first
-     * settled by generating the chunks it is decided in, trying the next ones while the structure doesn't appear.
+     * Like {@link #locateStructure}, but in the search's mode (see {@link SearchMode#forTier}): a prediction may first
+     * be settled by generating the chunks it is decided in, trying the next ones while the structure doesn't appear,
+     * or only structures that already generated may count.
      * The callback runs on the server thread, right away or a few ticks later, with the position (null if none), its
      * status, and how many predictions were ruled out on the way: when confirming gives up after
      * compat.confirmMaxSeconds or compat.confirmMaxCandidates, the next prediction comes back still unconfirmed.
@@ -182,6 +190,14 @@ public final class RetroLocaterAPI {
     public static boolean locateStructureConfirmed(WorldServer world, String query, BlockPos origin, Object owner,
                                                    BiConsumer<BlockPos, PredictionStatus> callback) {
         return locateStructureConfirmed(world, query, origin, owner, null, SearchMode.DEFAULT, callback);
+    }
+
+    /**
+     * What a search in a mode does with structures of a tier: PREDICT, CONFIRM or GENERATED. DEFAULT searches go as
+     * the server is set up (compat.searchByReliability).
+     */
+    public static SearchMode searchModeFor(SearchMode mode, Reliability tier) {
+        return SearchPolicy.forTier(mode, tier);
     }
 
     /**

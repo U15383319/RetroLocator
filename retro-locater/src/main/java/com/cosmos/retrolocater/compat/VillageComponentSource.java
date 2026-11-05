@@ -5,6 +5,7 @@ import com.cosmos.retrolocater.RetroLocaterConfig;
 import com.cosmos.retrolocater.api.IStructureSource;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
 import com.cosmos.retrolocater.locate.MapGenStructureTracker;
+import com.cosmos.retrolocater.locate.SearchPolicy;
 import com.cosmos.retrolocater.locate.StructureQuery;
 import com.cosmos.retrolocater.mixin.MapGenBaseAccessor;
 import com.cosmos.retrolocater.mixin.MapGenStructureAccessor;
@@ -167,7 +168,7 @@ public final class VillageComponentSource implements IStructureSource {
                         continue;
                     }
                     for (Piece piece : piecesAt(world, village, originChunkX + dx, originChunkZ + dz)) {
-                        if (matches.test(piece.id)) {
+                        if (matches.test(piece.id) && SearchPolicy.allowsExact(world, piece.position)) {
                             long x = piece.position.getX() - origin.getX();
                             long z = piece.position.getZ() - origin.getZ();
                             best = Math.min(best, x * x + z * z);

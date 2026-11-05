@@ -76,6 +76,8 @@ public final class MapGenStructureTracker {
         if (!RetroLocaterConfig.mapGenStructures.enabled) {
             return;
         }
+        // Vanilla's structures too are then replayed, so only the ones in generated chunks count
+        boolean onlyGenerated = SearchPolicy.exactOnlyGenerated();
         for (Map.Entry<String, MapGenStructure> entry : candidates(world).entrySet()) {
             if (!query.matches(entry.getKey())) {
                 continue;
@@ -83,9 +85,9 @@ public final class MapGenStructureTracker {
             MapGenStructure structure = entry.getValue();
             try {
                 bind(structure, world);
-                MapGenStructure replayable = replayable(structure);
+                MapGenStructure replayable = replayable(structure, onlyGenerated);
                 if (replayable != null) {
-                    result.offer(MapGenReplay.nearest(replayable, world, origin, findUnexplored, replayRadius()));
+                    result.offer(MapGenReplay.nearest(replayable, world, origin, findUnexplored, onlyGenerated, replayRadius()));
                     continue;
                 }
                 // The chunk generator driving a structure may know a better answer than the structure itself
@@ -97,7 +99,9 @@ public final class MapGenStructureTracker {
                 if (pos == null) {
                     pos = structure.getNearestStructurePos(world, origin, findUnexplored);
                 }
-                result.offer(pos);
+                if (pos != null && SearchPolicy.allowsExact(world, pos)) {
+                    result.offer(pos);
+                }
             } catch (Exception e) {
                 RetroLocater.LOGGER.warn("{} ({}) failed to locate a structure", entry.getKey(), structure.getClass().getName(), e);
             }
@@ -113,7 +117,7 @@ public final class MapGenStructureTracker {
             return false;
         }
         for (Map.Entry<String, MapGenStructure> entry : candidates(world).entrySet()) {
-            if (query.matches(entry.getKey()) && replayable(entry.getValue()) != null) {
+            if (query.matches(entry.getKey()) && replayable(entry.getValue(), false) != null) {
                 return true;
             }
         }
@@ -122,9 +126,11 @@ public final class MapGenStructureTracker {
 
     /**
      * The generator to replay (see MapGenReplay) for a modded structure, null to ask the structure itself
+     *
+     * @param anyKind vanilla's too, which otherwise answer for themselves
      */
     @Nullable
-    private static MapGenStructure replayable(MapGenStructure structure) {
+    private static MapGenStructure replayable(MapGenStructure structure, boolean anyKind) {
         String name;
         try {
             name = structure.getStructureName();
@@ -132,7 +138,7 @@ public final class MapGenStructureTracker {
             return null;
         }
         MapGenStructure unwrapped = name == null ? structure : unwrap(structure, name);
-        return MapGenReplay.isModded(unwrapped) && MapGenReplay.canReplay(unwrapped) ? unwrapped : null;
+        return (anyKind || MapGenReplay.isModded(unwrapped)) && MapGenReplay.canReplay(unwrapped) ? unwrapped : null;
     }
 
     /**

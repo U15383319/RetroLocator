@@ -7,6 +7,8 @@ import com.cosmos.retrolocater.api.PredictionReliability;
 import com.cosmos.retrolocater.api.PredictionStatus;
 import com.cosmos.retrolocater.api.Reliability;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
+import com.cosmos.retrolocater.api.SearchMode;
+import com.cosmos.retrolocater.locate.SearchPolicy;
 import com.cosmos.retrolocater.locate.StructureQuery;
 import com.cosmos.retrolocater.record.StructureRecordData;
 import com.cosmos.retrolocater.record.WorldGenCapture;
@@ -22,12 +24,13 @@ import net.minecraftforge.fml.common.ModContainer;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 
 /**
  * Structures whose positions are predicted chunk by chunk. Each one is registered as a Retro Locater locator, in
@@ -49,10 +52,6 @@ public final class Predictions {
     private static final Map<String, Registration> PREDICTORS = new LinkedHashMap<>();
     private static final Map<String, ChunkCache<Prediction>> CACHE = new HashMap<>();
     private static final List<Runnable> CACHE_CLEARERS = new ArrayList<>();
-    /**
-     * Whether the search running on this thread confirms all predictions, which also uses the confirm-only ones
-     */
-    private static final ThreadLocal<Boolean> CONFIRMING_ALL = ThreadLocal.withInitial(() -> false);
 
     private Predictions() {
     }
@@ -70,12 +69,12 @@ public final class Predictions {
         if (RetroLocaterConfig.isPredictionDisabled(id)) {
             return;
         }
-        registration.confirmOnly = RetroLocaterConfig.isPredictionConfirmOnly(id);
         PREDICTORS.put(id, registration);
         RetroLocaterAPI.registerLocator(id, new IStructureLocator() {
             @Override
             public BlockPos locate(WorldServer world, BlockPos origin, boolean findUnexplored) {
-                return registration.confirmOnly && !CONFIRMING_ALL.get() ? null : Predictions.locate(id, world, origin);
+                // The search's mode may only want the ones of this tier that already generated, which the records know
+                return SearchPolicy.forTier(registration.reliability.getReliability()) == SearchMode.GENERATED ? null : Predictions.locate(id, world, origin);
             }
 
             @Override
@@ -91,24 +90,23 @@ public final class Predictions {
     }
 
     /**
-     * Whether a structure is only predicted for searches that confirm all (compat.confirmOnlyPredictions)
+     * The tiers of the predictions a query names that a search in this mode leaves out, only finding where they
+     * already generated: to tell a player why nothing was found
      */
-    public static boolean isConfirmOnly(String id) {
-        Registration registration = get(id);
-        return registration != null && registration.confirmOnly;
-    }
-
-    /**
-     * Runs a search that confirms every prediction it hands out, so the confirm-only predictions take part too
-     */
-    public static <T> T confirmingAll(Supplier<T> search) {
-        boolean outer = CONFIRMING_ALL.get();
-        CONFIRMING_ALL.set(true);
-        try {
-            return search.get();
-        } finally {
-            CONFIRMING_ALL.set(outer);
+    public static Set<Reliability> tiersLeftOut(WorldServer world, String query, SearchMode mode) {
+        StructureQuery parsed = StructureQuery.parse(query);
+        Set<Reliability> tiers = EnumSet.noneOf(Reliability.class);
+        Map<String, Registration> registrations;
+        synchronized (Predictions.class) {
+            registrations = new LinkedHashMap<>(PREDICTORS);
         }
+        for (Map.Entry<String, Registration> entry : registrations.entrySet()) {
+            Reliability tier = entry.getValue().reliability.getReliability();
+            if (parsed.matches(entry.getKey()) && entry.getValue().possibleIn.test(world) && SearchPolicy.forTier(mode, tier) == SearchMode.GENERATED) {
+                tiers.add(tier);
+            }
+        }
+        return tiers;
     }
 
     /**
@@ -440,11 +438,6 @@ public final class Predictions {
      * How a predicted structure is matched with the instances recorded when it really generates
      */
     public static final class Registration {
-
-        /**
-         * Only used by searches that confirm all, see compat.confirmOnlyPredictions
-         */
-        boolean confirmOnly;
 
         private final String recordedId;
         private final int matchDistance;

@@ -53,7 +53,7 @@ public final class AurorianDungeonPrediction implements ChunkPredictor {
     private static void register(String id, String generatorClass, String enabledField, String logic, String build, int chunks) {
         try {
             AurorianDungeonPrediction prediction = new AurorianDungeonPrediction(generatorClass, enabledField);
-            Predictions.define(id).matchDistance(16 * (chunks + 2)).settleRadius(chunks).reliability(Reliability.HIGH)
+            Predictions.define(id).matchDistance(16 * (chunks + 2)).settleRadius(chunks).reliability(Reliability.EXACT)
                     .testedWith(MOD_ID, TESTED_VERSION)
                     .logic(logic, POPULATE, PACKAGE + generatorClass + "#isValidChunkForGen", PACKAGE + generatorClass + "#" + build)
                     .possibleIn(prediction::canGenerateIn).register(prediction);

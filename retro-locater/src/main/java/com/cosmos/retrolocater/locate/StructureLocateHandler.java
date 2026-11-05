@@ -5,7 +5,6 @@ import com.cosmos.retrolocater.RetroLocaterConfig;
 import com.cosmos.retrolocater.api.IStructureLocator;
 import com.cosmos.retrolocater.api.IStructureSource;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
-import com.cosmos.retrolocater.compat.prediction.Predictions;
 import com.cosmos.retrolocater.record.StructureRecordData;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
@@ -17,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Consumer;
 
 /**
  * Answers structure lookups that the world's chunk generator could not, by asking every structure source.
@@ -54,7 +54,13 @@ public final class StructureLocateHandler {
             }
             for (IStructureSource source : RetroLocaterAPI.getSources()) {
                 try {
-                    source.locate(world, id -> query.matches(id) && !RetroLocaterConfig.isStructureDisabled(id), origin, findUnexplored, result::offer);
+                    // A source that knows structures ahead of their chunks is exact; the search may only want generated ones
+                    Consumer<BlockPos> candidates = source.findsUnexplored() ? pos -> {
+                        if (pos != null && SearchPolicy.allowsExact(world, pos)) {
+                            result.offer(pos);
+                        }
+                    } : result::offer;
+                    source.locate(world, id -> query.matches(id) && !RetroLocaterConfig.isStructureDisabled(id), origin, findUnexplored, candidates);
                 } catch (Exception e) {
                     RetroLocater.LOGGER.warn("Structure source {} failed", source.getClass().getName(), e);
                 }
@@ -83,14 +89,8 @@ public final class StructureLocateHandler {
         Map<String, List<String>> ids = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         for (Map.Entry<String, IStructureLocator> entry : RetroLocaterAPI.getLocators().entrySet()) {
             try {
-                if (!entry.getValue().canGenerateIn(world)) {
-                    continue;
-                }
-                if (!Predictions.isConfirmOnly(entry.getKey())) {
+                if (entry.getValue().canGenerateIn(world)) {
                     describe(ids, entry.getKey(), PREDICTED);
-                } else if (RetroLocaterConfig.compat.confirmMode == RetroLocaterConfig.ConfirmMode.PLAYER_CHOICE) {
-                    // Only searches that confirm all use these, and only PLAYER_CHOICE has them
-                    describe(ids, entry.getKey(), RetroLocaterAPI.SOURCE_CONFIRM_ALL);
                 }
             } catch (Exception e) {
                 RetroLocater.LOGGER.warn("Locator for {} failed", entry.getKey(), e);

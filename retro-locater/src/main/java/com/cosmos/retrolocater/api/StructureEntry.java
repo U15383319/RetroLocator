@@ -48,16 +48,17 @@ public final class StructureEntry {
     }
 
     /**
-     * Whether searches that confirm all predictions can find it in chunks that were never generated, where the
-     * server lets players choose to (see {@link RetroLocaterAPI#canChooseSearchMode})
+     * Whether a search in this mode finds it in chunks that were never generated: it is computed from the seed and
+     * the mode doesn't keep its tier to what already generated
      */
-    public boolean canFindUnexploredWhenConfirmingAll() {
-        return sources.contains(RetroLocaterAPI.SOURCE_CONFIRM_ALL);
+    public boolean canFindUnexplored(SearchMode mode) {
+        return canFindUnexplored() && reliability != null
+                && RetroLocaterAPI.searchModeFor(mode, reliability.getReliability()) != SearchMode.GENERATED;
     }
 
     /**
-     * For structures predicted by Retro Locater's own compat: how far the predictions can be trusted. Null for
-     * everything else, including predictions of vanilla structures, which are exact.
+     * For structures computed from the seed: how far their positions can be trusted, {@link Reliability#EXACT} for
+     * vanilla's and the others that are always there. Null for structures only known where they generated.
      */
     @Nullable
     public PredictionReliability getReliability() {

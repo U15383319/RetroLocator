@@ -18,6 +18,7 @@ import java.util.Locale;
 public final class ReliabilityCodec {
 
     private static final Reliability[] TIERS = Reliability.values();
+    private static final Reliability[] LEGACY_TIERS = {Reliability.HIGH, Reliability.MEDIUM, Reliability.LOW, Reliability.UNKNOWN};
 
     private ReliabilityCodec() {
     }
@@ -49,7 +50,8 @@ public final class ReliabilityCodec {
 
     public static NBTTagCompound toNBT(PredictionReliability reliability) {
         NBTTagCompound tag = new NBTTagCompound();
-        tag.setByte("Rated", (byte) reliability.getRatedReliability().ordinal());
+        // By name, so a later tier doesn't shift the saved ones
+        tag.setString("Tier", reliability.getRatedReliability().name());
         tag.setBoolean("Exploration", reliability.dependsOnExploration());
         tag.setString("Mod", reliability.getModName());
         tag.setString("Tested", orEmpty(reliability.getTestedVersion()));
@@ -59,8 +61,21 @@ public final class ReliabilityCodec {
     }
 
     public static PredictionReliability fromNBT(NBTTagCompound tag) {
-        return new PredictionReliability(tier(tag.getByte("Rated")), tag.getBoolean("Exploration"), tag.getString("Mod"),
+        return new PredictionReliability(savedTier(tag), tag.getBoolean("Exploration"), tag.getString("Mod"),
                 orNull(tag.getString("Tested")), orNull(tag.getString("Loaded")), tag.getBoolean("SameLogic"));
+    }
+
+    private static Reliability savedTier(NBTTagCompound tag) {
+        if (tag.hasKey("Tier")) {
+            try {
+                return Reliability.valueOf(tag.getString("Tier"));
+            } catch (IllegalArgumentException e) {
+                return Reliability.UNKNOWN;
+            }
+        }
+        // Compasses from before the exact and very low tiers saved the ordinal among these
+        int legacy = tag.getByte("Rated");
+        return legacy >= 0 && legacy < LEGACY_TIERS.length ? LEGACY_TIERS[legacy] : Reliability.UNKNOWN;
     }
 
     /**

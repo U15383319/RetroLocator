@@ -4,6 +4,7 @@ import com.cosmos.retrolocater.RetroLocater;
 import com.cosmos.retrolocater.RetroLocaterConfig;
 import com.cosmos.retrolocater.api.IStructureSource;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
+import com.cosmos.retrolocater.locate.SearchPolicy;
 import com.cosmos.retrolocater.locate.StructureQuery;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -133,7 +134,8 @@ public final class ChocolateQuestCompat implements IStructureSource {
             for (Object dungeon : dungeons()) {
                 asked |= matches.test(idOf(dungeon)) && (Boolean) canSpawnInDim.invoke(dungeon, world.provider.getDimension());
             }
-            if (asked && (Boolean) canSpawnDungeonsInWorld.invoke(null, world)) {
+            // The planned ones aren't generated yet, which the search may not want
+            if (asked && !SearchPolicy.exactOnlyGenerated() && (Boolean) canSpawnDungeonsInWorld.invoke(null, world)) {
                 searchUnexplored(world, matches, origin, candidates);
             }
         } catch (ReflectiveOperationException | RuntimeException e) {

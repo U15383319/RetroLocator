@@ -13,6 +13,9 @@ final class ReliabilityText {
     }
 
     static String describe(PredictionReliability reliability, boolean chinese) {
+        if (reliability.getRatedReliability() == Reliability.EXACT && !reliability.versionDiffers()) {
+            return chinese ? "精确" : "exact";
+        }
         if (reliability.versionDiffers() && !reliability.hasSameLogic()) {
             return chinese
                     ? String.format("可信度未知：%s 的版本与实测不同（实测于 %s，当前 %s）", reliability.getModName(), reliability.getTestedVersion(), reliability.getLoadedVersion())
@@ -30,14 +33,18 @@ final class ReliabilityText {
         return text;
     }
 
-    private static String tier(Reliability reliability, boolean chinese) {
+    static String tier(Reliability reliability, boolean chinese) {
         switch (reliability) {
+            case EXACT:
+                return chinese ? "精确" : "exact";
             case HIGH:
                 return chinese ? "高" : "high";
             case MEDIUM:
                 return chinese ? "中" : "medium";
             case LOW:
                 return chinese ? "低" : "low";
+            case VERY_LOW:
+                return chinese ? "极低" : "very low";
             default:
                 return chinese ? "未知" : "unknown";
         }

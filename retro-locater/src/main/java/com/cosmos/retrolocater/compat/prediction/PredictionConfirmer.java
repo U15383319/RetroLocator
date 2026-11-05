@@ -6,6 +6,7 @@ import com.cosmos.retrolocater.api.PredictionReliability;
 import com.cosmos.retrolocater.api.ConfirmCallback;
 import com.cosmos.retrolocater.api.PredictionStatus;
 import com.cosmos.retrolocater.api.SearchMode;
+import com.cosmos.retrolocater.locate.SearchPolicy;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -21,12 +22,11 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
- * Optional (compat.confirmMode): settles predictions by really generating the chunks they are decided in, before
- * pointing anyone there. The nearest prediction's chunks are generated, as many per tick as fit in
+ * For searches whose mode confirms a prediction's tier (compat.searchByReliability, or a player's choice): settles
+ * predictions by really generating the chunks they are decided in, before pointing anyone there. The nearest prediction's chunks are generated, as many per tick as fit in
  * compat.confirmMillisPerTick; if the structure didn't appear the next nearest is tried, until compat.confirmMaxSeconds
  * or compat.confirmMaxCandidates. This generates the world just like a player flying there would, permanently.
  */
@@ -65,41 +65,22 @@ public final class PredictionConfirmer {
      * @param requester who searches, null for other mods searching on their own
      */
     public static SearchMode effectiveMode(@Nullable ICommandSender requester, SearchMode requested) {
-        switch (RetroLocaterConfig.compat.confirmMode) {
-            case CONFIGURED:
-                return SearchMode.DEFAULT;
-            case PLAYER_CHOICE:
-                return canChoose(requester) ? requested : SearchMode.DEFAULT;
-            default:
-                return SearchMode.PREDICT;
-        }
+        return canChoose(requester) ? requested : SearchMode.DEFAULT;
     }
 
     /**
      * Whether the requester may choose how their searches treat predictions
      */
     public static boolean canChoose(@Nullable ICommandSender requester) {
-        return RetroLocaterConfig.compat.confirmMode == RetroLocaterConfig.ConfirmMode.PLAYER_CHOICE && requester != null
-                && (!RetroLocaterConfig.compat.confirmChoiceOperatorsOnly || requester.canUseCommand(2, "locate"));
+        return RetroLocaterConfig.compat.playerChoice && requester != null
+                && (!RetroLocaterConfig.compat.choiceOperatorsOnly || requester.canUseCommand(2, "locate"));
     }
 
     /**
      * Whether a prediction with this reliability is settled by generating before it is handed out
      */
     public static boolean wouldConfirm(@Nullable PredictionReliability reliability, SearchMode mode) {
-        if (reliability == null || mode == SearchMode.PREDICT) {
-            return false;
-        }
-        if (mode == SearchMode.CONFIRM) {
-            return true;
-        }
-        String tier = reliability.getReliability().name().toLowerCase(Locale.ROOT);
-        for (String confirmed : RetroLocaterConfig.compat.confirmReliabilities) {
-            if (confirmed.trim().toLowerCase(Locale.ROOT).equals(tier)) {
-                return true;
-            }
-        }
-        return false;
+        return reliability != null && SearchPolicy.forTier(mode, reliability.getReliability()) == SearchMode.CONFIRM;
     }
 
     public static boolean isRunning(Object owner) {
@@ -175,9 +156,8 @@ public final class PredictionConfirmer {
          */
         boolean start() {
             BlockPos previous = position;
-            // Confirming all also uses the predictions only worth trying when they are confirmed
-            position = mode == SearchMode.CONFIRM ? Predictions.confirmingAll(() -> world.findNearestStructure(query, origin, false))
-                    : world.findNearestStructure(query, origin, false);
+            // The mode decides which tiers take part at all, see SearchPolicy
+            position = SearchPolicy.during(mode, () -> world.findNearestStructure(query, origin, false));
             if (position == null) {
                 finish(null, PredictionStatus.NOT_PREDICTED);
                 return true;
@@ -221,7 +201,7 @@ public final class PredictionConfirmer {
                 releaseChunks();
                 if (status == PredictionStatus.CONFIRMED) {
                     // Point at the structure that generated, the nearest one to the prediction
-                    BlockPos recorded = world.findNearestStructure(query, position, false);
+                    BlockPos recorded = SearchPolicy.during(mode, () -> world.findNearestStructure(query, position, false));
                     finish(recorded != null ? recorded : position, PredictionStatus.CONFIRMED);
                 } else {
                     ruledOut++;

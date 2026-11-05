@@ -81,10 +81,12 @@ public final class AoAStructurePrediction {
                     + " BlueCrystalTransferHut GreenCrystalTransferHut PurpleCrystalTransferHut RedCrystalTransferHut WhiteCrystalTransferHut"
                     + " YellowCrystalTransferHut KrorPillars PrimordialShrine IroPillar HydroPlatform HauntedCastle MushroomSpiderCave RunicArena"
                     + " SkeletalArmyArena SpectralCage RuneRandomisationStation VoxLottoOutpost",
-            // The guardian tower's check looks at the wrong block (its x in place of its z), so it hardly ever builds
-            Reliability.LOW, "AmphibiyteCove WindRuneShrine FireRuneShrine HiveNest DustopianVillage GardenCastle LottoSkyFlower GuardianTower"
-                    + " GorbVillage MysticLottoShroom MysticPortalPlatform OpteryxNest ClunkheadArena ControlTower CellTower ObservationTower"
+            Reliability.LOW, "WindRuneShrine FireRuneShrine HiveNest DustopianVillage GardenCastle LottoSkyFlower"
+                    + " GorbVillage MysticLottoShroom MysticPortalPlatform ClunkheadArena ControlTower CellTower ObservationTower"
                     + " DestroyedStore1 DestroyedStore2 ExoidPlatform VoxxulonBeacon",
+            // The guardian tower's check looks at the wrong block (its x in place of its z), so it hardly ever builds; the cove
+            // wants sand under the sea's surface block, which is water
+            Reliability.VERY_LOW, "AmphibiyteCove GuardianTower OpteryxNest",
             Reliability.UNKNOWN, "FloroCastle ChargingPads AquaticCastle DrownedLottoStand");
 
     private AoAStructurePrediction() {

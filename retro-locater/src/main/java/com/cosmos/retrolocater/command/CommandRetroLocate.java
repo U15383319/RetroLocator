@@ -5,6 +5,8 @@ import com.cosmos.retrolocater.compat.prediction.Prediction;
 import com.cosmos.retrolocater.api.PredictionReliability;
 import com.cosmos.retrolocater.api.PredictionStatus;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
+import com.cosmos.retrolocater.api.SearchMode;
+import com.cosmos.retrolocater.api.StructureEntry;
 import com.cosmos.retrolocater.compat.prediction.Predictions;
 import com.cosmos.retrolocater.locate.BiomeLocator;
 import com.cosmos.retrolocater.locate.StructureLocateHandler;
@@ -101,18 +103,23 @@ public class CommandRetroLocate extends CommandBase {
     }
 
     private static void listStructures(ICommandSender sender, WorldServer world, String filter) {
-        List<Map.Entry<String, List<String>>> shown = new ArrayList<>();
-        for (Map.Entry<String, List<String>> entry : StructureLocateHandler.describeIds(world).entrySet()) {
-            if (matches(filter, entry.getKey())) {
+        List<StructureEntry> shown = new ArrayList<>();
+        for (StructureEntry entry : RetroLocaterAPI.listStructures(world)) {
+            if (matches(filter, entry.getId())) {
                 shown.add(entry);
             }
         }
         sender.sendMessage(new TextComponentString(shown.size() + " structure ids known to Retro Locater in " + describe(world) + filtered(filter) + ":"));
-        for (Map.Entry<String, List<String>> entry : shown) {
-            PredictionReliability reliability = entry.getValue().contains(RetroLocaterAPI.SOURCE_PREDICTED) || entry.getValue().contains(RetroLocaterAPI.SOURCE_CONFIRM_ALL)
-                    ? Predictions.reliability(entry.getKey()) : null;
-            String detail = String.join(", ", entry.getValue()) + (reliability != null ? " (" + ReliabilityText.describe(reliability, false) + ")" : "");
-            sender.sendMessage(line(entry.getKey(), detail));
+        for (StructureEntry entry : shown) {
+            PredictionReliability reliability = entry.getReliability();
+            String detail = String.join(", ", entry.getSources());
+            if (reliability != null) {
+                detail += " (" + ReliabilityText.describe(reliability, false) + ")";
+                if (!entry.canFindUnexplored(SearchMode.DEFAULT)) {
+                    detail += ", searches as the server is set up only find the generated ones";
+                }
+            }
+            sender.sendMessage(line(entry.getId(), detail));
         }
     }
 

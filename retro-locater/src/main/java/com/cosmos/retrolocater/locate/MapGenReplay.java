@@ -69,9 +69,11 @@ public final class MapGenReplay {
     /**
      * The nearest chunk a structure starts in, as a block in its middle like vanilla's /locate answers, searching
      * square rings of chunks outwards up to a radius in chunks
+     *
+     * @param onlyGenerated only structures starting in chunks that already generated
      */
     @Nullable
-    public static BlockPos nearest(MapGenStructure structure, World world, BlockPos origin, boolean findUnexplored, int maxRing) {
+    public static BlockPos nearest(MapGenStructure structure, World world, BlockPos origin, boolean findUnexplored, boolean onlyGenerated, int maxRing) {
         ((MapGenBaseAccessor) structure).retrolocater$setWorld(world);
         ((MapGenStructureAccessor) structure).retrolocater$initializeStructureData(world);
         int originChunkX = origin.getX() >> 4;
@@ -91,7 +93,8 @@ public final class MapGenReplay {
                     }
                     int chunkX = originChunkX + dx;
                     int chunkZ = originChunkZ + dz;
-                    if (findUnexplored && world.isChunkGeneratedAt(chunkX, chunkZ) || !startsIn(structure, world, chunkX, chunkZ, true)) {
+                    if (findUnexplored && world.isChunkGeneratedAt(chunkX, chunkZ) || !startsIn(structure, world, chunkX, chunkZ, true)
+                            || onlyGenerated && !world.isChunkGeneratedAt(chunkX, chunkZ)) {
                         continue;
                     }
                     BlockPos middle = new BlockPos((chunkX << 4) + 8, 64, (chunkZ << 4) + 8);

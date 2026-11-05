@@ -88,10 +88,10 @@ public final class QuarkPrediction {
             Predictions.define(PIRATE_SHIP_ID).matchDistance(40).reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION).logic(PIRATE_LOGIC, PIRATE_METHODS)
                     .possibleIn(pirateShips::canGenerateIn).register(pirateShips);
             ArchaeologistHouses houses = new ArchaeologistHouses();
-            Predictions.define(ARCHAEOLOGIST_HOUSE_ID).matchDistance(48).reliability(Reliability.LOW).testedWith(MOD_ID, TESTED_VERSION).logic(HOUSE_LOGIC, HOUSE_METHODS)
+            Predictions.define(ARCHAEOLOGIST_HOUSE_ID).matchDistance(48).reliability(Reliability.VERY_LOW).testedWith(MOD_ID, TESTED_VERSION).logic(HOUSE_LOGIC, HOUSE_METHODS)
                     .possibleIn(houses::canGenerateIn).register(houses);
             NetherFossils fossils = new NetherFossils();
-            Predictions.define(NETHER_FOSSIL_ID).reliability(Reliability.LOW).testedWith(MOD_ID, TESTED_VERSION).logic(FOSSIL_LOGIC, FOSSIL_METHODS)
+            Predictions.define(NETHER_FOSSIL_ID).reliability(Reliability.VERY_LOW).testedWith(MOD_ID, TESTED_VERSION).logic(FOSSIL_LOGIC, FOSSIL_METHODS)
                     .possibleIn(fossils::canGenerateIn).register(fossils);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             Predictions.warnUnsupported("Quark", e);

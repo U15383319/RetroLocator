@@ -1,5 +1,7 @@
 package com.cosmos.retrolocater;
 
+import com.cosmos.retrolocater.api.Reliability;
+import com.cosmos.retrolocater.api.SearchMode;
 import com.cosmos.retrolocater.util.GlobList;
 import net.minecraftforge.common.config.Config;
 
@@ -146,10 +148,6 @@ public class RetroLocaterConfig {
 
     }
 
-    public enum ConfirmMode {
-        OFF, CONFIGURED, PLAYER_CHOICE
-    }
-
     public static class Compat {
 
         @Config.Comment({"Locate Recurrent Complex structures by their own names (reccomplex:<structure>), read from Recurrent Complex's",
@@ -198,35 +196,25 @@ public class RetroLocaterConfig {
         @Config.RequiresMcRestart
         public boolean predictStructures = true;
 
-        @Config.Comment({"Predicted structures to leave out entirely, by id; '*' is a wildcard, e.g. \"iceandfire:*\". They are still found where they",
-                "already generated. The default is the RLCraft edition's gorgon temples: in testing none of their predictions had the temple",
-                "(it needs solid ground under its centre and all four corners), so even confirming all would only generate chunks for nothing."})
+        @Config.Comment({"Predicted structures to leave out entirely, by id; '*' is a wildcard, e.g. \"iceandfire:*\". Every search then only finds",
+                "them where they already generated, whatever its mode: for predictions that are wrong in this modpack (another mod changes the",
+                "terrain they need), or structures players should find by exploring."})
         @Config.RequiresMcRestart
-        public String[] disabledPredictions = {"iceandfire:gorgon_temple"};
+        public String[] disabledPredictions = {};
 
-        @Config.Comment({"Predicted structures only searches that confirm all use (confirmMode PLAYER_CHOICE, \"confirm all\"), by id; '*' is a wildcard.",
-                "Every other search only finds them where they already generated. The defaults are predicted correctly but are rarely really",
-                "there, the terrain rules most of them out: in testing fewer than 1 in 5 of their predictions had the structure (archaeologist",
-                "houses need a cave at a random height, nether fossils lava below, Wroughtnaut chambers a cave wall, magma islands open lava, and",
-                "Wizardry's underground library ruins an opening into a cave). Confirming all generates their candidates until one is really",
-                "there, or gives up after confirmMaxSeconds or confirmMaxCandidates."})
-        @Config.RequiresMcRestart
-        public String[] confirmOnlyPredictions = {"quark:archaeologist_house", "quark:NetherFossilGenerator", "mowziesmobs:MowzieWorldGenerator",
-                "tconstruct:MagmaSlimeIslandGenerator", "ebwizardry:WorldGenUndergroundLibraryRuins"};
+        @Config.Comment({"How searches (/locate, compasses) treat structures found from the seed, by how reliable they are (see the reliability",
+                "tiers in the docs): PREDICT hands the position out as it is, CONFIRM first generates the chunks it is decided in to see whether",
+                "the structure is really there (trying the next one if not; generated chunks stay in the world for good), GENERATED only finds",
+                "the ones that already generated. Exact positions are never confirmed, there is nothing to settle. By default no search",
+                "generates anything: the less reliable predictions are only used where players choose to (playerChoice)."})
+        public SearchByReliability searchByReliability = new SearchByReliability();
 
-        @Config.Comment({"Whether /locate and compasses confirm predictions by really generating the chunks they are decided in, before pointing",
-                "anyone there; if the structure doesn't appear, the next nearest prediction is tried. Generated chunks stay in the world for good,",
-                "exactly as if a player had flown there, and are generated a few per tick.",
-                "OFF: never, predictions are handed out as they are.",
-                "CONFIGURED: for predictions whose reliability is listed in confirmReliabilities.",
-                "PLAYER_CHOICE: each search chooses (a compass button, an argument of /locate): prediction only, as CONFIGURED, or confirm all."})
-        public ConfirmMode confirmMode = ConfirmMode.OFF;
+        @Config.Comment({"Whether players choose for each search how it treats predictions (a compass button, an argument of /locate):",
+                "as the server is set up (searchByReliability), predict, confirm all, or only what already generated"})
+        public boolean playerChoice = false;
 
-        @Config.Comment("With PLAYER_CHOICE, only operators (permission level 2, like /locate) choose; other players search as CONFIGURED")
-        public boolean confirmChoiceOperatorsOnly = false;
-
-        @Config.Comment("Reliabilities whose predictions are confirmed by generating in CONFIGURED searches: high, medium, low, unknown")
-        public String[] confirmReliabilities = {"low"};
+        @Config.Comment("With playerChoice, only operators (permission level 2, like /locate) choose; other players search as the server is set up")
+        public boolean choiceOperatorsOnly = false;
 
         @Config.Comment({"How long one search keeps confirming, in seconds, before giving up and handing out the next prediction unconfirmed.",
                 "This is how long the player waits at most (a prediction already being generated is finished first)."})
@@ -246,6 +234,49 @@ public class RetroLocaterConfig {
         @Config.Comment("How far predicted structures are searched for, in blocks")
         @Config.RangeInt(min = 256, max = 32000)
         public int predictionSearchRadius = 4096;
+
+    }
+
+    /**
+     * What searches do with each reliability tier as the server is set up: PREDICT, CONFIRM or GENERATED
+     */
+    public static class SearchByReliability {
+
+        @Config.Comment("Structures whose position follows from the seed alone: vanilla's, planned or on a fixed grid (PREDICT or GENERATED)")
+        public SearchMode exact = SearchMode.PREDICT;
+
+        @Config.Comment("Predictions that four in five or more times had the structure in testing")
+        public SearchMode high = SearchMode.PREDICT;
+
+        @Config.Comment("Two in five to four in five")
+        public SearchMode medium = SearchMode.PREDICT;
+
+        @Config.Comment("One in five to two in five")
+        public SearchMode low = SearchMode.GENERATED;
+
+        @Config.Comment("Fewer than one in five: the structure needs terrain that is rarely there")
+        @Config.Name("very_low")
+        public SearchMode veryLow = SearchMode.GENERATED;
+
+        @Config.Comment("Not tested enough, or a version of the mod that decides differently from the tested one")
+        public SearchMode unknown = SearchMode.GENERATED;
+
+        public SearchMode of(Reliability tier) {
+            switch (tier) {
+                case EXACT:
+                    return exact;
+                case HIGH:
+                    return high;
+                case MEDIUM:
+                    return medium;
+                case LOW:
+                    return low;
+                case VERY_LOW:
+                    return veryLow;
+                default:
+                    return unknown;
+            }
+        }
 
     }
 
@@ -279,10 +310,6 @@ public class RetroLocaterConfig {
 
     public static boolean isPredictionDisabled(String id) {
         return new GlobList(compat.disabledPredictions).matches(id);
-    }
-
-    public static boolean isPredictionConfirmOnly(String id) {
-        return new GlobList(compat.confirmOnlyPredictions).matches(id);
     }
 
     public static boolean isGeneratorForced(String id, String className) {

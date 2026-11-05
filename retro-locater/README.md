@@ -25,7 +25,8 @@
 - `*` 是通配符，可以出现在任意位置：`/locate somemod:tower*`、`/locate druid_hut*`、`/locate biome *forest*`。会在所有匹配的结构或群系里找最近的一个。
 - 群系还可以用显示名查，空格写成 `_`，比如 `/locate biome Sunflower_Plains`（注册名是 `minecraft:mutated_plains`）。群系分布完全由种子决定，**未探索区域也能找到**，搜索半径 `biomes.searchRadius`（默认 6400 格）。
 - 成功提示用的是原版的翻译文本，客户端不装本模组也会显示成自己的语言。点击提示会把 `/tp @s x ~ z` 填进聊天框。
-- 结果如果只是预测、那里还没生成，提示后面会加一句灰字“（预测位置，那里还没生成，可能不存在；可信度：高）”，按玩家客户端的语言显示。
+- 结果如果只是预测、那里还没生成，提示后面会加一句灰字“（预测位置，那里还没生成，可能不存在；可信度：高）”，精确的位置只说“（那里还没生成）”，按玩家客户端的语言显示。
+- 因为搜索方式只找已生成的而没有用上某种结构的预测时（见下文“搜索方式”），“没有找到”后面会说明是哪一档可信度被排除了。
 - Tab 补全会列出 `structure` / `biome` / `poi`、当前维度所有已知的结构 id，以及所有已注册的群系和生物。
 
 ### 下界传送门、刷怪笼、战利品箱和蜂巢
@@ -50,7 +51,7 @@
 /retrolocate biome list [过滤词] [维度 ID]
 ```
 
-- `structure list`：列出该维度所有能定位的结构 id，每个后面注明来源：`predicted`（按种子预测，或者模组提前规划好了，未探索区域也能找到）、`predicted when confirming all`（只在“全部确认”时预测）、`recorded xN`（生成时记录下来的 N 处）、或者兼容模块的名字（比如 `Recurrent Complex`）。有可信度的会注明，例如 `predicted (reliability: high)`。
+- `structure list`：列出该维度所有能定位的结构 id，每个后面注明来源：`predicted`（按种子算出来，或者模组提前规划好了，未探索区域也能找到）、`recorded xN`（生成时记录下来的 N 处）、或者兼容模块的名字（比如 `Recurrent Complex`）。`predicted` 的都注明可信度，例如 `predicted (reliability: high)`、`predicted (exact)`；按服务器的设置只找已生成的，后面再加一句 `searches as the server is set up only find the generated ones`。
 - `biome list`：在你周围（控制台是 0, 0）`biomes.listRadius` 格内（默认 2048）采样，列出出现过的群系，附带显示名和最近距离，近的在前。1.12 没有通用的办法知道一个维度到底会生成哪些群系，所以这里是“附近实际有的”，比采样范围更稀有的群系可能不在列表里，但仍然可以用 `/locate biome` 去更远的地方找。实测一次 60～200 毫秒。
 - 过滤词不带 `*` 时，列出**包含**该词的项（方便浏览），比如 `/retrolocate structure list dragon`、`/retrolocate biome list forest`；带 `*` 时和 `/locate` 的匹配规则一样，比如 `/retrolocate structure list reccomplex:Stone*`。不带 `:` 时同样不看模组名。
 - 第四个参数指定维度，比如 `/retrolocate biome list * -1` 列出下界的群系，`/retrolocate structure list tower 7` 列出暮色森林里名字带 tower 的结构。没人在的维度会被加载。
@@ -68,14 +69,14 @@
 | Chocolate Quest Repoured | 城堡、前哨站、船、飞艇、下界城市等 | ✅ 精确（下界城市的种类可能因附近要塞而变） |
 | 村庄里的模组组件（如 Waystones 的村庄传送石） | 组件 | ✅ 精确 |
 | 冰与火（1.9.1 和 RLCraft 版） | 龙穴、龙巢、蛇发女妖神殿、塞壬岛、小精灵村、陵墓、蚁巢等 | ✅ 预测，可信度高到低不等 |
-| Quark | 海盗船、9 种地下群系；考古学家小屋、下界化石 | ✅ 预测；后两种只在“全部确认”时预测 |
-| Mowzie's Mobs | 巴拉科亚村；铁魔像房间 | ✅ 预测；后者只在“全部确认”时预测 |
-| 匠魂 | 粘液岛；岩浆岛 | ✅ 预测；后者只在“全部确认”时预测 |
+| Quark | 海盗船、9 种地下群系；考古学家小屋、下界化石 | ✅ 预测；后两种可信度极低 |
+| Mowzie's Mobs | 巴拉科亚村；铁魔像房间 | ✅ 预测；后者可信度极低 |
+| 匠魂 | 粘液岛；岩浆岛 | ✅ 预测；后者可信度极低 |
 | Roguelike Dungeons（原版和 Fnar 版） | 地牢 | ✅ 预测 |
-| Doomlike Dungeons | 地牢 | ✅ 预测（可信度高） |
-| The Aurorian | 月宫、符石地牢、暗石地牢 | ✅ 预测（按固定网格，可信度高） |
+| Doomlike Dungeons | 地牢 | ✅ 精确（不看地形） |
+| The Aurorian | 月宫、符石地牢、暗石地牢 | ✅ 精确（按固定网格） |
 | Advent of Ascension | 各维度的地牢、神殿、符文神龛、塔、乐透小屋、村庄；主世界和下界的符文神龛、两栖洞穴、废弃传送门框、Nethengeic 坑 | ✅ 预测（大多可信度高，看地形的中或低） |
-| Electroblob's Wizardry | 法师塔、方尖碑、神龛、图书馆遗迹；地下图书馆遗迹 | ✅ 预测；后者只在“全部确认”时预测 |
+| Electroblob's Wizardry | 法师塔、方尖碑、神龛、图书馆遗迹；地下图书馆遗迹 | ✅ 预测；后者可信度极低 |
 | Recurrent Complex | 全部结构，按名字找 | ❌ 已生成的（装本模组之前的也行） |
 | Battle Towers、Astral Sorcery | 战斗塔；各种神殿和遗迹 | ❌ 已生成的（装本模组之前的也行），选址取决于探索顺序，没法预测 |
 | The Erebus、Vampirism、The Aurorian、Thaumcraft、Defiled Lands、NetherEx、Lands of Icaria | 各种昆虫地牢、蝗虫神龛；吸血鬼地牢、猎人营地（村庄组件可预测）；本影塔、遗迹、墓地；古冢；召唤祭坛、污秽地牢；恶魂女王神龛、猪民村庄；村庄、神殿 | ❌ 已生成的（树、花、蘑菇、岩石等装饰默认排除） |
@@ -83,20 +84,38 @@
 
 每种结构具体怎么推算、有哪些限制，见 [各模组的兼容](docs/compatibility.md)；每种预测的可信度和实测数据见 [可信度和实测数据](docs/reliability.md)。
 
-### 生成来确认（可选，默认关）
+### 搜索方式
 
-可以让 `/locate` 和罗盘在给出预测之前，先把决定它的区块**真的生成出来**，看结构有没有出现。由配置 `compat.confirmMode` 决定，分三档：
+按种子找到的结构都有一个可信度档位（实测数据见 [可信度和实测数据](docs/reliability.md)）：
 
-| 档位 | 行为 |
+| 档位 | 含义 |
 | --- | --- |
-| `OFF`（默认） | 纯预测，从不生成，也没有任何选项 |
-| `CONFIGURED` | 只对 `confirmReliabilities` 列出的可信度（默认 `low`）自动生成确认，其他直接给预测；玩家不能选 |
-| `PLAYER_CHOICE` | 每次搜索自己选：**只预测**、**按服务器设置**（同 `CONFIGURED`，不选时默认是它）、**全部确认**（不管可信度都先生成确认，也会用 `confirmOnlyPredictions` 里平时不用的预测） |
+| 精确 | 位置只由种子和配置决定，一定在：原版结构、按生成过程重放的 MapGen 结构、村庄里的模组组件、模组提前规划好的地牢、Aurorian 和 Doomlike 的地牢 |
+| 高 / 中 / 低 | 实测中预测位置真的有结构的比例：八成以上 / 四到八成 / 两到四成 |
+| 极低 | 不到两成：结构要求的地形很少见（洞穴、下面有岩浆……），绝大多数预测位置是空的 |
+| 未知 | 测得太少，或者装的模组版本和实测的决定方式不同 |
 
-- 选择的入口：罗盘结构列表右上角的按钮（只对能选的玩家显示，选择记在罗盘上）；`/locate structure <名字> predict|default|confirm`。服务器不是 `PLAYER_CHOICE` 时，`/locate` 的这个参数会被忽略并提示。
-- `confirmChoiceOperatorsOnly`（默认关）：开了以后只有管理员（权限等级 2，和 `/locate` 一样）能选，其他玩家按 `CONFIGURED` 搜索。
-- 结构出现了就指向它真实的位置；没出现就换下一个预测，一次搜索最多确认 `confirmMaxSeconds`（默认 20 秒）、最多试 `confirmMaxCandidates`（默认 64）个，还没有就给出下一个预测并注明“生成确认了 N 处预测位置都没有”。生成每 tick 最多占用 `confirmMillisPerTick`（默认 20 毫秒，所有搜索合计，至少 1 个区块）。这些上限对所有档位都生效，玩家改不了。
-- **代价**：这些区块会永久生成进存档，结构、宝箱、生物都会真的出现，和玩家亲自飞过去一样；确认期间服务器会短暂掉 tick。具体过程见 [工作原理](docs/how-it-works.md#生成来确认的过程)。
+每次搜索对每一档有三种做法：
+
+- **预测**（`PREDICT`）：直接给出预测位置，不生成任何区块。
+- **确认**（`CONFIRM`）：先把决定这个预测的区块**真的生成出来**，看结构有没有出现；出现了就指向它真实的位置，没出现就换下一个。精确的位置不需要确认，按预测处理。
+- **只找已生成的**（`GENERATED`）：不用预测，只找已经生成的。
+
+服务器在 `compat.searchByReliability` 里给每一档定一种做法，默认精确、高、中用预测，低、极低、未知只找已生成的，所以**默认任何搜索都不生成区块**。
+
+开了 `compat.playerChoice`（默认关）以后，玩家每次搜索可以自己选：
+
+| 方式 | 行为 |
+| --- | --- |
+| 按服务器设置（`default`，不选时就是它） | 按 `searchByReliability` |
+| 只预测（`predict`） | 所有档位都直接给预测，可信度再低的也用 |
+| 全部确认（`confirm`） | 所有预测都先生成确认 |
+| 只找已生成的（`generated`） | 所有档位都只找已生成的，原版结构也一样 |
+
+- 选择的入口：罗盘结构列表右上角的按钮（只对能选的玩家显示，选择记在罗盘上）；`/locate structure <名字> default|predict|confirm|generated`。没开 `playerChoice` 时，`/locate` 的这个参数会被忽略并提示。
+- `choiceOperatorsOnly`（默认关）：开了以后只有管理员（权限等级 2，和 `/locate` 一样）能选，其他玩家按服务器设置搜索。
+- 确认时一次搜索最多花 `confirmMaxSeconds`（默认 20 秒）、最多试 `confirmMaxCandidates`（默认 64）个预测，还没找到就给出下一个预测，并注明“生成确认了 N 处预测位置都没有”。生成每 tick 最多占用 `confirmMillisPerTick`（默认 20 毫秒，所有搜索合计，至少 1 个区块）。这些上限对所有方式都生效，玩家改不了。
+- **确认的代价**：这些区块会永久生成进存档，结构、宝箱、生物都会真的出现，和玩家亲自飞过去一样；确认期间服务器会短暂掉 tick。具体过程见 [工作原理](docs/how-it-works.md#生成来确认的过程)。
 
 ### 配置
 
@@ -119,10 +138,9 @@
   - `recurrentComplexDecorations`（默认关）：也列出 Recurrent Complex 只作为树、蘑菇等装饰生成的“结构”
   - `lycanitesMobs` / `wizardry` / `battleTowers` / `astralSorcery` / `villagePieces` / `chocolateQuest`：读这些模组自己的记录和规划，见 [各模组的兼容](docs/compatibility.md#其他模组自己的记录和规划)（默认都开，改动需重启）
   - `predictStructures`：按种子预测（默认开，改动需重启）
-  - `disabledPredictions`：完全不预测的结构 id，支持通配（如 `iceandfire:*`），默认只有实测一次都没生成过的 RLCraft 版蛇发女妖神殿 `iceandfire:gorgon_temple`（改动需重启）
-  - `confirmOnlyPredictions`：只在“全部确认”时预测的结构 id，默认是命中率太低的五种，见 [各模组的兼容](docs/compatibility.md#按种子预测)（改动需重启）
+  - `disabledPredictions`：完全不预测的结构 id，支持通配（如 `iceandfire:*`），任何搜索方式都只找已生成的。默认为空，用于在某个整合包里预测不准（别的模组改了它需要的地形）、或者想让玩家自己去探索的结构（改动需重启）
   - `predictionSearchRadius`：预测结构的搜索半径，默认 4096 格
-  - `confirmMode`（`OFF` / `CONFIGURED` / `PLAYER_CHOICE`，默认 `OFF`）/ `confirmChoiceOperatorsOnly`（默认关）/ `confirmReliabilities`（默认 `low`）/ `confirmMaxSeconds`（默认 20）/ `confirmMaxCandidates`（默认 64）/ `confirmMillisPerTick`（默认 20）：生成来确认，见上文
+  - `searchByReliability`（`exact` / `high` / `medium` / `low` / `very_low` / `unknown`，每项 `PREDICT` / `CONFIRM` / `GENERATED`）/ `playerChoice`（默认关）/ `choiceOperatorsOnly`（默认关）/ `confirmMaxSeconds`（默认 20）/ `confirmMaxCandidates`（默认 64）/ `confirmMillisPerTick`（默认 20）：见上文“搜索方式”
 
 > Forge 的配置文件只会给**缺失**的项写入默认值。已经生成过配置文件的旧存档，需要手动把新的默认项加进 `disabledGenerators`，或者删掉这一项让它重新生成。
 

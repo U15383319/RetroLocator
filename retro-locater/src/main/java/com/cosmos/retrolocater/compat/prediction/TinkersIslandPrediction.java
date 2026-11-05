@@ -61,7 +61,7 @@ public final class TinkersIslandPrediction implements ChunkPredictor {
             Predictions.define(SLIME_ID).settleRadius(1).reliability(Reliability.MEDIUM).dependsOnExploration().testedWith(MOD_ID, TESTED_VERSION).logic(SLIME_LOGIC, SLIME_METHODS)
                     .possibleIn(slime::canGenerateIn).register(slime);
             TinkersIslandPrediction magma = new TinkersIslandPrediction(true);
-            Predictions.define(MAGMA_ID).settleRadius(1).reliability(Reliability.LOW).dependsOnExploration().testedWith(MOD_ID, TESTED_VERSION).logic(MAGMA_LOGIC, MAGMA_METHODS)
+            Predictions.define(MAGMA_ID).settleRadius(1).reliability(Reliability.VERY_LOW).dependsOnExploration().testedWith(MOD_ID, TESTED_VERSION).logic(MAGMA_LOGIC, MAGMA_METHODS)
                     .possibleIn(magma::canGenerateIn).register(magma);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             Predictions.warnUnsupported("Tinkers' Construct", e);

@@ -27,7 +27,9 @@ public final class ClientReliability {
      */
     public static String format(PredictionReliability reliability, boolean brief) {
         String text;
-        if (reliability.versionDiffers() && !reliability.hasSameLogic()) {
+        if (reliability.getRatedReliability() == Reliability.EXACT && !reliability.versionDiffers()) {
+            text = I18n.format(Tags.MOD_ID + ".tier.exact");
+        } else if (reliability.versionDiffers() && !reliability.hasSameLogic()) {
             text = brief ? I18n.format(Tags.MOD_ID + ".reliability.version.brief")
                     : I18n.format(Tags.MOD_ID + ".reliability.version", reliability.getModName(), reliability.getTestedVersion(), reliability.getLoadedVersion());
         } else {
@@ -45,12 +47,16 @@ public final class ClientReliability {
 
     private static TextFormatting color(Reliability reliability) {
         switch (reliability) {
+            case EXACT:
+                return TextFormatting.AQUA;
             case HIGH:
                 return TextFormatting.GREEN;
             case MEDIUM:
                 return TextFormatting.YELLOW;
             case LOW:
                 return TextFormatting.RED;
+            case VERY_LOW:
+                return TextFormatting.DARK_RED;
             default:
                 return TextFormatting.GRAY;
         }

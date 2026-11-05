@@ -72,7 +72,7 @@ public final class MowziesMobsPrediction {
     public static void register() {
         try {
             MowziesMobsPrediction wroughtnaut = new MowziesMobsPrediction("FERROUS_WROUGHTNAUT", "FERROUS_WROUGHTNAUT_BIOMES");
-            Predictions.define(WROUGHTNAUT_ID).matchDistance(40).reliability(Reliability.LOW).testedWith(MOD_ID, TESTED_VERSION).logic(WROUGHTNAUT_LOGIC, WROUGHTNAUT_METHODS)
+            Predictions.define(WROUGHTNAUT_ID).matchDistance(40).reliability(Reliability.VERY_LOW).testedWith(MOD_ID, TESTED_VERSION).logic(WROUGHTNAUT_LOGIC, WROUGHTNAUT_METHODS)
                     .possibleIn(wroughtnaut::wroughtnautPossibleIn).register(wroughtnaut::predictWroughtnaut);
             MowziesMobsPrediction barakoa = new MowziesMobsPrediction("BARAKO", "BARAKO_BIOMES");
             Predictions.define(BARAKOA_ID).matchDistance(40).reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION).logic(BARAKOA_LOGIC, BARAKOA_METHODS)

@@ -19,7 +19,7 @@ public class ClientProxy extends CommonProxy {
     public void openCompassScreen(MessageOpenCompass message) {
         // Network thread: open the screen on the client thread
         Minecraft minecraft = Minecraft.getMinecraft();
-        minecraft.addScheduledTask(() -> minecraft.displayGuiScreen(new GuiStructureCompass(message.getHand(), message.getEntries(), message.canChooseMode())));
+        minecraft.addScheduledTask(() -> minecraft.displayGuiScreen(new GuiStructureCompass(message)));
     }
 
 }

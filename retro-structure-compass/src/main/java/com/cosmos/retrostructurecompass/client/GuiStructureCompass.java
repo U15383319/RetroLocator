@@ -1,6 +1,7 @@
 package com.cosmos.retrostructurecompass.client;
 
 import com.cosmos.retrolocater.api.PredictionReliability;
+import com.cosmos.retrolocater.api.Reliability;
 import com.cosmos.retrolocater.api.SearchMode;
 import com.cosmos.retrostructurecompass.RetroStructureCompass;
 import com.cosmos.retrostructurecompass.RetroStructureCompassConfig;
@@ -49,6 +50,10 @@ public class GuiStructureCompass extends GuiScreen {
 
     private final EnumHand hand;
     private final boolean canChooseMode;
+    /**
+     * The server's side of the list: what each mode does with each reliability tier
+     */
+    private final MessageOpenCompass server;
     private SearchMode mode;
     private final List<Row> rows = new ArrayList<>();
     private final List<Row> shown = new ArrayList<>();
@@ -63,12 +68,13 @@ public class GuiStructureCompass extends GuiScreen {
     private GuiButton sortButton;
     private GuiButton modeButton;
 
-    public GuiStructureCompass(EnumHand hand, List<MessageOpenCompass.Entry> entries, boolean canChooseMode) {
-        this.hand = hand;
-        this.canChooseMode = canChooseMode;
+    public GuiStructureCompass(MessageOpenCompass message) {
+        hand = message.getHand();
+        canChooseMode = message.canChooseMode();
+        server = message;
         mode = CompassSearchMode.get(Minecraft.getMinecraft().player.getHeldItem(hand));
         sortByMod = RetroStructureCompassConfig.client.sortByMod;
-        for (MessageOpenCompass.Entry entry : entries) {
+        for (MessageOpenCompass.Entry entry : message.getEntries()) {
             rows.add(new Row(entry));
         }
     }
@@ -235,7 +241,6 @@ public class GuiStructureCompass extends GuiScreen {
         final String derivedName;
         final String modName;
         final boolean unexplored;
-        final boolean unexploredWhenConfirmingAll;
         @Nullable
         final PredictionReliability reliability;
 
@@ -247,7 +252,6 @@ public class GuiStructureCompass extends GuiScreen {
             ModContainer mod = Loader.instance().getIndexedModList().get(namespace);
             modName = mod != null ? mod.getName() : namespace;
             unexplored = entry.canFindUnexplored();
-            unexploredWhenConfirmingAll = entry.canFindUnexploredWhenConfirmingAll();
             reliability = entry.getReliability();
         }
 
@@ -314,17 +318,21 @@ public class GuiStructureCompass extends GuiScreen {
             Row row = shown.get(slotIndex);
             fontRenderer.drawString(row.name, x + 2, y + 1, 0xFFFFFF);
             String detail = row.modName;
-            if (!row.unexplored && row.unexploredWhenConfirmingAll && canChooseMode) {
-                // Only "confirm all" searches use its predictions
-                detail += "  " + I18n.format(Tags.MOD_ID + ".gui.confirm_all_only");
-            } else if (!row.unexplored) {
+            if (!row.unexplored || row.reliability == null) {
                 detail += "  " + I18n.format(Tags.MOD_ID + ".gui.explored_only");
-            } else if (row.reliability != null) {
-                // The versions are in the tooltip and the HUD once it is the target
-                detail += "  " + ClientReliability.format(row.reliability, true) + TextFormatting.GRAY;
             } else {
-                // Found exactly, like vanilla's structures: no reliability to show
-                detail += "  " + I18n.format(Tags.MOD_ID + ".gui.exact");
+                Reliability tier = row.reliability.getReliability();
+                // Players who can't choose search as the server is set up, whatever the compass remembers
+                boolean onlyGenerated = server.searchModeFor(canChooseMode ? mode : SearchMode.DEFAULT, tier) == SearchMode.GENERATED;
+                if (tier == Reliability.EXACT && !onlyGenerated) {
+                    detail += "  " + I18n.format(Tags.MOD_ID + ".gui.exact");
+                } else {
+                    // The versions are in the tooltip and the HUD once it is the target
+                    detail += "  " + ClientReliability.format(row.reliability, true) + TextFormatting.GRAY;
+                    if (onlyGenerated) {
+                        detail += "  " + I18n.format(Tags.MOD_ID + ".gui.generated_only");
+                    }
+                }
             }
             fontRenderer.drawString(fontRenderer.trimStringToWidth(detail, getListWidth() - 8), x + 2, y + 11, 0x909090);
             if (mc.gameSettings.advancedItemTooltips) {

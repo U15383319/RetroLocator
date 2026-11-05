@@ -1,6 +1,9 @@
 package com.cosmos.retrostructurecompass.network;
 
 import com.cosmos.retrolocater.api.PredictionReliability;
+import com.cosmos.retrolocater.api.Reliability;
+import com.cosmos.retrolocater.api.RetroLocaterAPI;
+import com.cosmos.retrolocater.api.SearchMode;
 import com.cosmos.retrostructurecompass.ReliabilityCodec;
 import com.cosmos.retrostructurecompass.RetroStructureCompass;
 import io.netty.buffer.ByteBuf;
@@ -21,9 +24,16 @@ import java.util.List;
  */
 public class MessageOpenCompass implements IMessage {
 
+    private static final Reliability[] TIERS = Reliability.values();
+    private static final SearchMode[] MODES = SearchMode.values();
+
     private EnumHand hand;
     private List<Entry> entries;
     private boolean canChooseMode;
+    /**
+     * What the server's own setting does with each tier, by its ordinal
+     */
+    private SearchMode[] serverModes;
 
     public MessageOpenCompass() {
     }
@@ -32,6 +42,10 @@ public class MessageOpenCompass implements IMessage {
         this.hand = hand;
         this.entries = entries;
         this.canChooseMode = canChooseMode;
+        serverModes = new SearchMode[TIERS.length];
+        for (Reliability tier : TIERS) {
+            serverModes[tier.ordinal()] = RetroLocaterAPI.searchModeFor(SearchMode.DEFAULT, tier);
+        }
     }
 
     /**
@@ -39,6 +53,14 @@ public class MessageOpenCompass implements IMessage {
      */
     public boolean canChooseMode() {
         return canChooseMode;
+    }
+
+    /**
+     * What a search in this mode does with structures of a tier (PREDICT, CONFIRM or GENERATED), as the server is
+     * set up
+     */
+    public SearchMode searchModeFor(SearchMode mode, Reliability tier) {
+        return mode.forTier(tier, serverModes[tier.ordinal()]);
     }
 
     public EnumHand getHand() {
@@ -53,10 +75,15 @@ public class MessageOpenCompass implements IMessage {
     public void fromBytes(ByteBuf buf) {
         hand = buf.readBoolean() ? EnumHand.OFF_HAND : EnumHand.MAIN_HAND;
         canChooseMode = buf.readBoolean();
+        serverModes = new SearchMode[TIERS.length];
+        for (int i = 0; i < TIERS.length; i++) {
+            int mode = buf.readByte();
+            serverModes[i] = mode >= 0 && mode < MODES.length ? MODES[mode] : SearchMode.PREDICT;
+        }
         int size = buf.readInt();
         entries = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
-            entries.add(new Entry(ByteBufUtils.readUTF8String(buf), buf.readBoolean(), buf.readBoolean(), ReliabilityCodec.read(buf)));
+            entries.add(new Entry(ByteBufUtils.readUTF8String(buf), buf.readBoolean(), ReliabilityCodec.read(buf)));
         }
     }
 
@@ -64,11 +91,13 @@ public class MessageOpenCompass implements IMessage {
     public void toBytes(ByteBuf buf) {
         buf.writeBoolean(hand == EnumHand.OFF_HAND);
         buf.writeBoolean(canChooseMode);
+        for (SearchMode mode : serverModes) {
+            buf.writeByte(mode.ordinal());
+        }
         buf.writeInt(entries.size());
         for (Entry entry : entries) {
             ByteBufUtils.writeUTF8String(buf, entry.getId());
             buf.writeBoolean(entry.canFindUnexplored());
-            buf.writeBoolean(entry.canFindUnexploredWhenConfirmingAll());
             ReliabilityCodec.write(buf, entry.getReliability());
         }
     }
@@ -77,18 +106,12 @@ public class MessageOpenCompass implements IMessage {
 
         private final String id;
         private final boolean unexplored;
-        private final boolean unexploredWhenConfirmingAll;
         @Nullable
         private final PredictionReliability reliability;
 
         public Entry(String id, boolean unexplored, @Nullable PredictionReliability reliability) {
-            this(id, unexplored, false, reliability);
-        }
-
-        public Entry(String id, boolean unexplored, boolean unexploredWhenConfirmingAll, @Nullable PredictionReliability reliability) {
             this.id = id;
             this.unexplored = unexplored;
-            this.unexploredWhenConfirmingAll = unexploredWhenConfirmingAll;
             this.reliability = reliability;
         }
 
@@ -97,22 +120,15 @@ public class MessageOpenCompass implements IMessage {
         }
 
         /**
-         * Whether it can be found in chunks that were never generated, see StructureEntry#canFindUnexplored
+         * Whether it is computed from the seed, so it can be found in chunks that were never generated where the
+         * search's mode allows its tier, see StructureEntry#canFindUnexplored
          */
         public boolean canFindUnexplored() {
             return unexplored;
         }
 
         /**
-         * Whether searches that confirm all can find it in chunks that were never generated, see
-         * StructureEntry#canFindUnexploredWhenConfirmingAll
-         */
-        public boolean canFindUnexploredWhenConfirmingAll() {
-            return unexploredWhenConfirmingAll;
-        }
-
-        /**
-         * For structures Retro Locater predicts through its compat, how far the predictions can be trusted
+         * For structures computed from the seed, how far their positions can be trusted (exact for vanilla's)
          */
         @Nullable
         public PredictionReliability getReliability() {

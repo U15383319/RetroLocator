@@ -3,8 +3,11 @@ package com.cosmos.retrolocater.command;
 import com.cosmos.retrolocater.RetroLocaterConfig;
 import com.cosmos.retrolocater.api.PredictionReliability;
 import com.cosmos.retrolocater.api.PredictionStatus;
+import com.cosmos.retrolocater.api.Reliability;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
 import com.cosmos.retrolocater.api.SearchMode;
+import com.cosmos.retrolocater.compat.prediction.PredictionConfirmer;
+import com.cosmos.retrolocater.compat.prediction.Predictions;
 import com.cosmos.retrolocater.locate.BiomeLocator;
 import com.cosmos.retrolocater.locate.StructureLocateHandler;
 import com.cosmos.retrolocater.locate.StructureQuery;
@@ -37,13 +40,14 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 /**
  * /locate like in later versions, keeping the 1.12 form:
  * <pre>
  * /locate &lt;structure&gt;
- * /locate structure &lt;structure&gt; [predict|default|confirm]
+ * /locate structure &lt;structure&gt; [default|predict|confirm|generated]
  * /locate biome &lt;biome&gt;
  * /locate poi nether_portal|spawner|loot_chest|bee_nest|beehive [mob or loot table]
  * </pre>
@@ -53,7 +57,7 @@ import java.util.UUID;
  */
 public final class LocateCommand {
 
-    public static final String USAGE = "/locate <structure> | /locate structure <structure> [predict|default|confirm] | /locate biome <biome>"
+    public static final String USAGE = "/locate <structure> | /locate structure <structure> [default|predict|confirm|generated] | /locate biome <biome>"
             + " | /locate poi <nether_portal|spawner|loot_chest|bee_nest|beehive> [mob|loot table]";
 
     private static final String STRUCTURE = "structure";
@@ -106,9 +110,10 @@ public final class LocateCommand {
             ignored.getStyle().setColor(TextFormatting.GRAY);
             sender.sendMessage(ignored);
         }
-        // Predictions may be settled by generating their chunks first (compat.confirmMode)
+        // Predictions may be settled by generating their chunks first, or left out (compat.searchByReliability)
+        SearchMode mode = PredictionConfirmer.effectiveMode(sender, requested);
         boolean later = RetroLocaterAPI.locateStructureConfirmed(server, name, sender.getPosition(), sender, sender, requested,
-                (pos, status, ruledOut) -> report(sender, server, name, pos, status, ruledOut));
+                (pos, status, ruledOut) -> report(sender, server, name, mode, pos, status, ruledOut));
         if (later) {
             ITextComponent wait = new TextComponentString(isChinese(sender) ? "正在生成预测位置附近的区块来确认，请稍候……"
                     : "Generating the area around the predicted position to see whether it is really there...");
@@ -117,23 +122,40 @@ public final class LocateCommand {
         }
     }
 
-    private static void report(ICommandSender sender, WorldServer world, String name, @Nullable BlockPos pos, PredictionStatus status, int ruledOut) {
+    private static void report(ICommandSender sender, WorldServer world, String name, SearchMode mode, @Nullable BlockPos pos, PredictionStatus status,
+                               int ruledOut) {
+        // Plain text in the player's language: clients without this mod have no translations for it
+        boolean chinese = isChinese(sender);
         if (pos == null) {
             ITextComponent failure = new TextComponentTranslation("commands.locate.failure", name);
             failure.getStyle().setColor(TextFormatting.RED);
             sender.sendMessage(failure);
+            // Not found because the mode kept its predictions to what generated: say so, or it reads like there are none
+            Set<Reliability> leftOut = Predictions.tiersLeftOut(world, name, mode);
+            if (!leftOut.isEmpty()) {
+                List<String> tiers = new ArrayList<>();
+                for (Reliability tier : leftOut) {
+                    tiers.add(ReliabilityText.tier(tier, chinese));
+                }
+                ITextComponent hint = new TextComponentString(chinese
+                        ? "（它的预测位置没有用上：按这次的搜索方式，可信度" + String.join("、", tiers) + "的只找已生成的）"
+                        : "(its predicted positions weren't used: searching this way, " + String.join(", ", tiers) + " reliability only finds generated ones)");
+                hint.getStyle().setColor(TextFormatting.GRAY);
+                sender.sendMessage(hint);
+            }
             return;
         }
         ITextComponent message = located(name, pos);
         if (status == PredictionStatus.UNCONFIRMED) {
-            // Plain text in the player's language: clients without this mod have no translations for it
-            boolean chinese = isChinese(sender);
             PredictionReliability reliability = RetroLocaterAPI.predictionReliability(world, name, pos);
             String tier = reliability == null ? "" : (chinese ? "；" : "; ") + ReliabilityText.describe(reliability, chinese);
             // Confirming gave up: say so, or it reads like any prediction
             String gaveUp = ruledOut == 0 ? "" : chinese ? "生成确认了 " + ruledOut + " 处预测位置都没有，这是下一个"
                     : "none of the " + ruledOut + " predicted spots checked by generating them had it, this is the next one, ";
-            ITextComponent note = new TextComponentString(chinese ? "（" + gaveUp + "预测位置，那里还没生成，可能不存在" + tier + "）"
+            // An exact position is there for sure, it just hasn't generated
+            boolean exact = reliability != null && reliability.getReliability() == Reliability.EXACT;
+            ITextComponent note = new TextComponentString(exact ? chinese ? "（那里还没生成）" : " (not generated yet)"
+                    : chinese ? "（" + gaveUp + "预测位置，那里还没生成，可能不存在" + tier + "）"
                     : " (" + gaveUp + "predicted, not generated yet, may not exist" + tier + ")");
             note.getStyle().setColor(TextFormatting.GRAY);
             message.appendSibling(note);

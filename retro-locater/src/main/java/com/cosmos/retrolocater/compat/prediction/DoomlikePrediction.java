@@ -65,7 +65,7 @@ public final class DoomlikePrediction implements ChunkPredictor {
         try {
             DoomlikePrediction prediction = new DoomlikePrediction();
             // Matched against the dungeon's recorded pieces, which grow to the whole dungeon as its chunks generate
-            Predictions.define(ID).matchDistance(96).settleRadius(1).reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION)
+            Predictions.define(ID).matchDistance(96).settleRadius(1).reliability(Reliability.EXACT).testedWith(MOD_ID, TESTED_VERSION)
                     .logic(TESTED_LOGIC, METHODS).possibleIn(prediction::canGenerateIn).register(prediction);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             Predictions.warnUnsupported("Doomlike Dungeons", e);

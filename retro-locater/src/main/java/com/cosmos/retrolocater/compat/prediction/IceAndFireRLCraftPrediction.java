@@ -57,10 +57,10 @@ public final class IceAndFireRLCraftPrediction {
      * In StructureGenerator order
      */
     private enum Kind {
-        GORGON_TEMPLE("gorgon_temple", 56, Reliability.LOW),
+        GORGON_TEMPLE("gorgon_temple", 56, Reliability.VERY_LOW),
         MAUSOLEUM("WorldGenMausoleum", 48, Reliability.MEDIUM),
         SIREN_ISLAND("WorldGenSirenIsland", 40, Reliability.MEDIUM),
-        CYCLOPS_CAVE("WorldGenCyclopsCave", 40, Reliability.LOW),
+        CYCLOPS_CAVE("WorldGenCyclopsCave", 40, Reliability.VERY_LOW),
         PIXIE_VILLAGE("MapGenPixieVillage", 48, Reliability.HIGH),
         HYDRA_CAVE("WorldGenHydraCave", 40, Reliability.LOW),
         FIRE_DRAGON_ROOST("WorldGenFireDragonRoost", 40, Reliability.MEDIUM),
