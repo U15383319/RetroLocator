@@ -39,7 +39,7 @@ import java.util.Map;
 
 /**
  * Right-click to pick a biome, then the needle points to the nearest place with it. The list and the search both
- * come from Retro Locater on the server, from the seed, so unexplored areas count too; the needle itself is
+ * come from Retro Locator Almanac on the server, from the seed, so unexplored areas count too; the needle itself is
  * client-side, see CompassAngle.
  */
 public class ItemBiomeCompass extends Item {

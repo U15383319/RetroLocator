@@ -29,7 +29,7 @@ import java.util.function.BiConsumer;
 
 /**
  * Entry points for mods (or compat code) that want their structures to work with /locate
- * beyond what Retro Locater detects on its own.
+ * beyond what Retro Locator Almanac detects on its own.
  */
 public final class RetroLocaterAPI {
 
@@ -96,7 +96,7 @@ public final class RetroLocaterAPI {
         for (Map.Entry<String, List<String>> entry : StructureLocateHandler.describeIds(world).entrySet()) {
             PredictionReliability reliability = null;
             if (entry.getValue().contains(SOURCE_PREDICTED)) {
-                // Retro Locater's own predictions are rated in testing
+                // Retro Locator Almanac's own predictions are rated in testing
                 reliability = Predictions.reliability(entry.getKey());
                 if (reliability == null) {
                     reliability = rated.getOrDefault(entry.getKey(), EXACT);

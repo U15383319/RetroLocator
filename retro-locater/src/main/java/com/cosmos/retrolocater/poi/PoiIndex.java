@@ -24,7 +24,7 @@ import java.util.UUID;
 /**
  * Points of interest per dimension (saved in the dimension's data folder), like later versions': nether portal
  * blocks, blocks with a tile entity (mob spawners, Future MC's bee nests and beehives) and unopened loot containers.
- * Kept up to date as blocks change and filled from chunks as they load, so chunks from before Retro Locater was
+ * Kept up to date as blocks change and filled from chunks as they load, so chunks from before Retro Locator Almanac was
  * installed are covered once they load again.
  */
 public class PoiIndex extends WorldSavedData {

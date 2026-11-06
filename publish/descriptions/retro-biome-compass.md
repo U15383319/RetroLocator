@@ -1,0 +1,29 @@
+# Retro Biome Compass
+
+**A compass that points to the nearest biome of your choice, modded biomes and unexplored areas included.**
+
+Right-click to open a list of the biomes your dimension can have, pick one, and the needle points to the nearest place with it. Biomes are worked out from the world seed by [Retro Locator Almanac](*(project link)*), so nothing needs to be explored or generated first.
+
+## Features
+
+- **Biome list per dimension**: only the biomes that belong there for vanilla and popular mods (Biomes O' Plenty, the Twilight Forest, the Betweenlands, Atum, the Aether, AbyssalCraft, BetterNether, Traverse, Thaumcraft, Advent of Ascension, Tropicraft, the Aurorian and more)
+- Each row shows the biome's **mod and climate**; biomes that never generate or can't be located are marked, and so are biomes of mods whose dimension isn't known
+- **Search** by name, original English name, registry name or mod; sort by name or mod
+- **Coordinates and distance** in the top-left corner while held, and in the tooltip
+- **Teleport button** for players allowed to use `/tp`
+- Chinese names for vanilla's and the supported mods' biomes
+- **Translucent list**, so you keep an eye on the world while choosing
+- Its own textures, in the colours of its recipe
+
+## Recipe
+
+A compass in the middle, saplings in the corners and leaves on the sides (any kind). Like Nature's Compass, with leaves instead of logs, so both can be installed together.
+
+## Requirements
+
+- [Retro Locator Almanac](*(project link)*) and MixinBooter
+- Install on both client and server
+
+## License and source
+
+Released under the GNU LGPL 3.0. Source and issue tracker: *(GitHub link)*

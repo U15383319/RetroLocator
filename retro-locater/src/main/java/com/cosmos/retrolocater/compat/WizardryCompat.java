@@ -20,7 +20,7 @@ import java.util.Map;
 /**
  * Electroblob's Wizardry keeps every structure it placed in the world's data, one MapGenStructureData per kind with
  * each structure's bounding box (WorldGenWizardryStructure#generate). Reading it finds the ones generated before
- * Retro Locater was installed too. They go under the same ids as the structures predicted and recorded as they
+ * Retro Locator Almanac was installed too. They go under the same ids as the structures predicted and recorded as they
  * generate: the generator's, e.g. ebwizardry:WorldGenWizardTower.
  */
 public final class WizardryCompat extends ModRecordSource {

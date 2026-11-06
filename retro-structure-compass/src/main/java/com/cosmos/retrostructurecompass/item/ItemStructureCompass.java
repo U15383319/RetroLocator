@@ -40,7 +40,7 @@ import java.util.Locale;
 
 /**
  * Right-click to pick a structure, then the needle points to the nearest one. The structure list and the search
- * both come from Retro Locater on the server; the needle itself is client-side, see CompassAngle.
+ * both come from Retro Locator Almanac on the server; the needle itself is client-side, see CompassAngle.
  */
 public class ItemStructureCompass extends Item {
 
@@ -103,7 +103,7 @@ public class ItemStructureCompass extends Item {
     private static void point(EntityPlayerMP player, ItemStack stack, String structure, String foundKey, String predictedKey, boolean teleport) {
         WorldServer world = player.getServerWorld();
         int dimension = world.provider.getDimension();
-        // Predictions may first be settled by generating their area, or left out (Retro Locater's compat.searchByReliability)
+        // Predictions may first be settled by generating their area, or left out (Retro Locator Almanac's compat.searchByReliability)
         boolean later = RetroLocaterAPI.locateStructureConfirmed(world, structure, player.getPosition(), stack, player, CompassSearchMode.get(stack),
                 (position, status, ruledOut) -> {
                     show(player, stack, structure, dimension, position, status, ruledOut, foundKey, predictedKey);

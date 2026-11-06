@@ -1,4 +1,4 @@
-## Retro Locater 对各模组的兼容
+## Retro Locator Almanac 对各模组的兼容
 
 [← 返回 README](../README.md) · 可信度和实测数据见 [reliability.md](reliability.md) · 通用方案见 [how-it-works.md](how-it-works.md)
 

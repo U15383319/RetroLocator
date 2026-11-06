@@ -29,7 +29,7 @@ import java.util.function.Predicate;
  * generic detection can only call them "reccomplex:RCForgeEventHandler". But Recurrent Complex keeps its own
  * record of every structure it generated (WorldStructureGenerationData, per dimension), with the structure id and
  * bounding box. Reading that gives "reccomplex:&lt;structure&gt;" ids, and also covers structures generated before
- * Retro Locater was installed.
+ * Retro Locator Almanac was installed.
  * <p>
  * Everything goes through reflection, so there is no build dependency on Recurrent Complex, and a version with
  * different internals only turns this off with a warning.

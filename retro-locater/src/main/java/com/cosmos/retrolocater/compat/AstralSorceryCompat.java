@@ -22,7 +22,7 @@ import java.util.Map;
  * Astral Sorcery's shrines and ruins. How likely a chunk gets one depends on how far the nearest one of the same kind
  * is, so where they end up depends on the order chunks generate in and can't be predicted. Astral Sorcery keeps
  * every one it placed, by kind (StructureGenBuffer, saved with the world), which also covers the ones from before
- * Retro Locater was installed and tells the kinds apart: the generic capture only sees AstralWorldGenerator.
+ * Retro Locator Almanac was installed and tells the kinds apart: the generic capture only sees AstralWorldGenerator.
  */
 public final class AstralSorceryCompat extends ModRecordSource {
 

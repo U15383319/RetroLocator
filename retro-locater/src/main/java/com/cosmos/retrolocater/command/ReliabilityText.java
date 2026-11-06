@@ -4,7 +4,7 @@ import com.cosmos.retrolocater.api.PredictionReliability;
 import com.cosmos.retrolocater.api.Reliability;
 
 /**
- * A prediction's reliability as plain text, in Chinese or English. Retro Locater only runs on the server, so it
+ * A prediction's reliability as plain text, in Chinese or English. Retro Locator Almanac only runs on the server, so it
  * picks the player's language itself instead of sending translation keys the client may not have.
  */
 final class ReliabilityText {

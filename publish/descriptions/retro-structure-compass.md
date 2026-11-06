@@ -1,0 +1,28 @@
+# Retro Structure Compass
+
+**A compass that points to the nearest structure of your choice, modded structures included.**
+
+Right-click to open a list of every structure that can be found in your dimension, pick one, and the needle points to the nearest one. The finding is done by [Retro Locator Almanac](*(project link)*), so the compass knows everything `/locate` knows: vanilla's structures, and those of the Twilight Forest, Ice and Fire, Chocolate Quest Repoured, Advent of Ascension, Quark and many more mods, often in unexplored areas too.
+
+## Features
+
+- **Searchable list** of every structure in your dimension, sorted by name or mod, with readable names (English and Chinese) and a note on each: *exact*, its *reliability* for predicted ones, or *explored areas only*
+- **Coordinates and distance** in the top-left corner while held, and in the tooltip
+- **Honest about predictions**: positions worked out from the seed say they haven't generated yet and how reliable they are; once the area generates, the compass switches to where the structure really is, or moves on to the next one by itself
+- **Teleport button** for players allowed to use `/tp`, landing safely on the surface (or below the nether's roof)
+- **Search modes**, where the server allows players to choose: predict, confirm by generating first, or only what already generated
+- **Translucent list**, so you keep an eye on the world while choosing
+- Its own textures, in the colours of its recipe
+
+## Recipe
+
+A compass surrounded by four mossy stone bricks (above, below, left and right).
+
+## Requirements
+
+- [Retro Locator Almanac](*(project link)*) and MixinBooter
+- Install on both client and server
+
+## License and source
+
+Released under the GNU LGPL 3.0. Source and issue tracker: *(GitHub link)*

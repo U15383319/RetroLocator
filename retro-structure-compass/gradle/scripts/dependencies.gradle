@@ -46,7 +46,7 @@ dependencies {
     // Include StripLatestForgeRequirements by default for the dev env, saves everyone a hassle
     runtimeOnly 'com.cleanroommc:strip-latest-forge-requirements:1.0'
 
-    // Retro Locater finds the structures. Not shaded: players install it as its own mod
+    // Retro Locator Almanac finds the structures. Not shaded: players install it as its own mod
     implementation project(':retro-locater')
 
     // Popular mods with structures, only in runClient/runServer, to try the compass on modded worlds.

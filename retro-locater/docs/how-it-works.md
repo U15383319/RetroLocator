@@ -1,4 +1,4 @@
-## Retro Locater 工作原理
+## Retro Locator Almanac 工作原理
 
 [← 返回 README](../README.md)
 

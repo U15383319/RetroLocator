@@ -1,56 +1,56 @@
 ## Retro Structure Compass
 
-Minecraft 1.12.2 的结构罗盘：选一种结构，指针就指向离你最近的那一个，**包括其他模组添加的结构**。
+A structure compass for Minecraft 1.12.2: choose a structure and the needle points to the nearest one, **structures added by other mods included**.
 
-**前置**：[Retro Locater](../retro-locater)（结构的查找全部由它完成）和 MixinBooter。罗盘是物品，所以服务端和客户端都要安装这三个模组。
+**Requires** [Retro Locator Almanac](../retro-locater) (which does all the finding) and MixinBooter. The compass is an item, so all three go on both the server and the client.
 
-### 使用
+### Usage
 
-1. 合成：指南针放中间，上下左右各一块苔石砖。
+1. Craft it: a compass in the middle, a mossy stone brick on each side.
    ```
-     苔
-   苔 罗 苔
-     苔
+     M
+   M C M
+     M
    ```
-2. 手持罗盘右键，打开结构列表（半透明，像打开背包时一样能看到周围；游戏不会暂停）：
-   - 顶部搜索框按名字、id 或模组名过滤；
-   - “排序”按钮在“按名称”和“按模组”之间切换，选择会记住（存在客户端配置 `client.sortByMod` 里），下次打开、重启游戏后仍然按它排序；
-   - 选中后点“寻找”（或双击、回车）。
-3. 服务器查找最近的该结构，快捷栏上方提示“找到了……，距离 N 格”，之后指针一直指向它。
-4. 手持罗盘时左上角显示目标结构、坐标和当前距离（配置 `client.showHud` 可关闭）。物品提示里也有目标和坐标。
-5. **传送**（仅限有 `/tp` 权限的玩家，即 OP 等级 2）：界面底部多一个“传送”按钮。在列表里选中了一个结构时，先找它（罗盘也改为指向它）再传送过去；“全部确认”等需要先生成区块确认的查找，确认完才传送。没选中时，传送到罗盘当前指向的结构；这时目标不在当前维度或没找到，按钮不可用。
-   - 服务端会重新检查权限，并以该玩家的身份执行真正的 `/tp`，所以权限、提示信息、管理员日志都和手打指令一样。
-   - 高度：有天空的维度落在地表（海上落在水面，不会沉到海底）；没有天空的维度（下界）落在顶层基岩下面最高的一处“两格空气、脚下是实心方块”的位置，不会卡在基岩顶上。
+2. Right-click with it to open the structure list (translucent, so you still see the world, as behind an inventory; the game doesn't pause):
+   - the search box at the top filters by name, id or mod;
+   - the sort button switches between by name and by mod, and remembers it (in the client config `client.sortByMod`), also after a restart;
+   - select a structure and press Locate (or double-click it, or press Enter).
+3. The server finds the nearest one, the hotbar says "Found ..., N blocks away", and the needle keeps pointing at it.
+4. While held, the target, its coordinates and the distance show in the top left corner (`client.showHud` turns it off). The tooltip shows the target and coordinates too.
+5. **Teleport** (only for players allowed to use `/tp`, i.e. operators of level 2): the list gets a Teleport button. With a structure selected, it is located first (the compass then points at it) and you're teleported there; searches that confirm by generating first teleport once confirmed. With none selected, it teleports you to the compass's current target, and is greyed out when the target is in another dimension or wasn't found.
+   - The server checks the permission again and runs a real `/tp` as you, so permissions, messages and the operator log are the same as typing it.
+   - Height: in dimensions with a sky you land on the surface (on the water at sea, not on the seabed); without one (the nether) in the highest spot below the bedrock roof with two blocks of air above solid ground, never on top of the bedrock.
 
-- **预测的目标**：有些结构的位置是按种子推算的（匠魂、冰与火、Quark、Mowzie's Mobs、Roguelike Dungeons 的结构，详见 Retro Locater 的[兼容说明](../retro-locater/docs/compatibility.md)），那里还没生成时，模组最后可能决定不生成。这时快捷栏提示、物品提示和左上角都会注明“预测位置，那里还没生成，可能不存在”。
-  - 同时显示这种预测的**可信度**（高 / 中 / 低 / 极低 / 未知，按颜色区分），列表里预测类结构的灰字行末尾也有。模组版本和实测版本不同时显示“可信度未知”并注明两个版本（列表里行短，只写“版本与实测不同”，两个版本在物品提示和左上角看）。档位的含义和依据见 Retro Locater 的[可信度说明](../retro-locater/docs/reliability.md)。
-  - 搜索方式要确认的预测（Retro Locater 的 `searchByReliability`，默认不确认），会先在服务器上生成那片区域确认，罗盘这期间显示“正在确认预测位置……”、指针乱转，确认后直接指向真实的结构。确认到上限（`confirmMaxSeconds` 默认 20 秒、`confirmMaxCandidates` 默认 64 处）都没有时，会指向下一个未确认的预测，并在提示、左上角和物品提示里注明“生成确认了 N 处预测位置都没有”。
-  - 服务器开了 `playerChoice` 时，结构列表右上角多一个按钮，在“只预测 / 按服务器设置 / 全部确认 / 只找已生成的”之间切换（鼠标悬停有说明），选择记在这个罗盘上。服务器只允许管理员选时，其他玩家看不到这个按钮。当前方式只找已生成的那些结构（默认是可信度低、极低和未知的），列表里注明“这样搜索只找已生成的”，切换方式时随之变化。
-  - 罗盘每 2 秒检查一次：那片区域生成后，结构真的出现了就改为“已确认”，并改指它真正的位置（Roguelike 地牢的实际位置可能离预测点上百格）；没出现（或者模组的规则已经排除了它，比如附近另一个蚁巢先生成了）就**自动改指下一个**，并提示“没有在那里生成，已改为指向下一个”。
-- 没有目标、目标在其他维度、或者没找到时，指针像在下界的普通指南针一样乱转。
-- 列表里标着“仅限已探索区域”的结构是 Retro Locater 在生成时记录下来的，只能找到已经生成过的区块里的；没有这个标记的是按种子推算的，没去过的地方也能找到。
-- 能精确找到的结构（原版结构、按生成过程重放的 MapGen 结构、Lycanites 地牢、村庄里的模组组件、CQR 地牢（种类还可能变时标“高”）、Aurorian 和 Doomlike 的地牢等）标着“精确位置，未探索区域也能找到”，指向还没生成的精确位置时只提示“那里还没生成”；按种子预测的标可信度。
-- **结构名**：列表、物品提示、左上角和快捷栏提示都显示可读的名称。列表里名称下面的灰字是模组名和说明（“仅限已探索区域”或可信度）；按 F3+H 打开高级提示框后，每一行再多一行显示完整的结构 id，和原版物品显示 id 的方式一样。
-  - 名称来自语言文件里的 `structure.<结构 id>` 键，跟着游戏语言走。已经收录了原版、冰与火、Quark、Mowzie's Mobs、Roguelike Dungeons、匠魂、暮色森林、Ruins、Recurrent Complex、Lycanites Mobs、Electroblob's Wizardry、Battle Towers、Astral Sorcery、Waystones、AbyssalCraft、The Aether、Atum 2、YUNG's Better Mineshafts、The Betweenlands、Chocolate Quest Repoured 和 Doomlike Dungeons 自带结构的中英文名称，例如 `structure.iceandfire:WorldGenFireDragonCave=火龙洞穴`。
-  - 没有收录的结构，名称从 id 推出来：去掉 `WorldGen`、`Generator` 这类词，再按大小写拆成单词，例如 `somemod:WorldGenRuinedTower` 显示为 “Ruined Tower”。
-  - 搜索框同时匹配显示的名称、推出来的英文名称、模组名和 id，所以中文界面下输入英文也能搜到。
-  - **自己起名或改名**：做一个资源包，在 `assets/retrostructurecompass/lang/zh_cn.lang`（或 `en_us.lang`）里写需要的 `structure.<id>=名称` 行即可，只写要改的那几行，游戏会和自带的合并，资源包里的优先。结构 id 可以按 F3+H 后在列表里看到，或用 `/retrolocate structure list` 查到。
-  - 快捷栏提示是服务器发的：服务器自带的英文语言文件里有这个键时，发给客户端的是键，由每个玩家按自己的语言显示；没有时（比如只在客户端资源包里起的名字）发推出来的名称。
+- **Predicted targets**: some structures are found from the seed (Tinkers' Construct, Ice and Fire, Quark, Mowzie's Mobs, Roguelike Dungeons and others, see Retro Locator Almanac's [support for each mod](../retro-locater/docs/compatibility.md), in Chinese), and until their area has generated, the mod may still decide against them. The hotbar message, the tooltip and the top left corner then say "Predicted position, not generated yet: it may not exist".
+  - They also show how **reliable** the prediction is (high / medium / low / very low / unknown, coloured), as does the grey line of predicted structures in the list. For a version of the mod other than the tested one, "reliability unknown" with both versions (in the list just "Reliability unknown (untested version)", the versions are in the tooltip and the top left). What the tiers mean and what they're based on: Retro Locator Almanac's [reliability notes](../retro-locater/docs/reliability.md) (in Chinese).
+  - Predictions the search mode confirms (Retro Locator Almanac's `searchByReliability`, none by default) are first checked on the server by generating their area: meanwhile the compass says it is generating the area to see whether the structure is really there, and its needle spins, then it points at the real structure. If confirming reaches its limits (`confirmMaxSeconds`, 20 by default, and `confirmMaxCandidates`, 64 by default) without finding one, the compass points at the next prediction unconfirmed, and the message, the top left and the tooltip say how many predicted spots generated empty.
+  - Where the server enables `playerChoice`, a button at the top right of the list switches between predict / as the server is set up / confirm all / generated only (hover for an explanation), remembered by that compass. Where only operators may choose, other players don't see it. Structures the chosen mode only finds where they generated (by default low, very low and unknown reliability) say "(this search only finds generated ones)" in the list, following the mode as you switch.
+  - Every 2 seconds the compass checks: once the area has generated, if the structure really appeared the target is confirmed and the needle moves to where it really is (a Roguelike dungeon can be a hundred blocks from its prediction); if it didn't (or the mod's rules have ruled it out meanwhile, e.g. another myrmex hive generated nearby first), it **moves on to the next one by itself** and says so.
+- Without a target, with a target in another dimension, or when nothing was found, the needle spins like a normal compass in the nether.
+- Structures marked "(explored areas only)" in the list were recorded by Retro Locator Almanac as they generated, so only ones in generated chunks are found; unmarked ones are worked out from the seed and found in unexplored areas too.
+- Structures found exactly (vanilla's, MapGen structures found by replaying them, Lycanites dungeons, pieces mods add to villages, CQR dungeons (high while their kind can still change), the Aurorian's and Doomlike's dungeons...) say "(exact, unexplored areas too)", and for an exact position that hasn't generated yet the compass only says "Not generated yet"; predicted ones show their reliability.
+- **Structure names**: the list, tooltip, top left and hotbar messages show readable names. The grey line under a name is its mod and a note ("explored areas only" or the reliability); with advanced tooltips (F3+H) each row gets one more line with the full structure id, like vanilla shows item ids.
+  - Names come from `structure.<structure id>` keys in the lang files and follow the game's language. English and Chinese names are included for vanilla, Ice and Fire, Quark, Mowzie's Mobs, Roguelike Dungeons, Tinkers' Construct, the Twilight Forest, Ruins, Recurrent Complex, Lycanites Mobs, Electroblob's Wizardry, Battle Towers, Astral Sorcery, Waystones, AbyssalCraft, the Aether, Atum 2, YUNG's Better Mineshafts, the Betweenlands, Chocolate Quest Repoured, Doomlike Dungeons, Advent of Ascension, the Erebus, Vampirism, the Aurorian, Thaumcraft, Defiled Lands, NetherEx and Lands of Icaria's own structures, e.g. `structure.iceandfire:WorldGenFireDragonCave=Fire Dragon Cave`.
+  - Other structures get a name derived from their id: words like `WorldGen` and `Generator` dropped, the rest split into words by case, e.g. `somemod:WorldGenRuinedTower` shows as "Ruined Tower".
+  - The search box matches the shown name, the derived English name, the mod name and the id, so English works in any language.
+  - **Naming or renaming structures yourself**: make a resource pack with the `structure.<id>=Name` lines you want in `assets/retrostructurecompass/lang/en_us.lang` (or your language's file); only the lines you change are needed, they're merged with the built-in ones and win. Structure ids show in the list with F3+H, or with `/retrolocate structure list`.
+  - Hotbar messages come from the server: where its built-in English lang file has the key, it sends the key and each player sees their own language; otherwise (e.g. a name only in a client resource pack) it sends the derived name.
 
-### 实现
+### How it works
 
-- 结构列表和查找都在服务端，通过 `RetroLocaterAPI.listStructures` / `locateStructure` 调用 Retro Locater（和 `/locate structure` 完全相同的逻辑）。
-- 网络：右键时服务端把当前维度的结构列表发给客户端并打开界面；客户端选好后把结构 id 发回服务端，服务端查找后把目标写进物品 NBT，随物品同步到客户端。传送按钮只发送“哪只手的罗盘”（选中了结构时再加上结构 id 和查找方式），坐标和权限都以服务端为准。
-- 指针：和原版指南针相同的 `angle` 物品属性和摆动算法，只是把目标从出生点换成了结构坐标。模型的 32 帧是本模组自己的贴图：形状、明暗和每帧的指针位置都和原版指南针一样，换成配方的苔石砖配色（石灰外壳，上下左右四处苔藓），石板色表盘，火把橙指针。
+- The structure list and every search run on the server, through `RetroLocaterAPI.listStructures` / `locateStructure` in Retro Locator Almanac (exactly the logic of `/locate structure`).
+- Network: on right-click the server sends the dimension's structure list and opens the screen; the client sends the chosen structure id back, the server searches and writes the target into the item's NBT, which syncs to the client. The Teleport button only sends which hand holds the compass (plus the structure id and search mode when one is selected); coordinates and permissions are always the server's.
+- The needle: the same `angle` item property and wobble as vanilla's compass, aimed at the structure instead of the world spawn. The model's 32 frames are this mod's own textures: the same shape, shading and needle positions as vanilla's compass, in the colours of its recipe's mossy stone bricks (a stone casing with moss on four sides), with a slate dial and a torch-orange needle.
 
-### 构建
+### Building
 
-在仓库根目录：
+From the repository root:
 
 ```bash
 ./gradlew :retro-structure-compass:build
 ```
 
-产物：`retro-structure-compass/build/libs/retrostructurecompass-<版本>.jar`。开发环境的 `runClient` / `runServer` 会自动带上 Retro Locater。
+The jar: `retro-structure-compass/build/libs/retrostructurecompass-<version>.jar`. The development `runClient` / `runServer` include Retro Locator Almanac.
 
-开发环境会额外加载一批带结构的热门模组，方便试罗盘，见 [开发环境里的测试模组](docs/development.md)。
+The development environment also loads a set of popular mods with structures to try the compass on, see [test mods in development](docs/development.md) (in Chinese).

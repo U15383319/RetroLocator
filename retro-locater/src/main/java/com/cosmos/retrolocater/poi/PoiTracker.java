@@ -33,7 +33,7 @@ import java.util.UUID;
 
 /**
  * Keeps {@link PoiIndex} up to date and answers /locate poi: nether portals, mob spawners, unopened loot containers and
- * Future MC's bee nests and beehives in chunks that have loaded since Retro Locater was installed.
+ * Future MC's bee nests and beehives in chunks that have loaded since Retro Locator Almanac was installed.
  */
 public final class PoiTracker {
 

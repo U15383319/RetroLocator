@@ -1,44 +1,44 @@
 ## Retro Loot Compass
 
-Minecraft 1.12.2 的战利品罗盘：指针指向离你最近的、**你还没打开过**的战利品箱，兼容 [Lootr](https://modrinth.com/mod/lootr)。设计参考了 1.20.1 的 [Looter's Compass](https://www.curseforge.com/minecraft/mc-mods/looters-compass)。
+A loot compass for Minecraft 1.12.2: the needle points to the nearest loot chest **you haven't opened yet**, with [Lootr](https://modrinth.com/mod/lootr) support. Inspired by [Looter's Compass](https://www.curseforge.com/minecraft/mc-mods/looters-compass) for 1.20.1.
 
-**前置**：无（Lootr 可选）。罗盘是物品，服务端和客户端都要装。不想要它带来的便利，不装这个模组就行，和 Retro Locater、结构罗盘互不依赖。
+**Requires** nothing (Lootr optional). The compass is an item, so it goes on both the server and the client. If you'd rather not have its help, just leave it out: it and Retro Locator Almanac or the Structure Compass don't depend on each other.
 
-### 使用
+### Usage
 
-1. 合成（配置 `enableRecipe` 可以关掉，改用任务奖励等方式发放）：
+1. Craft it (config `enableRecipe` turns the recipe off, e.g. to hand it out as a quest reward):
    ```
-   金 末影箱 金
-   金  指南针 金
-   金  钻石  金
+   G E G
+   G C G
+   G D G
    ```
-   Looter's Compass 底下是回响碎片，1.12 没有，换成了钻石。
-2. 放在背包里（任意格子或副手），指针就指向附近最近的未开过的战利品箱；附近没有时指针乱转。
-3. 手持右键：目标会隔着墙用金色方框标出几秒，快捷栏上方提示“约 12 格远，下方 8 格”（在运输矿车里的会注明）。物品提示里也有这句。
+   G: gold ingot, E: ender chest, C: compass, D: diamond. Looter's Compass has an echo shard at the bottom, which 1.12 doesn't have, so a diamond takes its place.
+2. Anywhere in your inventory (any slot or the off hand), the needle points to the nearest unopened loot chest nearby; with none nearby it spins.
+3. Right-click with it in hand: the target is outlined in gold through walls for a few seconds, and the hotbar says something like "About 12 blocks away, 8 blocks down" (noting when it's in a minecart). The tooltip says it too.
 
-### 什么算“没打开过”
+### What counts as unopened
 
-- **原版规则**：战利品箱生成时只带着一张战利品表，第一次被打开（或被漏斗抽、被放进东西）时才按表生成物品。还带着表的就是没开过，对所有玩家都一样，被别人开了也就不算了。箱子、发射器、漏斗、废弃矿井的运输矿车，以及其他模组用同样机制的容器都算。
-- **装了 Lootr**：Lootr 让每个玩家打开同一个箱子都各得一份，并记住谁打开过。这时按“你自己开过没有”判断：别人开过的箱子，对你仍然算没开过。Lootr 的箱子、陷阱箱、潜影盒、运输矿车都支持；Lootr 把生成时直接塞了物品、没用战利品表的箱子也转成了它的箱子，这些同样算。Lootr 的箱子会一直带着战利品表，所以不按原版规则判断。
+- **Vanilla's rule**: a loot chest generates holding only a loot table, and rolls its items the first time it's opened (or a hopper takes from it, or something is put in). One still holding its table is unopened, for every player alike; once anyone opens it, it no longer counts. Chests, dispensers, hoppers, mineshaft chest minecarts and other mods' containers working the same way all count.
+- **With Lootr**: Lootr gives every player their own loot from the same chest and remembers who opened it. Then what counts is whether **you** have opened it: chests others have opened still count for you. Lootr's chests, trapped chests, shulker boxes and minecarts are all supported, and so are chests Lootr converted from ones generated with items instead of a loot table. Lootr's chests always keep their loot table, so vanilla's rule doesn't apply to them.
 
-### 范围和开销
+### Range and cost
 
-- 查找在服务器上进行（1.12 的客户端不知道箱子里还有没有战利品表），每 `searchIntervalTicks`（默认 20 tick，1 秒）给背包里有罗盘的玩家找一次，结果变了才发给客户端。
-- 范围和 Retro Locater 的 `/locate poi` 一样：水平距离 `searchRadius`（默认 256 格）以内，高度不限（`searchHeight` 默认 256；改小了就只找上下这么多格以内的）。只看已经加载的区域，不会生成或加载区块，所以实际上找到的是玩家周围已加载范围里的箱子。
-- 每次只遍历范围内已加载区块的方块实体和实体，开销很小。
+- The search runs on the server (a 1.12 client doesn't know whether a chest still holds a loot table), every `searchIntervalTicks` (20 ticks, one second, by default) for players with the compass in their inventory, and only sends the client a result that changed.
+- The range matches Retro Locator Almanac's `/locate poi`: within `searchRadius` blocks horizontally (256 by default), at any height (`searchHeight` is 256 by default; set it lower to only search that many blocks up and down). Only loaded areas are searched and no chunks are generated or loaded, so in practice it finds chests in the loaded area around the player.
+- Each search only goes through the block entities and entities of loaded chunks in range, which is cheap.
 
-### 配置
+### Configuration
 
-`config/retrolootcompass.cfg`：
+`config/retrolootcompass.cfg`:
 
-- `searchRadius`（默认 256）/ `searchHeight`（默认 256，即不限高度）/ `searchIntervalTicks`（默认 20）：查找范围和频率，以服务器的为准
-- `highlightSeconds`（默认 5，0 关闭）：右键标出目标的时长，以客户端的为准
-- `enableRecipe`（默认开，改动需重启）
+- `searchRadius` (256 by default) / `searchHeight` (256 by default, any height) / `searchIntervalTicks` (20 by default): range and frequency, as the server has them
+- `highlightSeconds` (5 by default, 0 turns it off): how long right-clicking outlines the target, as the client has it
+- `enableRecipe` (on by default, needs a restart)
 
-### 已知情况
+### Known issues
 
-- 和 Lootr 一起装在服务器上时，如果 MixinBooter 的文件名排在 Lootr 后面（比如 `mixinbooter-11.18.jar` 在 `lootr-1.12.2-0.6.2.jar` 之后），服务器会启动失败（`NoClassDefFoundError: zone/rong/mixinbooter/IEarlyMixinLoader`）。这是 Lootr 和 MixinBooter 之间的加载顺序问题，和本模组无关；把 MixinBooter 改名成 `!mixinbooter-11.18.jar` 之类让它排在前面即可。
+- On a server with Lootr, if MixinBooter's file name sorts after Lootr's (e.g. `mixinbooter-11.18.jar` after `lootr-1.12.2-0.6.2.jar`), the server fails to start (`NoClassDefFoundError: zone/rong/mixinbooter/IEarlyMixinLoader`). This is a load order problem between Lootr and MixinBooter, unrelated to this mod; renaming MixinBooter to sort first, e.g. `!mixinbooter-11.18.jar`, fixes it.
 
-### 开发环境
+### Development
 
-`use_dev_test_mods = true`（默认）时，`runClient` / `runServer` 会额外加载 Lootr 0.6.2 和 Retro Locater（用 `/locate poi loot_chest` 找箱子来试罗盘），都不会打进罗盘的 jar。
+With `use_dev_test_mods = true` (the default), `runClient` / `runServer` also load Lootr 0.6.2 and Retro Locator Almanac (whose `/locate poi loot_chest` finds chests to try the compass on); neither goes into the compass's jar.

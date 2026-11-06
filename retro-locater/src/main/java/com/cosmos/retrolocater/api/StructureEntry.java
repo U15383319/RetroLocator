@@ -32,7 +32,7 @@ public final class StructureEntry {
     }
 
     /**
-     * Where Retro Locater knows it from: {@link RetroLocaterAPI#SOURCE_PREDICTED}, "recorded xN" or the name of
+     * Where Retro Locator Almanac knows it from: {@link RetroLocaterAPI#SOURCE_PREDICTED}, "recorded xN" or the name of
      * an {@link IStructureSource}
      */
     public List<String> getSources() {

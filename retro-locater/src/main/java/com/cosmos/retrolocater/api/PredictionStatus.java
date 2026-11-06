@@ -19,7 +19,7 @@ public enum PredictionStatus {
      */
     CONFIRMED,
     /**
-     * Predicted, but the chunks generated while Retro Locater watched and the structure did not appear
+     * Predicted, but the chunks generated while Retro Locator Almanac watched and the structure did not appear
      */
     CONTRADICTED
 

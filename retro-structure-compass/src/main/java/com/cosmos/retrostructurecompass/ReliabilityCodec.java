@@ -12,7 +12,7 @@ import javax.annotation.Nullable;
 import java.util.Locale;
 
 /**
- * Carries a prediction's reliability (see Retro Locater's PredictionReliability) to the client, in packets and in
+ * Carries a prediction's reliability (see Retro Locator Almanac's PredictionReliability) to the client, in packets and in
  * the compass's NBT, and words it for messages the server sends.
  */
 public final class ReliabilityCodec {

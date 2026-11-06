@@ -37,7 +37,7 @@ dependencies {
     // Include StripLatestForgeRequirements by default for the dev env, saves everyone a hassle
     runtimeOnly 'com.cleanroommc:strip-latest-forge-requirements:1.0'
 
-    // Retro Locater finds the biomes. Not shaded: players install it as its own mod
+    // Retro Locator Almanac finds the biomes. Not shaded: players install it as its own mod
     implementation project(':retro-locater')
 
     // Only in runClient/runServer, never in the built jar. Turn off with use_dev_test_mods = false in gradle.properties

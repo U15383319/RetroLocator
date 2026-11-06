@@ -1,4 +1,4 @@
-## Retro Locater API
+## Retro Locator Almanac API
 
 [← 返回 README](../README.md)
 

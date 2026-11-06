@@ -109,7 +109,7 @@ public class CommandRetroLocate extends CommandBase {
                 shown.add(entry);
             }
         }
-        sender.sendMessage(new TextComponentString(shown.size() + " structure ids known to Retro Locater in " + describe(world) + filtered(filter) + ":"));
+        sender.sendMessage(new TextComponentString(shown.size() + " structure ids known to Retro Locator Almanac in " + describe(world) + filtered(filter) + ":"));
         for (StructureEntry entry : shown) {
             PredictionReliability reliability = entry.getReliability();
             String detail = String.join(", ", entry.getSources());

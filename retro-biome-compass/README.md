@@ -1,38 +1,38 @@
 ## Retro Biome Compass
 
-Minecraft 1.12.2 的群系罗盘：选一种群系，指针就指向离你最近的那片，**包括其他模组添加的群系，未探索的区域也能找到**。设计参考了 [Nature's Compass](https://www.curseforge.com/minecraft/mc-mods/natures-compass)（自然罗盘）。
+A biome compass for Minecraft 1.12.2: choose a biome and the needle points to the nearest place with it, **biomes added by other mods included, and unexplored areas too**. Inspired by [Nature's Compass](https://www.curseforge.com/minecraft/mc-mods/natures-compass).
 
-**前置**：[Retro Locater](../retro-locater)（查找由它的 `/locate biome` 完成）和 MixinBooter。罗盘是物品，服务端和客户端都要装这三个模组。
+**Requires** [Retro Locator Almanac](../retro-locater) (its `/locate biome` does the finding) and MixinBooter. The compass is an item, so all three go on both the server and the client.
 
-### 使用
+### Usage
 
-1. 合成：指南针放中间，四角放树苗，上下左右放树叶（任意种类，按矿物词典）。
+1. Craft it: a compass in the middle, saplings in the corners and leaves on the sides (any kind, by ore dictionary).
    ```
-   苗 叶 苗
-   叶 罗 叶
-   苗 叶 苗
+   S L S
+   L C L
+   S L S
    ```
-   和自然罗盘的摆法一样，只是把原木换成了树叶，两个模组一起装时配方不冲突。
-2. 手持罗盘右键，打开群系列表（半透明，像打开背包时一样能看到周围；游戏不会暂停）：
-   - 每行写着群系所属的模组和气候（寒冷 / 温和 / 炎热 / 海洋，降雨 / 降雪 / 无降水）；按 F3+H 打开高级提示后，还会显示群系的注册名；
-   - 顶部搜索框按名字（中文名和英文原名都行）、注册名或模组名过滤；
-   - “排序”按钮在“按名称”和“按模组”之间切换，选择会记住（客户端配置 `client.sortByMod`）；
-   - 选中后点“寻找”（或双击、回车）。
-3. 服务器按种子查找最近的这种群系，快捷栏上方提示“找到了平原，距离 N 格”，之后指针一直指向它。
-4. 手持罗盘时左上角显示目标群系、坐标和当前距离（客户端配置 `client.showHud` 可关闭）。物品提示里也有目标和坐标。
-5. 有 `/tp` 权限的玩家（管理员）在列表里会看到“传送”按钮：选中了一个群系时，先找它（罗盘也改为指向它）再传送过去；没选中时，传送到罗盘当前指向的地方。落点：有天空的维度落在地表（水面也算），下界这种有顶的维度落在顶层基岩下最高的空洞里。
+   The same layout as Nature's Compass with leaves instead of logs, so the two recipes don't clash when both mods are installed.
+2. Right-click with it to open the biome list (translucent, so you still see the world, as behind an inventory; the game doesn't pause):
+   - each row shows the biome's mod and climate (cold / temperate / warm / ocean, rain / snow / dry); with advanced tooltips (F3+H) also its registry name;
+   - the search box at the top filters by name (the translated and the original English name both work), registry name or mod;
+   - the sort button switches between by name and by mod, and remembers it (client config `client.sortByMod`);
+   - select a biome and press Locate (or double-click it, or press Enter).
+3. The server finds the nearest place with that biome from the seed, the hotbar says "Found Plains, N blocks away", and the needle keeps pointing there.
+4. While held, the target biome, its coordinates and the distance show in the top left corner (client config `client.showHud` turns it off). The tooltip shows the target and coordinates too.
+5. Players allowed to use `/tp` (operators) get a Teleport button in the list: with a biome selected, it is located first (the compass then points at it) and you're teleported there; with none selected, to the compass's current target. You land on the surface (water counts) in dimensions with a sky, and in the highest air pocket below the bedrock roof in roofed ones like the nether.
 
-### 查找
+### Finding
 
-- 和 `/locate biome` 完全相同：按种子直接计算群系分布，不生成区块，未探索区域也能找到；模组群系、模组维度的群系都一样。
-- 范围是 Retro Locater 的 `biomes.searchRadius`（默认 6400 格）。附近就有的群系几毫秒；很远或者整个范围内都没有时要 1 秒左右，期间服务器会卡这么久。
-- 列表里有哪些群系：由 Retro Locater 判断，见它的[群系属于哪个维度](../retro-locater/docs/how-it-works.md#群系属于哪个维度)。下界、末地这种只有一种群系的维度只列这一种；原版和热门模组（暮色森林、BOP、Betweenlands、Atum、Aether、AbyssalCraft、BetterNether、BetterEnd Forge Backport、Thaumcraft、Traverse、NetherEx、The Erebus、Defiled Lands、Vampirism、The Midnight、Advent of Ascension、Tropicraft、Lands of Icaria、The Aurorian、Stygian End）的群系只出现在它们所属的维度，比如暮色森林里只列暮色森林的群系，没选 Biomes O' Plenty 世界类型时主世界不列 BOP 的群系。没登记过的模组群系在各个维度都会列出，第二行模组名后面标着黄色的“未确认维度”；选了不在这里的，会提示“6400 格内没有找到”。在没登记过的模组维度里，每个群系都标“未确认维度”。注册了但从不生成的群系（比如 Thaumcraft 的 eerie）照样列在所属维度，标红色的“不生成”；会生成但在地下、按种子找不到的（BetterEnd 的洞穴群系）标红色的“无法定位”。颜色和结构罗盘的可信度一样：黄色是可能找不到，红色是找不到。
-- 配置 `biomeBlacklist`（服务端）：不列出、也不让找的群系，按注册名，比如 `minecraft:ocean`。
+- Exactly like `/locate biome`: the biome layout is worked out from the seed without generating chunks, so unexplored areas are found too, modded biomes and modded dimensions included.
+- Within Retro Locator Almanac's `biomes.searchRadius` (6400 blocks by default). A biome nearby takes a few milliseconds; one far away or nowhere in range takes about a second, during which the server waits.
+- Which biomes are listed is decided by Retro Locator Almanac, see [which dimension a biome belongs to](../retro-locater/docs/how-it-works.md) (in Chinese). Single-biome dimensions like the nether and the end list just theirs. Biomes of vanilla and popular mods (the Twilight Forest, Biomes O' Plenty, the Betweenlands, Atum, the Aether, AbyssalCraft, BetterNether, BetterEnd Forge Backport, Thaumcraft, Traverse, NetherEx, the Erebus, Defiled Lands, Vampirism, the Midnight, Advent of Ascension, Tropicraft, Lands of Icaria, the Aurorian, Stygian End) only show in their own dimension: the Twilight Forest lists only its own biomes, and the overworld lists Biomes O' Plenty's only in BOP's world type. Biomes of mods not covered are listed in every dimension, marked "Dimension unconfirmed" in yellow after the mod name; choosing one that isn't there says it wasn't found within 6400 blocks. In a modded dimension not covered, every biome is marked "Dimension unconfirmed". Registered biomes that never generate (like Thaumcraft's eerie) are still listed in their dimension, marked "Doesn't generate" in red; ones that generate underground where the seed can't find them (BetterEnd's caves) are marked "Can't be located" in red. The colours match the Structure Compass's reliability: yellow may not be found, red can't be.
+- Config `biomeBlacklist` (server): biomes neither listed nor searched for, by registry name, e.g. `minecraft:ocean`.
 
-### 群系名称
+### Biome names
 
-1.12 的群系只有英文名，没有翻译。本模组的语言文件里放了原版群系（取自高版本的官方译名）和已兼容维度的热门模组群系（共 266 个）的中文名，键是 `biome.<注册名>`，比如 `biome.minecraft:plains=平原`、`biome.traverse:autumnal_woods=秋树林`。模组群系的译名优先用模组自己的：Biomes O' Plenty、暮色森林、BetterEnd、BetterNether、Traverse、Tropicraft、Vampirism 和 Advent of Ascension 用它们新版本的官方中文；AbyssalCraft、Atum、Betweenlands 用它们 1.12 版自己文本里的地名；其余按同样的风格翻译。资源包可以照样补充或改写。没有翻译的群系显示它自己的英文名，缺空格的会补上（`ForestHills` 显示成 `Forest Hills`）。
+Biomes in 1.12 have only English names and no translations. This mod's lang files hold Chinese names for vanilla's biomes (the official names from later versions) and for the popular mods' biomes in the dimensions covered (266 in all), under `biome.<registry name>` keys, e.g. `biome.minecraft:plains=平原`, `biome.traverse:autumnal_woods=秋树林`. Modded biomes use their mod's own translation where there is one: Biomes O' Plenty, the Twilight Forest, BetterEnd, BetterNether, Traverse, Tropicraft, Vampirism and Advent of Ascension take the official Chinese of their newer versions; AbyssalCraft, Atum and the Betweenlands the place names in their own 1.12 texts; the rest are translated in the same style. Resource packs can add or change them the same way. Biomes without a translation show their own English name with missing spaces put back (`ForestHills` shows as `Forest Hills`).
 
-### 开发环境
+### Development
 
-`use_dev_test_mods = true`（默认）时，`runClient` / `runServer` 会额外加载 Biomes O' Plenty（大量模组群系可以试）和 JEI，都不会打进罗盘的 jar。
+With `use_dev_test_mods = true` (the default), `runClient` / `runServer` also load Biomes O' Plenty (plenty of modded biomes to try) and JEI; neither goes into the compass's jar.

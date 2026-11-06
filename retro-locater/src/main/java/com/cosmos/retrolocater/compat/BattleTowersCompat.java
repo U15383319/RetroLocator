@@ -17,7 +17,7 @@ import java.util.Map;
  * AtomicStryker's Battle Towers. A tower goes into any chunk that is far enough from every tower so far, so where
  * towers end up depends on the order chunks generate in and can't be predicted. Battle Towers keeps every tower it
  * placed (WorldGenHandler, saved as BattletowerPositionsFile.txt next to the world), which also covers towers from
- * before Retro Locater was installed.
+ * before Retro Locator Almanac was installed.
  */
 public final class BattleTowersCompat extends ModRecordSource {
 

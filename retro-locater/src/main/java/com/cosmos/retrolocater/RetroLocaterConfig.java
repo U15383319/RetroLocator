@@ -33,7 +33,7 @@ public class RetroLocaterConfig {
     public static final Compat compat = new Compat();
 
     @Config.Comment({"/locate poi: nether portals, mob spawners, unopened loot chests and Future MC's bee nests and beehives, like later",
-            "versions' points of interest. Only chunks that have loaded since Retro Locater was installed are known."})
+            "versions' points of interest. Only chunks that have loaded since Retro Locator Almanac was installed are known."})
     public static final Poi poi = new Poi();
 
     public static class General {
@@ -151,7 +151,7 @@ public class RetroLocaterConfig {
     public static class Compat {
 
         @Config.Comment({"Locate Recurrent Complex structures by their own names (reccomplex:<structure>), read from Recurrent Complex's",
-                "record of generated structures. That record also covers structures generated before Retro Locater was installed."})
+                "record of generated structures. That record also covers structures generated before Retro Locator Almanac was installed."})
         @Config.RequiresMcRestart
         public boolean recurrentComplex = true;
 
@@ -163,23 +163,23 @@ public class RetroLocaterConfig {
         @Config.RequiresMcRestart
         public boolean lycanitesMobs = true;
 
-        @Config.Comment({"Read the structures Electroblob's Wizardry saves with the world, so the ones generated before Retro Locater was installed",
+        @Config.Comment({"Read the structures Electroblob's Wizardry saves with the world, so the ones generated before Retro Locator Almanac was installed",
                 "are found too (its structures are also predicted, see predictStructures)."})
         @Config.RequiresMcRestart
         public boolean wizardry = true;
 
         @Config.Comment({"Locate Battle Towers (battletowers:battle_tower) from the list of towers the mod keeps, including towers generated before",
-                "Retro Locater was installed. Where towers go depends on the order chunks generate in, so new ones can't be predicted."})
+                "Retro Locator Almanac was installed. Where towers go depends on the order chunks generate in, so new ones can't be predicted."})
         @Config.RequiresMcRestart
         public boolean battleTowers = true;
 
         @Config.Comment({"Locate Astral Sorcery shrines and ruins by kind, from the list Astral Sorcery keeps, including ones generated before",
-                "Retro Locater was installed. Where they go depends on the order chunks generate in, so new ones can't be predicted."})
+                "Retro Locator Almanac was installed. Where they go depends on the order chunks generate in, so new ones can't be predicted."})
         @Config.RequiresMcRestart
         public boolean astralSorcery = true;
 
         @Config.Comment({"Locate Chocolate Quest Repoured dungeons by kind (cqrepoured:<dungeon>): the ones generated from CQR's own record (also",
-                "from before Retro Locater was installed), the others by asking CQR where it will put them, which only depends on the seed."})
+                "from before Retro Locator Almanac was installed), the others by asking CQR where it will put them, which only depends on the seed."})
         @Config.RequiresMcRestart
         public boolean chocolateQuest = true;
 

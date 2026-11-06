@@ -95,7 +95,7 @@ public final class LocateCommand {
     private static void locateStructure(ICommandSender sender, String name, SearchMode requested) throws CommandException {
         World world = sender.getEntityWorld();
         if (!(world instanceof WorldServer)) {
-            // Vanilla's lookup, which Retro Locater extends with modded structures
+            // Vanilla's lookup, which Retro Locator Almanac extends with modded structures
             BlockPos pos = world.findNearestStructure(name, sender.getPosition(), false);
             if (pos == null) {
                 throw new CommandException("commands.locate.failure", name);
@@ -218,7 +218,7 @@ public final class LocateCommand {
         if (found == null) {
             ITextComponent failure = new TextComponentString(chinese ? radius + " 格内没有找到" : "No ");
             failure.appendSibling(name).appendText(chinese ? "（只知道装了本模组之后加载过的区域）"
-                    : " within " + radius + " blocks (only areas loaded since Retro Locater was installed are known)");
+                    : " within " + radius + " blocks (only areas loaded since Retro Locator Almanac was installed are known)");
             failure.getStyle().setColor(TextFormatting.RED);
             sender.sendMessage(failure);
             return;

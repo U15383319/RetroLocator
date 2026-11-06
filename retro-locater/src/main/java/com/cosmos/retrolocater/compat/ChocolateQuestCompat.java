@@ -31,7 +31,7 @@ import java.util.function.Predicate;
  * generic capture never sees them. Two things are read instead:
  * <ul>
  * <li>Where dungeons generated: CQR's own record of them (DungeonDataManager, saved with the world), which also covers
- * dungeons from before Retro Locater was installed.</li>
+ * dungeons from before Retro Locator Almanac was installed.</li>
  * <li>Where they will: CQR decides from a random seeded with the seed and the chunk, its grids, the biome and its
  * config (WorldDungeonGenerator#getDungeonAt), none of it terrain. Calling that for chunks that haven't generated finds
  * them in unexplored areas, as CQR's own /cqr_locate_dungeon does. Only dungeons limited to a number per world, or

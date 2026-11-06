@@ -12,7 +12,7 @@ import java.util.Locale;
 public class RetroBiomeCompassConfig {
 
     @Config.Comment({"Biomes the compass doesn't list or search for, by registry name, e.g. \"minecraft:ocean\". Set on the server. How far",
-            "the compass searches is Retro Locater's biomes.searchRadius, the same as /locate biome."})
+            "the compass searches is Retro Locator Almanac's biomes.searchRadius, the same as /locate biome."})
     public static String[] biomeBlacklist = {};
 
     @Config.Comment("Client settings")

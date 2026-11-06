@@ -34,7 +34,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * Structures whose positions are predicted chunk by chunk. Each one is registered as a Retro Locater locator, in
+ * Structures whose positions are predicted chunk by chunk. Each one is registered as a Retro Locator Almanac locator, in
  * most cases under the same id its recorded instances have, so /locate takes whichever is nearer: a predicted one
  * (also in unexplored chunks) or a recorded one.
  */
@@ -362,7 +362,7 @@ public final class Predictions {
     }
 
     /**
-     * Whether Retro Locater watched the chunks the structure is decided in generate and nothing was recorded there:
+     * Whether Retro Locator Almanac watched the chunks the structure is decided in generate and nothing was recorded there:
      * the mod decided against it after all (its own spacing rules, terrain, a deferred structure that never got
      * built...).
      */

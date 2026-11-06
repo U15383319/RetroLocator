@@ -50,7 +50,7 @@ public class StructureRecordData extends WorldSavedData {
      */
     private final Set<String> mapGenClasses = new LinkedHashSet<>();
     /**
-     * Chunks populated while Retro Locater was installed, one bit per chunk in 32x32 regions. If a predicted
+     * Chunks populated while Retro Locator Almanac was installed, one bit per chunk in 32x32 regions. If a predicted
      * structure's chunk is in here and nothing was recorded there, it did not generate.
      */
     private final Map<Long, int[]> watchedRegions = new HashMap<>();

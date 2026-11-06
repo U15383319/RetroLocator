@@ -43,7 +43,7 @@ dependencies {
     // Only in runClient/runServer, never in the built jar. Turn off with use_dev_test_mods = false in gradle.properties
     if (propertyBool('use_dev_test_mods')) {
         runtimeOnly rfg.deobf('maven.modrinth:lootr:0.6.2')
-        // Retro Locater's /locate poi loot_chest finds chests to try the compass on
+        // Retro Locator Almanac's /locate poi loot_chest finds chests to try the compass on
         runtimeOnly project(':retro-locater')
     }
     // Include OSXNarratorBlocker by default for the dev env, for M1+ Macs

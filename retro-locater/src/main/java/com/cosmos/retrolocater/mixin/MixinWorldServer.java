@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * /locate (and eyes of ender, maps...) end up here. Vanilla asks the chunk generator, which only knows its
- * own structures; when it finds nothing we ask every structure source Retro Locater knows about.
+ * own structures; when it finds nothing we ask every structure source Retro Locator Almanac knows about.
  */
 @Mixin(WorldServer.class)
 public abstract class MixinWorldServer {
@@ -29,7 +29,7 @@ public abstract class MixinWorldServer {
     }
 
     /**
-     * A modded structure whose generation Retro Locater replays is answered before vanilla asks the chunk generator,
+     * A modded structure whose generation Retro Locator Almanac replays is answered before vanilla asks the chunk generator,
      * which would only pass on the structure's own, possibly wrong, answer (see MapGenReplay). So is every structure
      * when the search only wants exact positions where they already generated: vanilla's answer may be anywhere.
      */

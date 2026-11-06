@@ -3,13 +3,13 @@
 ## [1.0.0]
 
 ### Added
-- Structure Compass item: right-click to choose a structure, the needle points to the nearest one, found by Retro Locater (vanilla and modded structures, in unexplored areas too where it can find them from the seed)
+- Structure Compass item: right-click to choose a structure, the needle points to the nearest one, found by Retro Locator Almanac (vanilla and modded structures, in unexplored areas too where it can find them from the seed)
 - Structure list with search, sorting by name or mod (remembered in `client.sortByMod`), and a note on every structure: exact, how reliable its prediction is, or only found in explored areas; with advanced tooltips (F3+H) each row also shows the full structure id
 - Target, coordinates and distance in the tooltip and in the top left corner while held
 - Teleport button for players allowed to use /tp: to the selected structure (located first) or with none selected to the compass's target, landing on the surface or, without a sky, in the highest air pocket below the roof
 - Predicted targets say they may not be there and how reliable the prediction is; once the area generates, the compass points at where the structure really is, or moves on to the next one by itself
 - Where the server lets players choose, a button in the list picks how searches treat predictions: as the server is set up, predict, confirm all (the compass shows it is checking while the area is generated) or only what already generated; the compass remembers it, and the list says which structures the chosen mode only finds where they generated
-- Readable structure names from lang keys (`structure.<structure id>`), English and Chinese for vanilla and the structures of the mods Retro Locater supports; resource packs can add or change them, and other structures get a name derived from their id
+- Readable structure names from lang keys (`structure.<structure id>`), English and Chinese for vanilla and the structures of the mods Retro Locator Almanac supports; resource packs can add or change them, and other structures get a name derived from their id
 - The list leaves out structures that can't generate in the current dimension
 - The list is translucent, so the world stays in view while choosing
 - Its own needle frames, shaped like vanilla's compass: a stone casing with moss like its recipe's mossy stone bricks, a slate dial and a torch-orange needle
