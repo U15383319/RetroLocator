@@ -32,6 +32,9 @@ if (propertyBool('publish_to_maven')) {
     }
 }
 
+// Mods that only set up Mixin for running another mod in development don't need MixinBooter themselves
+boolean requiresMixinBooter = propertyBool('use_mixins') && project.findProperty('mixins_in_dev_only')?.toString()?.trim() != 'true'
+
 // Documentation here: https://github.com/Darkhax/CurseForgeGradle
 if (propertyBool('publish_to_curseforge')) {
     assertProperty('curseforge_project_id')
@@ -63,7 +66,7 @@ if (propertyBool('publish_to_curseforge')) {
             mainFile.changelog = parserChangelog()
             mainFile.changelogType = 'markdown'
         }
-        if (propertyBool('use_mixins')) {
+        if (requiresMixinBooter) {
             mainFile.addRequirement 'mixin-booter'
         }
         if (propertyBool('use_asset_mover')) {
@@ -87,9 +90,9 @@ if (propertyBool('publish_to_modrinth')) {
         gameVersions = ['1.12.2']
         loaders = ['forge']
         debugMode = propertyBool('modrinth_debug')
-        if (propertyBool('use_mixins') || propertyBool('use_asset_mover')) {
+        if (requiresMixinBooter || propertyBool('use_asset_mover')) {
             dependencies {
-                if (propertyBool('use_mixins')) {
+                if (requiresMixinBooter) {
                     required.project 'mixinbooter'
                 }
                 if (propertyBool('use_asset_mover')) {

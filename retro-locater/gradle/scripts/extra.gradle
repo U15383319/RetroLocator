@@ -3,3 +3,10 @@
 
 // If you wish to use the default helper methods, uncomment the line below
 // apply from: rootProject.file('gradle/scripts/helpers.gradle')
+
+// The licence texts go into the jar, as the LGPL asks when distributing it
+tasks.named('jar', Jar) {
+    from(rootProject.files('COPYING', 'COPYING.LESSER')) {
+        into 'META-INF'
+    }
+}
