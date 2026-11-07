@@ -1,4 +1,4 @@
-## Retro Biome Compass
+## Retro Verdant Biome Compass
 
 A biome compass for Minecraft 1.12.2: choose a biome and the needle points to the nearest place with it, **biomes added by other mods included, and unexplored areas too**. Inspired by [Nature's Compass](https://www.curseforge.com/minecraft/mc-mods/natures-compass).
 

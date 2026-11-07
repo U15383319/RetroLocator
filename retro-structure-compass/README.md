@@ -1,4 +1,4 @@
-## Retro Structure Compass
+## Retro Weathered Structure Compass
 
 A structure compass for Minecraft 1.12.2: choose a structure and the needle points to the nearest one, **structures added by other mods included**.
 

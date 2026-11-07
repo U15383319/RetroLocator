@@ -42,9 +42,9 @@ Names can be a full id (`twilightforest:landscape/druid_hut/druid_doubledeck`), 
 
 ## Companion mods
 
-- **Retro Structure Compass**: point a compass at any structure found by this mod.
-- **Retro Biome Compass**: point a compass at any biome.
-- **Retro Loot Compass** (standalone): point at the nearest loot chest you haven't opened.
+- **Retro Weathered Structure Compass**: point a compass at any structure found by this mod.
+- **Retro Verdant Biome Compass**: point a compass at any biome.
+- **Retro Gilded Loot Compass** (standalone): point at the nearest loot chest you haven't opened.
 
 ## Requirements
 

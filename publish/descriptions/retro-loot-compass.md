@@ -1,4 +1,4 @@
-# Retro Loot Compass
+# Retro Gilded Loot Compass
 
 **A compass that points to the nearest loot chest you haven't opened yet, with Lootr support.**
 
