@@ -94,6 +94,7 @@ RLCraft 及其衍生整合包用的不是原版冰与火和 Roguelike Dungeons�
 
 - **I&F: RLCraft Edition 2.2.9**：生成器换成了 `StructureGenerator`，顺序全变，大多数结构**先掷骰子再看群系**，新增雷龙巢、雷龙穴，龙的种类和龙巢、龙穴的几率可以按群系名配置（通过分支自己的公开方法读取）。结构 id 也有变化：龙巢是单数的 `iceandfire:WorldGenFireDragonRoost` 等，蛇发女妖神殿只有模板 `iceandfire:gorgon_temple`。同样假设“离上一个同类够远”，以及龙穴的位置看不到天空、游荡独眼巨人不站在水里。
 - **Roguelike Dungeons – Fnar's Edition 2.4.6**（`roguelike:DungeonGenerator1_12`）：区块坐标都是 3×spawnFrequency（默认 30）的倍数的区块是候选，按区块坐标掷概率，然后在区块角落周围半个间距（默认 240 格）内试 spawnAttempts（默认 10）个点。这些点用的随机数只由世界种子决定，所以每个候选区块试的相对位置都一样。不重放离原版结构的距离检查（要跑原版的林地府邸搜索，太慢），海洋、河流里的点跳过（它的地面检查反正不会通过）。实际地牢可能离预测点最多约 480 格，确认后罗盘会改指真实位置。
+  - **2.4.4 及更早**（RLCraft 2.9.3、RAD、MC Eternal 用的版本，生成器还是 `Dungeon.spawnInChunk`）：候选区块和掷概率一样，但试的点用的是 Forge 给这个区块的随机数，每个候选区块各不相同；它的水检查不起作用（`isMaterialAt` 永远返回否），海洋、河流里的点也会被选中。选中的点再按群系挑地牢种类，自带的种类只认沙地、森林、雪地、丛林、恶地、山地、平原、沼泽，挑不到（海洋、河流、沙滩上）就什么都不建，也不再试别的点。所以预测取第一个点，再用模组自己的地牢设置（包括整合包自定义的）问这个点能不能建；不能就不预测这个候选区块。按加载的版本有没有 `spawnInChunk` 自动选择。
 
 两个分支的实测见 [reliability.md](reliability.md#rlcraft-分支)。
 
