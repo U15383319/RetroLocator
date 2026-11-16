@@ -1,6 +1,6 @@
 ## 预测的可信度和实测数据
 
-[← 返回 README](../README.md) · 各模组怎么预测见 [compatibility.md](compatibility.md)
+[← 返回 README](../README.md) · 各模组怎么预测见 [compatibility.md](compatibility.md) · 热门整合包里的版本见 [modpacks.md](modpacks.md)
 
 ### 可信度档位
 

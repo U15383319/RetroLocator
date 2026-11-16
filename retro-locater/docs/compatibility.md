@@ -1,6 +1,6 @@
 ## Retro Locator Almanac 对各模组的兼容
 
-[← 返回 README](../README.md) · 可信度和实测数据见 [reliability.md](reliability.md) · 通用方案见 [how-it-works.md](how-it-works.md)
+[← 返回 README](../README.md) · 可信度和实测数据见 [reliability.md](reliability.md) · 通用方案见 [how-it-works.md](how-it-works.md) · 热门整合包里的版本见 [modpacks.md](modpacks.md)
 
 ### 通用方案下各模组能定位的结构
 

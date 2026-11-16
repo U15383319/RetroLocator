@@ -4,7 +4,7 @@ Lets Minecraft 1.12.2's vanilla `/locate` find **structures added by other mods*
 
 **Requires** [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) (tested with 11.18; a version that includes MixinExtras). Install it on the server; on the client it's optional (needed for single player).
 
-**More documentation** (in Chinese): [support for each mod](docs/compatibility.md) · [reliability and test data](docs/reliability.md) · [how it works and performance](docs/how-it-works.md) · [API](docs/api.md)
+**More documentation** (in Chinese): [support for each mod](docs/compatibility.md) · [reliability and test data](docs/reliability.md) · [how it works and performance](docs/how-it-works.md) · [API](docs/api.md) · [mod versions in popular modpacks](docs/modpacks.md)
 
 ### Usage
 
