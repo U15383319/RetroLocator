@@ -711,6 +711,12 @@ structure.theaurorian:RunestoneTowerWorldGenerator=Runestone Dungeon
 structure.theaurorian:UmbraTowerWorldGenerator=Umbra Tower
 structure.theaurorian:MoonTempleWorldGenerator=Moon Temple
 structure.theaurorian:DarkstoneDungeonWorldGenerator=Darkstone Dungeon
+structure.theaurorian:TAWorldGenerator_Graveyard=Graveyard
+structure.theaurorian:TAWorldGenerator_Ruins=Ruins
+structure.theaurorian:TAWorldGenerator_Runestone_Tower=Runestone Dungeon
+structure.theaurorian:TAWorldGenerator_UmbraTower=Umbra Tower
+structure.theaurorian:TAWorldGenerator_MoonTemple=Moon Temple
+structure.theaurorian:TAWorldGenerator_DarkstoneDungeon=Darkstone Dungeon
 
 # Lands of Icaria
 structure.landsoficaria:WorldGenVillage=Icarian Village

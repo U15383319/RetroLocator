@@ -32,7 +32,10 @@ public final class KnownStructures {
             {"thaumcraft", "WorldGenMound"},
             {"defiledlands", "WorldGenConjuringAltar", "WorldGenDungeonsDefiled"},
             {"theaurorian", "RuinsWorldGenerator", "GraveyardWorldGenerator", "MoonTempleWorldGenerator", "UmbraTowerWorldGenerator",
-                    "DarkstoneDungeonWorldGenerator", "RunestoneTowerWorldGenerator"},
+                    "DarkstoneDungeonWorldGenerator", "RunestoneTowerWorldGenerator",
+                    // The same generators in the May 2021 release (MC Eternal)
+                    "TAWorldGenerator_Ruins", "TAWorldGenerator_Graveyard", "TAWorldGenerator_MoonTemple", "TAWorldGenerator_UmbraTower",
+                    "TAWorldGenerator_DarkstoneDungeon", "TAWorldGenerator_Runestone_Tower"},
     };
 
     private KnownStructures() {

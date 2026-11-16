@@ -711,6 +711,12 @@ structure.theaurorian:RunestoneTowerWorldGenerator=符石地牢
 structure.theaurorian:UmbraTowerWorldGenerator=本影塔
 structure.theaurorian:MoonTempleWorldGenerator=月宫
 structure.theaurorian:DarkstoneDungeonWorldGenerator=暗石地牢
+structure.theaurorian:TAWorldGenerator_Graveyard=墓地
+structure.theaurorian:TAWorldGenerator_Ruins=遗迹
+structure.theaurorian:TAWorldGenerator_Runestone_Tower=符石地牢
+structure.theaurorian:TAWorldGenerator_UmbraTower=本影塔
+structure.theaurorian:TAWorldGenerator_MoonTemple=月宫
+structure.theaurorian:TAWorldGenerator_DarkstoneDungeon=暗石地牢
 
 # Lands of Icaria
 structure.landsoficaria:WorldGenVillage=伊卡里亚村庄
