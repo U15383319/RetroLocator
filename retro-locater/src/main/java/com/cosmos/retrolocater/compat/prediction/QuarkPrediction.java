@@ -69,6 +69,11 @@ public final class QuarkPrediction {
      * The methods replayed below and their fingerprint in the tested version, see LogicFingerprint
      */
     private static final String BIOME_LOGIC = "2bd85c7f40362e13";
+    /**
+     * Quark: RotN Edition (r1.6-190 and r1.6-191, in Rebirth of the Night and Divine Journey 2): its
+     * MultiChunkFeatureGenerator#generate no longer computes a chunk seed it never used, nothing else differs
+     */
+    private static final String BIOME_ROTN_LOGIC = "afd9c8db97e77962";
     private static final String[] BIOME_METHODS = {
             "vazkii.quark.world.world.MultiChunkFeatureGenerator#generate",
             "vazkii.quark.world.world.UndergroundBiomeGenerator#canGenerate",
@@ -102,10 +107,10 @@ public final class QuarkPrediction {
             for (UndergroundBiome kind : biomes.kinds) {
                 largest = Math.max(largest, kind.radius);
                 Predictions.define("quark:" + kind.name).recordedAs(UNDERGROUND_BIOMES_ID).matchDistance(kind.radius)
-                        .reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION).logic(BIOME_LOGIC, BIOME_METHODS)
+                        .reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION).logic(BIOME_LOGIC, BIOME_METHODS).sameLogicAs(BIOME_ROTN_LOGIC)
                         .possibleIn(world -> biomes.canGenerateIn(world, kind)).register((world, x, z) -> biomes.predict(world, x, z, kind));
             }
-            Predictions.define(UNDERGROUND_BIOMES_ID).matchDistance(largest).reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION).logic(BIOME_LOGIC, BIOME_METHODS)
+            Predictions.define(UNDERGROUND_BIOMES_ID).matchDistance(largest).reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION).logic(BIOME_LOGIC, BIOME_METHODS).sameLogicAs(BIOME_ROTN_LOGIC)
                     .possibleIn(world -> biomes.canGenerateIn(world, null))
                     .register((world, x, z) -> biomes.predict(world, x, z, null));
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {

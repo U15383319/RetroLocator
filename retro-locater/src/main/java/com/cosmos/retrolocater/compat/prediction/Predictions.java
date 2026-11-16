@@ -24,9 +24,11 @@ import net.minecraftforge.fml.common.ModContainer;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -453,7 +455,7 @@ public final class Predictions {
             possibleIn = builder.possibleIn;
             ModContainer mod = Loader.instance().getIndexedModList().get(builder.modId);
             fingerprint = builder.logic.length > 0 ? LogicFingerprint.of(builder.logic) : null;
-            boolean sameLogic = fingerprint != null && fingerprint.equals(builder.testedFingerprint);
+            boolean sameLogic = fingerprint != null && (fingerprint.equals(builder.testedFingerprint) || builder.equivalentFingerprints.contains(fingerprint));
             reliability = new PredictionReliability(builder.reliability, builder.dependsOnExploration, mod != null ? mod.getName() : builder.modId,
                     builder.testedVersion, mod != null ? mod.getVersion() : null, sameLogic);
             RetroLocater.LOGGER.debug("Logic fingerprint of {}: {} (tested {})", builder.id, fingerprint, builder.testedFingerprint);
@@ -493,6 +495,7 @@ public final class Predictions {
         private String testedVersion;
         @Nullable
         private String testedFingerprint;
+        private final Set<String> equivalentFingerprints = new HashSet<>();
         private String[] logic = new String[0];
 
         private Builder(String id) {
@@ -575,6 +578,15 @@ public final class Predictions {
         public Builder logic(String testedFingerprint, String... methods) {
             this.testedFingerprint = testedFingerprint;
             logic = methods;
+            return this;
+        }
+
+        /**
+         * Fingerprints of other versions whose methods were read and found to decide the same way as the tested
+         * one, though their bytecode differs (a variable that is never read, say); they keep the rated reliability too
+         */
+        public Builder sameLogicAs(String... fingerprints) {
+            equivalentFingerprints.addAll(Arrays.asList(fingerprints));
             return this;
         }
 
