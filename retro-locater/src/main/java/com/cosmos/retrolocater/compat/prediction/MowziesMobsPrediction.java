@@ -22,6 +22,9 @@ import java.util.Set;
  * rolls on the chunk generator's populate random, so only for generators that seed it like vanilla does (the
  * overworld, superflat, Biomes O' Plenty). The village needs ground at the chunk's center.</li>
  * </ul>
+ * Up to 1.5.6 (in Dungeons, Dragons and Space Shuttles) each mob's config is a static field of ConfigHandler
+ * rather than one of ConfigHandler.MOBS, and the chamber reads the Barakoa's dimensions and the Frostmaw's chance
+ * instead of its own; both are replayed as written.
  */
 public final class MowziesMobsPrediction {
 
@@ -51,19 +54,39 @@ public final class MowziesMobsPrediction {
             "com.bobmowzie.mowziesmobs.server.world.structure.StructureBarakoaVillage#generateVillage"
     };
 
+    /**
+     * The same methods up to 1.5.6, tested with 1.5.6
+     */
+    private static final String EARLY_VERSION = "1.5.6";
+    private static final String EARLY_WROUGHTNAUT_LOGIC = "655b1bc9ef6a1fe0";
+    private static final String EARLY_BARAKOA_LOGIC = "e8fec4726dab90d5";
+
+    private static final String CONFIG = "com.bobmowzie.mowziesmobs.server.config.ConfigHandler";
     private static final String BOP_GENERATOR = "biomesoplenty.common.world.ChunkGeneratorOverworldBOP";
 
+    /**
+     * ConfigHandler.MOBS, null up to 1.5.6, where each mob's config is a static field of ConfigHandler
+     */
     private final Object mobs;
+    private final Class<?> config;
     private final String mob;
+    /**
+     * Whose config the dimensions and the chance come from: the mob's own, except a 1.5.6 chamber's
+     */
+    private final String dimensionsMob;
+    private final String chanceMob;
     private final String biomesField;
     private final Class<?> spawnHandler;
     private volatile GenerationData data;
     private volatile long dataTime;
 
-    private MowziesMobsPrediction(String mob, String biomesField) throws ReflectiveOperationException {
-        mobs = Class.forName("com.bobmowzie.mowziesmobs.server.config.ConfigHandler").getField("MOBS").get(null);
+    private MowziesMobsPrediction(String mob, String dimensionsMob, String chanceMob, String biomesField) throws ReflectiveOperationException {
+        config = Class.forName(CONFIG);
+        mobs = isEarly() ? null : config.getField("MOBS").get(null);
         spawnHandler = Class.forName("com.bobmowzie.mowziesmobs.server.spawn.SpawnHandler");
         this.mob = mob;
+        this.dimensionsMob = mobs == null ? dimensionsMob : mob;
+        this.chanceMob = mobs == null ? chanceMob : mob;
         this.biomesField = biomesField;
         data = new GenerationData(this);
         dataTime = System.currentTimeMillis();
@@ -71,15 +94,41 @@ public final class MowziesMobsPrediction {
 
     public static void register() {
         try {
-            MowziesMobsPrediction wroughtnaut = new MowziesMobsPrediction("FERROUS_WROUGHTNAUT", "FERROUS_WROUGHTNAUT_BIOMES");
-            Predictions.define(WROUGHTNAUT_ID).matchDistance(40).reliability(Reliability.VERY_LOW).testedWith(MOD_ID, TESTED_VERSION).logic(WROUGHTNAUT_LOGIC, WROUGHTNAUT_METHODS)
+            boolean early = isEarly();
+            MowziesMobsPrediction wroughtnaut = new MowziesMobsPrediction("FERROUS_WROUGHTNAUT", "BARAKO", "FROSTMAW", "FERROUS_WROUGHTNAUT_BIOMES");
+            Predictions.define(WROUGHTNAUT_ID).matchDistance(40).reliability(Reliability.VERY_LOW).testedWith(MOD_ID, early ? EARLY_VERSION : TESTED_VERSION)
+                    .logic(early ? EARLY_WROUGHTNAUT_LOGIC : WROUGHTNAUT_LOGIC, WROUGHTNAUT_METHODS)
                     .possibleIn(wroughtnaut::wroughtnautPossibleIn).register(wroughtnaut::predictWroughtnaut);
-            MowziesMobsPrediction barakoa = new MowziesMobsPrediction("BARAKO", "BARAKO_BIOMES");
-            Predictions.define(BARAKOA_ID).matchDistance(40).reliability(Reliability.HIGH).testedWith(MOD_ID, TESTED_VERSION).logic(BARAKOA_LOGIC, BARAKOA_METHODS)
+            MowziesMobsPrediction barakoa = new MowziesMobsPrediction("BARAKO", "BARAKO", "BARAKO", "BARAKO_BIOMES");
+            Predictions.define(BARAKOA_ID).matchDistance(40).reliability(Reliability.HIGH).testedWith(MOD_ID, early ? EARLY_VERSION : TESTED_VERSION)
+                    .logic(early ? EARLY_BARAKOA_LOGIC : BARAKOA_LOGIC, BARAKOA_METHODS)
                     .possibleIn(barakoa::barakoaPossibleIn).register(barakoa::predictBarakoa);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             Predictions.warnUnsupported("Mowzie's Mobs", e);
         }
+    }
+
+    /**
+     * Up to 1.5.6 there is no ConfigHandler.MOBS
+     */
+    private static boolean isEarly() {
+        try {
+            Class.forName(CONFIG).getField("MOBS");
+            return false;
+        } catch (ReflectiveOperationException e) {
+            return true;
+        }
+    }
+
+    /**
+     * A mob's config, ConfigHandler.MOBS.<mob>, or up to 1.5.6 ConfigHandler.<mob>
+     */
+    private Object mobConfig(String name) throws ReflectiveOperationException {
+        return mobs != null ? mobs.getClass().getField(name).get(mobs) : config.getField(name).get(null);
+    }
+
+    private static Object generationData(Object mob) throws ReflectiveOperationException {
+        return mob.getClass().getField("generationData").get(mob);
     }
 
     /**
@@ -187,12 +236,11 @@ public final class MowziesMobsPrediction {
         final Set<?> biomes;
 
         GenerationData(MowziesMobsPrediction prediction) throws ReflectiveOperationException {
-            Object mob = prediction.mobs.getClass().getField(prediction.mob).get(prediction.mobs);
-            Object data = mob.getClass().getField("generationData").get(mob);
+            Object data = generationData(prediction.mobConfig(prediction.mob));
             Class<?> type = data.getClass();
             frequency = type.getField("generationFrequency").getInt(data);
-            chance = type.getField("generationChance").getFloat(data);
-            dimensions = (int[]) type.getField("dimensions").get(data);
+            chance = type.getField("generationChance").getFloat(generationData(prediction.mobConfig(prediction.chanceMob)));
+            dimensions = (int[]) type.getField("dimensions").get(generationData(prediction.mobConfig(prediction.dimensionsMob)));
             biomes = (Set<?>) prediction.spawnHandler.getField(prediction.biomesField).get(null);
         }
 

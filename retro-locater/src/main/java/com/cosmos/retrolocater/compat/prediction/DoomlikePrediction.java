@@ -17,6 +17,11 @@ import java.util.Random;
  * biomes the config excludes and chunks near spawn; Dungeon then picks a theme for the biome at the centre
  * (BiomeSets#getTheme) and builds nothing if no theme suits it. None of it looks at terrain, so the dungeons are
  * predicted exactly. A dungeon is built chunk by chunk as the chunks around its centre generate, up to 6 chunks out.
+ * <p>
+ * 1.13 (in Dungeons, Dragons and Space Shuttles) picks the same centres the same way, inside GenerationHandler#generate,
+ * and builds the whole dungeon at once when its centre chunk populates, with that chunk's random. The theme is
+ * picked from the same lists; the random only chooses among the themes that suit the biome, so whether there is a
+ * dungeon doesn't depend on it.
  */
 public final class DoomlikePrediction implements ChunkPredictor {
 
@@ -30,6 +35,13 @@ public final class DoomlikePrediction implements ChunkPredictor {
             "jaredbgreat.dldungeons.themes.BiomeSets#getTheme",
             "jaredbgreat.dldungeons.planner.Dungeon#<init>"
     };
+    private static final String EARLY_VERSION = "1.13.2";
+    private static final String EARLY_LOGIC = "ed4ebb56605c251d";
+    private static final String[] EARLY_METHODS = {
+            "jaredbgreat.dldungeons.GenerationHandler#generate",
+            "jaredbgreat.dldungeons.themes.BiomeSets#getTheme",
+            "jaredbgreat.dldungeons.planner.Dungeon#<init>"
+    };
 
     private final Field factor;
     private final Field minXZ;
@@ -38,6 +50,9 @@ public final class DoomlikePrediction implements ChunkPredictor {
     private final Field positiveDims;
     private final Field naturalSpawn;
     private final Field obeyRule;
+    /**
+     * SpatialHash#randomFromSeed, the theme's random from 1.14; null in 1.13, which has no SpatialHash
+     */
     private final Method randomFromSeed;
     private final Method getTheme;
 
@@ -51,8 +66,16 @@ public final class DoomlikePrediction implements ChunkPredictor {
         positiveDims = accessible(config, "positiveDims");
         naturalSpawn = accessible(config, "naturalSpawn");
         obeyRule = accessible(config, "obeyRule");
-        randomFromSeed = Class.forName("jaredbgreat.dldungeons.util.math.SpatialHash").getMethod("randomFromSeed", long.class, int.class, int.class, int.class);
+        randomFromSeed = spatialHash();
         getTheme = Class.forName("jaredbgreat.dldungeons.themes.BiomeSets").getMethod("getTheme", Biome.class, Random.class, int.class);
+    }
+
+    private static Method spatialHash() throws NoSuchMethodException {
+        try {
+            return Class.forName("jaredbgreat.dldungeons.util.math.SpatialHash").getMethod("randomFromSeed", long.class, int.class, int.class, int.class);
+        } catch (ClassNotFoundException e) {
+            return null;
+        }
     }
 
     private static Field accessible(Class<?> owner, String name) throws NoSuchFieldException {
@@ -65,8 +88,9 @@ public final class DoomlikePrediction implements ChunkPredictor {
         try {
             DoomlikePrediction prediction = new DoomlikePrediction();
             // Matched against the dungeon's recorded pieces, which grow to the whole dungeon as its chunks generate
-            Predictions.define(ID).matchDistance(96).settleRadius(1).reliability(Reliability.EXACT).testedWith(MOD_ID, TESTED_VERSION)
-                    .logic(TESTED_LOGIC, METHODS).possibleIn(prediction::canGenerateIn).register(prediction);
+            boolean early = prediction.randomFromSeed == null;
+            Predictions.define(ID).matchDistance(96).settleRadius(1).reliability(Reliability.EXACT).testedWith(MOD_ID, early ? EARLY_VERSION : TESTED_VERSION)
+                    .logic(early ? EARLY_LOGIC : TESTED_LOGIC, early ? EARLY_METHODS : METHODS).possibleIn(prediction::canGenerateIn).register(prediction);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             Predictions.warnUnsupported("Doomlike Dungeons", e);
         }
@@ -92,7 +116,8 @@ public final class DoomlikePrediction implements ChunkPredictor {
             }
             // Dungeon(World, Coords): no theme for the biome at the centre, no dungeon
             int dimension = world.provider.getDimension();
-            Random random = (Random) randomFromSeed.invoke(null, world.getSeed(), chunkX, chunkZ, dimension);
+            // In 1.13 the chunk's random, which only picks among the suitable themes
+            Random random = randomFromSeed != null ? (Random) randomFromSeed.invoke(null, world.getSeed(), chunkX, chunkZ, dimension) : new Random(0);
             if (getTheme.invoke(null, Predictions.biomeAt(world, chunkX * 16, chunkZ * 16), random, dimension) == null) {
                 return Prediction.NONE;
             }
