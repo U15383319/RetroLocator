@@ -29,7 +29,8 @@ import java.util.Set;
  */
 public final class IceAndFireRLCraftPrediction {
 
-    private static final String GENERATOR = "com.github.alexthe666.iceandfire.event.StructureGenerator";
+    static final String GENERATOR = "com.github.alexthe666.iceandfire.event.StructureGenerator";
+    static final String LIGHTNING_CAVE = "com.github.alexthe666.iceandfire.structures.WorldGenLightningDragonCave";
     private static final String CONFIG = "com.github.alexthe666.iceandfire.IceAndFireConfig";
     private static final String TESTED_VERSION = "2.2.9";
 
@@ -131,11 +132,16 @@ public final class IceAndFireRLCraftPrediction {
     }
 
     /**
-     * Whether the loaded Ice and Fire is the RLCraft edition
+     * Whether the loaded Ice and Fire is the RLCraft edition: its StructureGenerator and lightning dragons. Ice and
+     * Fire up to 1.7.1 has a StructureGenerator too, but no lightning dragons, see IceAndFireLegacyPrediction.
      */
     public static boolean isPresent() {
+        return hasClass(GENERATOR) && hasClass(LIGHTNING_CAVE);
+    }
+
+    static boolean hasClass(String name) {
         try {
-            Class.forName(GENERATOR, false, IceAndFireRLCraftPrediction.class.getClassLoader());
+            Class.forName(name, false, IceAndFireRLCraftPrediction.class.getClassLoader());
             return true;
         } catch (ClassNotFoundException e) {
             return false;

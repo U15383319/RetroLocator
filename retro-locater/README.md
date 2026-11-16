@@ -68,7 +68,7 @@ Any mod's structures can usually be found once they have generated: this mod rec
 | Lycanites Mobs | dungeons | ✅ exact (read from the dungeons it plans ahead) |
 | Chocolate Quest Repoured | castles, outposts, ships, airships, nether cities... | ✅ exact; high in a dimension where a dungeon still waits for another one to generate first or can still reach its limit per world |
 | Pieces mods add to vanilla villages (e.g. Waystones' village waystones) | the pieces | ✅ exact |
-| Ice and Fire (1.9.1 and the RLCraft edition) | dragon caves and roosts, gorgon temples, siren islands, pixie villages, mausoleums, myrmex hives... | ✅ predicted, from high to low reliability |
+| Ice and Fire (1.7.1, 1.9.1 and the RLCraft edition) | dragon caves and roosts, gorgon temples, siren islands, pixie villages, mausoleums, myrmex hives... | ✅ predicted, from high to low reliability |
 | Quark | pirate ships, 9 underground biomes; archaeologist houses, nether fossils | ✅ predicted; the last two very low |
 | Mowzie's Mobs | Barakoa villages; Wroughtnaut chambers | ✅ predicted; the latter very low |
 | Tinkers' Construct | slime islands; magma islands | ✅ predicted; the latter very low |

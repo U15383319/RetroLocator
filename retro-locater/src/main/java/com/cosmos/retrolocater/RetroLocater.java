@@ -11,6 +11,7 @@ import com.cosmos.retrolocater.compat.WizardryCompat;
 import com.cosmos.retrolocater.compat.prediction.AoAStructurePrediction;
 import com.cosmos.retrolocater.compat.prediction.AurorianDungeonPrediction;
 import com.cosmos.retrolocater.compat.prediction.DoomlikePrediction;
+import com.cosmos.retrolocater.compat.prediction.IceAndFireLegacyPrediction;
 import com.cosmos.retrolocater.compat.prediction.IceAndFirePrediction;
 import com.cosmos.retrolocater.compat.prediction.IceAndFireRLCraftPrediction;
 import com.cosmos.retrolocater.compat.prediction.KnownStructures;
@@ -68,6 +69,8 @@ public class RetroLocater {
             if (Loader.isModLoaded("iceandfire")) {
                 if (IceAndFireRLCraftPrediction.isPresent()) {
                     IceAndFireRLCraftPrediction.register();
+                } else if (IceAndFireLegacyPrediction.isPresent()) {
+                    IceAndFireLegacyPrediction.register();
                 } else {
                     IceAndFirePrediction.register();
                 }
