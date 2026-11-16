@@ -48,7 +48,7 @@ public final class IceAndFireLegacyPrediction {
         ICE_DRAGON_ROOST("WorldGenIceDragonRoosts", 40, Reliability.HIGH),
         FIRE_DRAGON_CAVE("WorldGenFireDragonCave", Predictions.MATCH_DISTANCE, Reliability.HIGH),
         ICE_DRAGON_CAVE("WorldGenIceDragonCave", Predictions.MATCH_DISTANCE, Reliability.HIGH),
-        MYRMEX_HIVE("WorldGenMyrmexHive", 48, Reliability.LOW, true);
+        MYRMEX_HIVE("WorldGenMyrmexHive", 48, Reliability.MEDIUM, true);
 
         final String id;
         final int matchDistance;

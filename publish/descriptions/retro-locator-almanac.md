@@ -17,7 +17,7 @@
 Found in unexplored areas too:
 
 - **Exact**: vanilla, the Twilight Forest, the Aether, Atum 2, AbyssalCraft, YUNG's Better Mineshafts and other MapGen structures; Lycanites Mobs dungeons; Chocolate Quest Repoured; pieces mods add to villages (e.g. Waystones); Doomlike Dungeons; the Aurorian's dungeons
-- **Predicted**: Ice and Fire (1.7.1, 1.9.1 and the RLCraft edition), Quark, Mowzie's Mobs, Tinkers' Construct islands, Roguelike Dungeons (and Fnar's edition), Electroblob's Wizardry, Advent of Ascension in all its dimensions
+- **Predicted**: Ice and Fire (1.7.1, 1.9.1 and the RLCraft edition, 2.0.9 and 2.2.9), Quark, Mowzie's Mobs, Tinkers' Construct islands, Roguelike Dungeons (and Fnar's edition), Electroblob's Wizardry, Advent of Ascension in all its dimensions
 
 Found once generated (also from before installing, where the mod keeps a record): Recurrent Complex, Battle Towers, Astral Sorcery, the Erebus, Vampirism, Thaumcraft, Defiled Lands, NetherEx, Lands of Icaria, the Betweenlands, Ruins and others.
 

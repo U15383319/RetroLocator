@@ -26,13 +26,23 @@ import java.util.Set;
  * the same limits: structures after one that generates in a chunk are unknown, "far from the last one" checks are
  * assumed true, and so are terrain checks that only decide whether rolls are used (a dragon cave's spot can't see
  * the sky, a wandering cyclops doesn't stand in water).
+ * <p>
+ * Before mausoleums were added (2.0.9, in RLCraft Dregora) the chain lacks their roll, and the wandering cyclops
+ * rolls its chance plus one and its variant before its sheep; the "far from the last one" checks, assumed true
+ * anyway, only exist for cyclopes. Told apart by the mausoleum's generator class.
  */
 public final class IceAndFireRLCraftPrediction {
 
     static final String GENERATOR = "com.github.alexthe666.iceandfire.event.StructureGenerator";
     static final String LIGHTNING_CAVE = "com.github.alexthe666.iceandfire.structures.WorldGenLightningDragonCave";
+    private static final String MAUSOLEUM = "com.github.alexthe666.iceandfire.structures.WorldGenMausoleum";
     private static final String CONFIG = "com.github.alexthe666.iceandfire.IceAndFireConfig";
     private static final String TESTED_VERSION = "2.2.9";
+    /**
+     * The same methods in the version before mausoleums, tested with 2.0.9
+     */
+    private static final String EARLY_VERSION = "2.0.9";
+    private static final String EARLY_LOGIC = "589b841dad5a6b2c";
 
     /**
      * The methods replayed below and their fingerprint in the tested version, see LogicFingerprint
@@ -59,19 +69,19 @@ public final class IceAndFireRLCraftPrediction {
      * In StructureGenerator order
      */
     private enum Kind {
-        GORGON_TEMPLE("gorgon_temple", 56, Reliability.VERY_LOW),
-        MAUSOLEUM("WorldGenMausoleum", 48, Reliability.MEDIUM),
-        SIREN_ISLAND("WorldGenSirenIsland", 40, Reliability.MEDIUM),
-        CYCLOPS_CAVE("WorldGenCyclopsCave", 40, Reliability.VERY_LOW),
-        PIXIE_VILLAGE("MapGenPixieVillage", 48, Reliability.HIGH),
-        HYDRA_CAVE("WorldGenHydraCave", 40, Reliability.LOW),
-        FIRE_DRAGON_ROOST("WorldGenFireDragonRoost", 40, Reliability.MEDIUM),
-        ICE_DRAGON_ROOST("WorldGenIceDragonRoost", 40, Reliability.HIGH),
-        LIGHTNING_DRAGON_ROOST("WorldGenLightningDragonRoost", 40, Reliability.HIGH),
-        FIRE_DRAGON_CAVE("WorldGenFireDragonCave", Predictions.MATCH_DISTANCE, Reliability.MEDIUM),
-        ICE_DRAGON_CAVE("WorldGenIceDragonCave", Predictions.MATCH_DISTANCE, Reliability.HIGH),
-        LIGHTNING_DRAGON_CAVE("WorldGenLightningDragonCave", Predictions.MATCH_DISTANCE, Reliability.MEDIUM),
-        MYRMEX_HIVE("WorldGenMyrmexHive", 48, Reliability.MEDIUM, true);
+        GORGON_TEMPLE("gorgon_temple", 56, Reliability.VERY_LOW, Reliability.VERY_LOW),
+        MAUSOLEUM("WorldGenMausoleum", 48, Reliability.MEDIUM, Reliability.MEDIUM),
+        SIREN_ISLAND("WorldGenSirenIsland", 40, Reliability.MEDIUM, Reliability.HIGH),
+        CYCLOPS_CAVE("WorldGenCyclopsCave", 40, Reliability.VERY_LOW, Reliability.VERY_LOW),
+        PIXIE_VILLAGE("MapGenPixieVillage", 48, Reliability.HIGH, Reliability.HIGH),
+        HYDRA_CAVE("WorldGenHydraCave", 40, Reliability.LOW, Reliability.VERY_LOW),
+        FIRE_DRAGON_ROOST("WorldGenFireDragonRoost", 40, Reliability.MEDIUM, Reliability.HIGH),
+        ICE_DRAGON_ROOST("WorldGenIceDragonRoost", 40, Reliability.HIGH, Reliability.HIGH),
+        LIGHTNING_DRAGON_ROOST("WorldGenLightningDragonRoost", 40, Reliability.HIGH, Reliability.HIGH),
+        FIRE_DRAGON_CAVE("WorldGenFireDragonCave", Predictions.MATCH_DISTANCE, Reliability.MEDIUM, Reliability.HIGH),
+        ICE_DRAGON_CAVE("WorldGenIceDragonCave", Predictions.MATCH_DISTANCE, Reliability.HIGH, Reliability.HIGH),
+        LIGHTNING_DRAGON_CAVE("WorldGenLightningDragonCave", Predictions.MATCH_DISTANCE, Reliability.MEDIUM, Reliability.HIGH),
+        MYRMEX_HIVE("WorldGenMyrmexHive", 48, Reliability.MEDIUM, Reliability.MEDIUM, true);
 
         final String id;
         final int matchDistance;
@@ -80,18 +90,24 @@ public final class IceAndFireRLCraftPrediction {
          */
         final Reliability reliability;
         /**
+         * The same in 2.0.9, which has none of the "far from the last one" checks the replay assumes true, so
+         * several structures come out more often there
+         */
+        final Reliability earlyReliability;
+        /**
          * Myrmex hives: only the first of the candidates within 500 blocks of each other generates
          */
         final boolean dependsOnExploration;
 
-        Kind(String name, int matchDistance, Reliability reliability) {
-            this(name, matchDistance, reliability, false);
+        Kind(String name, int matchDistance, Reliability reliability, Reliability earlyReliability) {
+            this(name, matchDistance, reliability, earlyReliability, false);
         }
 
-        Kind(String name, int matchDistance, Reliability reliability, boolean dependsOnExploration) {
+        Kind(String name, int matchDistance, Reliability reliability, Reliability earlyReliability, boolean dependsOnExploration) {
             this.id = "iceandfire:" + name;
             this.matchDistance = matchDistance;
             this.reliability = reliability;
+            this.earlyReliability = earlyReliability;
             this.dependsOnExploration = dependsOnExploration;
         }
     }
@@ -105,6 +121,10 @@ public final class IceAndFireRLCraftPrediction {
         Arrays.fill(NOTHING, Prediction.NONE);
     }
 
+    /**
+     * Whether the loaded version has mausoleums (2.2.9) or not (2.0.9)
+     */
+    private final boolean hasMausoleums;
     private final Reflect worldGen;
     private final Reflect spawning;
     private final Map<String, Method> getters = new HashMap<>();
@@ -115,6 +135,7 @@ public final class IceAndFireRLCraftPrediction {
     private final Map<Integer, ChunkCache<Prediction[]>> chains = new HashMap<>();
 
     private IceAndFireRLCraftPrediction() throws ReflectiveOperationException {
+        hasMausoleums = hasClass(MAUSOLEUM);
         worldGen = Reflect.staticObject(CONFIG, "WORLDGEN");
         spawning = Reflect.staticObject(CONFIG, "ENTITY_SPAWNING");
         Class<?> config = Class.forName(CONFIG);
@@ -152,8 +173,14 @@ public final class IceAndFireRLCraftPrediction {
         try {
             IceAndFireRLCraftPrediction prediction = new IceAndFireRLCraftPrediction();
             for (Kind kind : KINDS) {
-                Predictions.Builder builder = Predictions.define(kind.id).matchDistance(kind.matchDistance).reliability(kind.reliability)
-                        .testedWith("iceandfire", TESTED_VERSION).logic(TESTED_LOGIC, TESTED_METHODS).possibleIn(world -> prediction.canGenerateIn(world, kind));
+                if (kind == Kind.MAUSOLEUM && !prediction.hasMausoleums) {
+                    continue;
+                }
+                Predictions.Builder builder = Predictions.define(kind.id).matchDistance(kind.matchDistance)
+                        .reliability(prediction.hasMausoleums ? kind.reliability : kind.earlyReliability)
+                        .testedWith("iceandfire", prediction.hasMausoleums ? TESTED_VERSION : EARLY_VERSION)
+                        .logic(prediction.hasMausoleums ? TESTED_LOGIC : EARLY_LOGIC, TESTED_METHODS)
+                        .possibleIn(world -> prediction.canGenerateIn(world, kind));
                 if (kind.dependsOnExploration) {
                     builder.dependsOnExploration();
                 }
@@ -230,12 +257,18 @@ public final class IceAndFireRLCraftPrediction {
         if (s.cyclopsCaves && random.nextInt(s.cyclopsChance) == 0 && c.has(Type.BEACH)) {
             return c.generated(result, Kind.CYCLOPS_CAVE, surface);
         }
-        if (s.wanderingCyclops && c.has(Type.PLAINS) && !c.snowy && !c.cold && random.nextInt(s.wanderingCyclopsChance) == 0) {
-            // Assumed not to stand in water; sheep first, then the cyclops' variant
+        if (s.wanderingCyclops && c.has(Type.PLAINS) && !c.snowy && !c.cold
+                && random.nextInt(hasMausoleums ? s.wanderingCyclopsChance : s.wanderingCyclopsChance + 1) == 0) {
+            // Assumed not to stand in water; sheep first, then the cyclops' variant (the other way round in 2.0.9)
+            if (!hasMausoleums) {
+                random.nextInt(3);
+            }
             for (int i = 0; i < 3 + random.nextInt(3); i++) {
                 EntitySheep.getRandomSheepColor(random);
             }
-            random.nextInt(3);
+            if (hasMausoleums) {
+                random.nextInt(3);
+            }
         }
         if (s.pixies && random.nextInt(s.pixieChance) == 0 && c.has(Type.FOREST) && (c.has(Type.SPOOKY) || c.has(Type.MAGICAL))) {
             return c.generated(result, Kind.PIXIE_VILLAGE, surface);
@@ -422,8 +455,8 @@ public final class IceAndFireRLCraftPrediction {
             // A chance below 1 would crash Ice and Fire itself, so it can't be configured that way
             gorgons = w.bool("generateGorgonTemple") && w.integer("generateGorgonChance") > 0;
             gorgonChance = w.integer("generateGorgonChance");
-            mausoleums = w.bool("generateMausoleums") && w.integer("generateMausoleumChance") > 0;
-            mausoleumChance = w.integer("generateMausoleumChance");
+            mausoleums = p.hasMausoleums && w.bool("generateMausoleums") && w.integer("generateMausoleumChance") > 0;
+            mausoleumChance = p.hasMausoleums ? w.integer("generateMausoleumChance") : 0;
             sirens = w.bool("generateSirenIslands") && w.integer("generateSirenChance") > 0;
             sirenChance = w.integer("generateSirenChance");
             cyclopsCaves = w.bool("generateCyclopsCaves") && w.integer("generateCyclopsChance") > 0;
