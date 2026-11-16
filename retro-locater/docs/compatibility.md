@@ -28,6 +28,8 @@
 | The Aurorian 1.2 | `RuinsWorldGenerator`、`GraveyardWorldGenerator`、`UmbraTowerWorldGenerator`；三个地牢（`MoonTempleWorldGenerator`、`RunestoneTowerWorldGenerator`、`DarkstoneDungeonWorldGenerator`）未探索区域也行，见下文“按种子预测” | 生成步骤 |
 | NetherEx 2.2.5 | `ghast_queen_shrine`、`pigtificate_village/tiny_pigtificate_village`（都很少见，测试范围里没出现） | 模板 |
 
+MapGen 结构的重放调用的是模组自己的 `canSpawnStructureAtCoords` 和 `getStructureStart`，所以装的是哪个版本就照哪个版本的规则算，不依赖版本。唯一的前提是生成器没有自己重写 `MapGenBase.generate`（重写了就不能重放，只能用模组自己的定位）。热门整合包里的旧版本都检查过，生成器和实测版本一样、全部可以重放：暮色森林 3.8.689、3.10.1013，AbyssalCraft 1.9.19.1、1.10.3、1.10.4，The Aether 1.5.4.0。The Betweenlands 没有 MapGen 结构，按记录查找，和版本无关。
+
 测试中的误判 `quark:SpeleothemGenerator`（钟乳石）和 `iceandfire:WorldGenRoostBoulder`（龙巢旁的巨石）已默认加进 `disabledGenerators`。后来测的群系模组也一样：Erebus、Thaumcraft、Advent of Ascension、The Aurorian 的树、花、蘑菇、岩石、水晶、珊瑚，The Midnight 用模板放的蘑菇和树，BetterEnd 的地形装饰，都默认排除；NetherEx 的群系特性处理器整个排除，它的神龛和猪民村庄按各自的模板名记录。小结构（Vampirism 的猎人营地是一顶帐篷加篝火，Erebus 的蝗虫神龛只有几十个方块）登记为已知结构，不管大小都记录。The Midnight（只有熔岩陨坑这种地形）、Traverse、Stygian End、BetterNether 没有结构；Tropicraft 的火山和 Koa 村庄、Lands of Icaria 的村庄和遗迹、BetterEnd 的飞船残骸和永恒传送门在测试范围里没出现。`quark:UndergroundBiomes`（地下生物群系）保留，它也算一种有意义的地点。Ruins 用自己的结构格式，目前只能按模组笼统定位。
 
 ### Recurrent Complex
