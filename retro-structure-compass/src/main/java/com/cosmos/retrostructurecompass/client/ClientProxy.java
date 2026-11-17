@@ -15,6 +15,7 @@ public class ClientProxy extends CommonProxy {
         ModItems.STRUCTURE_COMPASS.addPropertyOverride(new ResourceLocation("angle"), new CompassAngle());
         MinecraftForge.EVENT_BUS.register(new CompassHud());
         MinecraftForge.EVENT_BUS.register(new MapWaypoints());
+        MapWaypoints.addInstalledMaps();
     }
 
     @Override

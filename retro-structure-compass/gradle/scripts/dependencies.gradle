@@ -52,6 +52,8 @@ dependencies {
     // JourneyMap 5.7.1 (plugin API 1.4, as in 5.5.4 and 5.7.1p3): the compass marks its target as a waypoint where it's
     // installed. Optional, never in the built jar
     compileOnly rfg.deobf('curse.maven:journeymap-32274:2916002')
+    // Xaero's Minimap 26.6.0: the same, through its waypoints from other mods
+    compileOnly rfg.deobf('curse.maven:xaeros-minimap-263420:9067150')
 
     // Popular mods with structures, only in runClient/runServer, to try the compass on modded worlds.
     // Never in the built jar. Turn off with use_dev_test_mods = false in gradle.properties
@@ -75,6 +77,7 @@ dependencies {
         runtimeOnly rfg.deobf('curse.maven:xaeros-world-map-317780:9067249')
         runtimeOnly rfg.deobf('curse.maven:xaerolib-1417462:8849823')
         runtimeOnly rfg.deobf('curse.maven:journeymap-32274:2916002')
+        runtimeOnly rfg.deobf('curse.maven:xaeros-minimap-263420:9067150')
         // Lycanites Mobs 2.0.8.10, Electroblob's Wizardry 4.3.19, Battle Towers, Waystones 4.1.0,
         // Astral Sorcery 1.10.27 and the Baubles 1.5.2 it needs
         runtimeOnly rfg.deobf('curse.maven:lycanites-mobs-224770:5750564')

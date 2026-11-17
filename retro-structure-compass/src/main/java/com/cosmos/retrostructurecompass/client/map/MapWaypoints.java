@@ -11,6 +11,7 @@ import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 
@@ -64,6 +65,19 @@ public final class MapWaypoints {
 
     public static void addMap(WaypointMap map) {
         MAPS.add(map);
+    }
+
+    /**
+     * The maps that aren't found by their own plugin system: Xaero's Minimap
+     */
+    public static void addInstalledMaps() {
+        if (Loader.isModLoaded("xaerominimap") || Loader.isModLoaded("xaerominimapfair")) {
+            try {
+                addMap(new XaeroWaypoints());
+            } catch (LinkageError e) {
+                RetroStructureCompass.LOGGER.warn("This version of Xaero's Minimap takes no waypoints from other mods, leaving it out", e);
+            }
+        }
     }
 
     @SubscribeEvent
