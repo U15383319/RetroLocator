@@ -20,6 +20,10 @@ public class RetroStructureCompassConfig {
         @Config.Comment("Sort the structure list by mod instead of by name; the list's sort button changes and saves it")
         public boolean sortByMod = false;
 
+        @Config.Comment({"Mark the target of each compass you carry as a waypoint on the map, with JourneyMap installed. It isn't saved with",
+                "your own waypoints, and goes once the compass has another target or isn't in your inventory"})
+        public boolean mapWaypoints = true;
+
     }
 
     @Mod.EventBusSubscriber(modid = Tags.MOD_ID)

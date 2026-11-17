@@ -26,6 +26,7 @@ retrostructurecompass.tooltip.other_dimension=In another dimension
 retrostructurecompass.tooltip.use=Right-click to choose a structure
 retrostructurecompass.hud.distance=%s blocks away
 retrostructurecompass.hud.position=Coordinates: %s, %s
+retrostructurecompass.waypoint.predicted=%s (predicted)
 retrostructurecompass.gui.teleport=Teleport
 retrostructurecompass.gui.mode.predict=Predict only
 retrostructurecompass.gui.mode.default=Server setting

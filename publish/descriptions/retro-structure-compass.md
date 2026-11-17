@@ -8,6 +8,7 @@ Right-click to open a list of every structure that can be found in your dimensio
 
 - **Searchable list** of every structure in your dimension, sorted by name or mod, with readable names (English and Chinese) and a note on each: *exact*, its *reliability* for predicted ones, or *explored areas only*
 - **Coordinates and distance** in the top-left corner while held, and in the tooltip
+- **Waypoint on JourneyMap** (5.x, the versions modpacks ship): the target of each compass you carry shows on the minimap and full map, and follows the compass to its next target
 - **Honest about predictions**: positions worked out from the seed say they haven't generated yet and how reliable they are; once the area generates, the compass switches to where the structure really is, or moves on to the next one by itself
 - **Teleport button** for players allowed to use `/tp`, landing safely on the surface (or below the nether's roof)
 - **Search modes**: predict, confirm by generating first, or only what already generated (server owners can limit the choice to operators or turn it off)

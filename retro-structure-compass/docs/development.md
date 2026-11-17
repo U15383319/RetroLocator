@@ -2,7 +2,7 @@
 
 [← 返回 README](../README.md)
 
-`gradle.properties` 里 `use_dev_test_mods = true`（默认）时，`runClient` / `runServer` 会额外加载一批带结构的热门模组，方便直接看罗盘在模组世界里的效果：暮色森林、冰与火（RLCraft 版 2.2.9）、Quark、Recurrent Complex、Roguelike Dungeons（Fnar 版 2.4.6）、Mowzie's Mobs、匠魂、Biomes O' Plenty、Lycanites Mobs、Electroblob's Wizardry、Battle Towers、Waystones、Astral Sorcery，维度类的 The Aether、Atum 2、The Betweenlands、AbyssalCraft 和 YUNG's Better Mineshafts，冒险包的 Chocolate Quest Repoured 和 Doomlike Dungeons，带蜂巢的 Future MC，以及它们的前置（LLibrary、AutoRegLib、IvToolkit、Mantle、XaeroLib、Baubles、GeckoLib、ReachFix、Forgelin-Continuous）、JEI 和 Xaero 的世界地图（方便对照结构在地图上的位置）。
+`gradle.properties` 里 `use_dev_test_mods = true`（默认）时，`runClient` / `runServer` 会额外加载一批带结构的热门模组，方便直接看罗盘在模组世界里的效果：暮色森林、冰与火（RLCraft 版 2.2.9）、Quark、Recurrent Complex、Roguelike Dungeons（Fnar 版 2.4.6）、Mowzie's Mobs、匠魂、Biomes O' Plenty、Lycanites Mobs、Electroblob's Wizardry、Battle Towers、Waystones、Astral Sorcery，维度类的 The Aether、Atum 2、The Betweenlands、AbyssalCraft 和 YUNG's Better Mineshafts，冒险包的 Chocolate Quest Repoured 和 Doomlike Dungeons，带蜂巢的 Future MC，以及它们的前置（LLibrary、AutoRegLib、IvToolkit、Mantle、XaeroLib、Baubles、GeckoLib、ReachFix、Forgelin-Continuous）、JEI、Xaero 的世界地图（方便对照结构在地图上的位置）和 JourneyMap 5.7.1（罗盘目标显示成路径点）。
 
 - 只影响开发环境，**不会打进罗盘的 jar**。设为 `false` 回到干净的环境。
 - 第一次运行要下载并反混淆约 470 MB 的模组，之后有缓存。

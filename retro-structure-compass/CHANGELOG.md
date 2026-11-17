@@ -1,8 +1,9 @@
 # Changelog
 
-## [1.0.1]
+## [1.1.0]
 
 ### Added
+- With JourneyMap 5.x installed (5.5.4 to 5.7.1p3, the versions modpacks ship), the target of each compass in your inventory shows as a waypoint on its maps, grey and marked "(predicted)" for a prediction. Not saved with your own waypoints; it follows the compass to its next target and goes when the compass leaves your inventory. `client.mapWaypoints` turns it off
 - Names for the structures of the Aurorian's May 2021 release (MC Eternal), which Retro Locator Almanac 1.1.0 finds under its own generator names
 
 ### Changed

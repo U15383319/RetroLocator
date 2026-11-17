@@ -49,6 +49,10 @@ dependencies {
     // Retro Locator Almanac finds the structures. Not shaded: players install it as its own mod
     implementation project(':retro-locater')
 
+    // JourneyMap 5.7.1 (plugin API 1.4, as in 5.5.4 and 5.7.1p3): the compass marks its target as a waypoint where it's
+    // installed. Optional, never in the built jar
+    compileOnly rfg.deobf('curse.maven:journeymap-32274:2916002')
+
     // Popular mods with structures, only in runClient/runServer, to try the compass on modded worlds.
     // Never in the built jar. Turn off with use_dev_test_mods = false in gradle.properties
     if (propertyBool('use_dev_test_mods')) {
@@ -70,6 +74,7 @@ dependencies {
         // Xaero's World Map 1.47.0 and the XaeroLib 1.7.3 it needs
         runtimeOnly rfg.deobf('curse.maven:xaeros-world-map-317780:9067249')
         runtimeOnly rfg.deobf('curse.maven:xaerolib-1417462:8849823')
+        runtimeOnly rfg.deobf('curse.maven:journeymap-32274:2916002')
         // Lycanites Mobs 2.0.8.10, Electroblob's Wizardry 4.3.19, Battle Towers, Waystones 4.1.0,
         // Astral Sorcery 1.10.27 and the Baubles 1.5.2 it needs
         runtimeOnly rfg.deobf('curse.maven:lycanites-mobs-224770:5750564')

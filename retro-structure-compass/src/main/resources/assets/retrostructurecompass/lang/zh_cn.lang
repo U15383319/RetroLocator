@@ -26,6 +26,7 @@ retrostructurecompass.tooltip.other_dimension=在其他维度
 retrostructurecompass.tooltip.use=右键选择要寻找的结构
 retrostructurecompass.hud.distance=距离 %s 格
 retrostructurecompass.hud.position=坐标：%s, %s
+retrostructurecompass.waypoint.predicted=%s（预测）
 retrostructurecompass.gui.teleport=传送
 retrostructurecompass.gui.mode.predict=只预测
 retrostructurecompass.gui.mode.default=按服务器设置
