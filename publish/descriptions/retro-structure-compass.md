@@ -10,7 +10,7 @@ Right-click to open a list of every structure that can be found in your dimensio
 - **Coordinates and distance** in the top-left corner while held, and in the tooltip
 - **Honest about predictions**: positions worked out from the seed say they haven't generated yet and how reliable they are; once the area generates, the compass switches to where the structure really is, or moves on to the next one by itself
 - **Teleport button** for players allowed to use `/tp`, landing safely on the surface (or below the nether's roof)
-- **Search modes**, where the server allows players to choose: predict, confirm by generating first, or only what already generated
+- **Search modes**: predict, confirm by generating first, or only what already generated (server owners can limit the choice to operators or turn it off)
 - **Translucent list**, so you keep an eye on the world while choosing
 - Its own textures, in the colours of its recipe
 

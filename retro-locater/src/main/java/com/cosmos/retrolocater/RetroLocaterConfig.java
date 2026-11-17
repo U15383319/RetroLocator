@@ -210,8 +210,10 @@ public class RetroLocaterConfig {
         public SearchByReliability searchByReliability = new SearchByReliability();
 
         @Config.Comment({"Whether players choose for each search how it treats predictions (a compass button, an argument of /locate):",
-                "as the server is set up (searchByReliability), predict, confirm all, or only what already generated"})
-        public boolean playerChoice = false;
+                "as the server is set up (searchByReliability), predict, confirm all, or only what already generated. Searches stay as the",
+                "server is set up until a player chooses otherwise. Turn it off on servers where players shouldn't make searches generate chunks,",
+                "or set choiceOperatorsOnly."})
+        public boolean playerChoice = true;
 
         @Config.Comment("With playerChoice, only operators (permission level 2, like /locate) choose; other players search as the server is set up")
         public boolean choiceOperatorsOnly = false;

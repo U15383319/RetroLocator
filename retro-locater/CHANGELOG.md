@@ -13,6 +13,7 @@ Support for the older mod versions popular modpacks ship (see `docs/modpacks.md`
 - Quark: RotN Edition's underground biomes (Rebirth of the Night, Divine Journey 2) keep their tier: their code was read and found to place them as r1.6-179 does
 
 ### Changed
+- Players choose how each search treats predictions by default (`compat.playerChoice` is now on), so the Structure Compass's mode button and `/locate structure <name> predict|confirm|generated` work without editing the config; searches still go as the server is set up until a player chooses otherwise. Config files written by 1.0.0 keep the value they have
 - Versions read and found to decide the same way as the tested one, though their fingerprint differs, keep the rated tier too
 
 ## [1.0.0]

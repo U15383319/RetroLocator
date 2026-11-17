@@ -7,7 +7,7 @@
 - **Finds modded structures with `/locate`**: Twilight Forest labyrinths, Ice and Fire dragon caves, Chocolate Quest castles, Advent of Ascension temples and many more. Vanilla structures keep working as before.
 - **Even where nobody has been yet.** For many mods it works the positions out from the world seed, by replaying the mod's own placement rules, so you can find a structure before its chunks exist.
 - **Tells you how sure it is.** Every position worked out from the seed has a reliability tier from extensive testing: *exact*, *high*, *medium*, *low*, *very low* or *unknown*. Results that haven't generated yet are marked as such, in each player's own language.
-- **Can make sure before pointing you there**: optionally, a prediction is confirmed first by generating the chunks it's decided in, moving on to the next candidate if the structure isn't there. Off by default, so no search generates chunks unless the server owner turns it on for some tiers or lets players choose (see *Search modes*).
+- **Can make sure before pointing you there**: optionally, a prediction is confirmed first by generating the chunks it's decided in, moving on to the next candidate if the structure isn't there. Off by default, so no search generates chunks unless a player chooses to confirm, or the server owner turns it on for some tiers (see *Search modes*).
 - **Records everything else as it generates**, so structures of mods without dedicated support can be found once they exist.
 - **`/locate biome <biome>`**: from the seed, modded biomes and dimensions included, unexplored areas too.
 - **`/locate poi`**: the nearest nether portal, spawner (by mob), unopened loot chest (by loot table; with Lootr, unopened by *you*), and with Future MC bee nests and beehives.
@@ -42,7 +42,7 @@ Found once generated (also from before installing, where the mod keeps a record)
 
 ## Search modes
 
-By default, positions rated *exact*, *high* or *medium* are handed out directly, while *low*, *very low* and *unknown* ones are only found where they already generated, so **no search ever generates chunks**. Server owners can change that per tier, including *confirming* predictions by generating the chunks they're decided in before pointing anyone there, and can let players choose for each search (`/locate structure <name> predict|confirm|generated`).
+By default, positions rated *exact*, *high* or *medium* are handed out directly, while *low*, *very low* and *unknown* ones are only found where they already generated, so **no search ever generates chunks**. Players can choose otherwise for each search (`/locate structure <name> predict|confirm|generated`, or the Structure Compass's mode button), including *confirming* predictions by generating the chunks they're decided in before pointing anyone there. Server owners can change the default per tier, and can limit the choice to operators or turn it off.
 
 ## Commands
 

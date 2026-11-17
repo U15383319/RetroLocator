@@ -5,6 +5,9 @@
 ### Added
 - Names for the structures of the Aurorian's May 2021 release (MC Eternal), which Retro Locator Almanac 1.1.0 finds under its own generator names
 
+### Changed
+- With Retro Locator Almanac 1.1.0, which lets players choose by default, the search mode button shows without editing its config
+
 ## [1.0.0]
 
 ### Added

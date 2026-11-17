@@ -103,7 +103,7 @@ For each tier a search does one of three things:
 
 The server sets one for each tier in `compat.searchByReliability`. By default exact, high and medium predictions are handed out, and low, very low and unknown ones are only found where they generated, so **by default no search generates anything**.
 
-With `compat.playerChoice` (off by default), players choose for each search:
+With `compat.playerChoice` (on by default), players choose for each search; until they do, searches go as the server is set up:
 
 | Mode | Behaviour |
 | --- | --- |
@@ -112,7 +112,7 @@ With `compat.playerChoice` (off by default), players choose for each search:
 | Confirm all (`confirm`) | every prediction is confirmed by generating first |
 | Generated only (`generated`) | only what already generated, for every tier, vanilla structures included |
 
-- Where to choose: the button at the top right of the Structure Compass's list (only shown to players who may choose; the compass remembers it), and `/locate structure <name> default|predict|confirm|generated`. Without `playerChoice`, that `/locate` argument is ignored, with a note.
+- Where to choose: the button at the top right of the Structure Compass's list (only shown to players who may choose; the compass remembers it), and `/locate structure <name> default|predict|confirm|generated`. With `playerChoice` off, that `/locate` argument is ignored, with a note. Server owners who don't want players to make searches generate chunks turn it off or set `choiceOperatorsOnly`.
 - `choiceOperatorsOnly` (off by default): only operators (permission level 2, like `/locate`) choose; other players search as the server is set up.
 - Confirming spends at most `confirmMaxSeconds` (20 by default) and `confirmMaxCandidates` predictions (64 by default) on one search; if none had the structure, the next prediction is handed out with a note saying how many generated empty. Generating takes at most `confirmMillisPerTick` per tick (20 ms by default, for all searches together, at least one chunk). These limits apply to every mode and players can't change them.
 - **What confirming costs**: those chunks generate into the world for good, with their structures, chests and mobs, just as if a player had flown there, and the server may lag briefly while it confirms. Details in [how it works](docs/how-it-works.md) (in Chinese).
@@ -140,7 +140,7 @@ With `compat.playerChoice` (off by default), players choose for each search:
   - `predictStructures`: predict from the seed (on by default, needs a restart)
   - `disabledPredictions`: structure ids never predicted, wildcards allowed (e.g. `iceandfire:*`); every search only finds them where they generated. Empty by default; for predictions that are wrong in a modpack (another mod changes the terrain they need), or structures players should find by exploring (needs a restart)
   - `predictionSearchRadius`: how far predicted structures are searched for, 4096 blocks by default
-  - `searchByReliability` (`exact` / `high` / `medium` / `low` / `very_low` / `unknown`, each `PREDICT` / `CONFIRM` / `GENERATED`) / `playerChoice` (off by default) / `choiceOperatorsOnly` (off by default) / `confirmMaxSeconds` (20 by default) / `confirmMaxCandidates` (64 by default) / `confirmMillisPerTick` (20 by default): see "Search modes" above
+  - `searchByReliability` (`exact` / `high` / `medium` / `low` / `very_low` / `unknown`, each `PREDICT` / `CONFIRM` / `GENERATED`) / `playerChoice` (on by default) / `choiceOperatorsOnly` (off by default) / `confirmMaxSeconds` (20 by default) / `confirmMaxCandidates` (64 by default) / `confirmMillisPerTick` (20 by default): see "Search modes" above
 
 > Forge only writes defaults for **missing** entries. Worlds that already have a config file need new default entries added to `disabledGenerators` by hand, or the entry deleted so it is written again.
 
