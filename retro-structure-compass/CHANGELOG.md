@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.1]
+
+### Added
+- Names for the structures of the Aurorian's May 2021 release (MC Eternal), which Retro Locator Almanac 1.1.0 finds under its own generator names
+
 ## [1.0.0]
 
 ### Added

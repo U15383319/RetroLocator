@@ -25,10 +25,10 @@ Inspired by Looter's Compass for 1.20.1, with a diamond in place of the echo sha
 
 ## Requirements
 
-- Nothing but Forge; Lootr optional
+- Nothing but Forge; Lootr optional (tested with Lootr 0.6.2)
 - Install on both client and server
 - Independent of Retro Locator Almanac and the other compasses
 
 ## License and source
 
-Released under the GNU LGPL 3.0. Source and issue tracker: *(GitHub link)*
+Released under the GNU LGPL 3.0. Source and issue tracker: https://github.com/U15383319/RetroLocator

@@ -101,6 +101,26 @@
 | | 7.0.1.2444 → E2 | 世界生成的类和 2445 逐字节相同，群系注册名、世界类型名 `BIOMESOP` 也相同 |
 | | 7.0.1.2441 → MC Eternal | 群系注册名、世界类型名、我们用到的类名都相同；世界生成的类只有 `BOPWorldSettings` 不同（保存设置时转小写改用了英文区域，和群系生成无关） |
 
+### 加载 Mixin 的方式
+
+本模组依赖 MixinBooter。这些包里各自用的 Mixin 加载模组（也从 `manifest.json` 读出）：
+
+| 整合包 | MixinBooter | FermiumBooter | MixinBootstrap | 其他 |
+| --- | --- | --- | --- | --- |
+| RLCraft | | | ✓ | Phosphor |
+| RLCraft Dregora | | ✓ | | Phosphor、Phosphor Crash Fix |
+| RAD | ✓ | | ✓ | Phosphor |
+| RotN | ✓ | ✓ | ✓ | |
+| MC Eternal | ✓ | | | Phosphor |
+| E2E | ✓ | | ✓ | |
+| DJ2 | ✓ | ✓ | | |
+| DDSS、E2、PO3 | | | | Phosphor |
+| ATM3、SevTech | | | | |
+
+- 已经有 MixinBooter 的包直接能用；什么都没有的包加上 MixinBooter 即可。
+- 只有 FermiumBooter 的（Dregora）：保留 FermiumBooter，用 [MixinBooter2FermiumBooter](https://www.curseforge.com/minecraft/mc-mods/mixinbooter2fermiumbooter) 代替 MixinBooter。看过它的源码：它实现了 MixinBooter 的 `IEarlyMixinLoader`（把早期 mixin 配置交给 FermiumBooter 加载），并内置 MixinExtras 0.5.0，本模组用到的正是这两样；还没在游戏里实测。
+- 只有 MixinBootstrap 的（RLCraft，通常还配 MixinCompat）：把它们换成 MixinBooter。代价是为旧版 Mixin 写的模组可能出问题，目前明确的是 Phosphor（光照）；有专门修它在新版 Mixin 下崩溃的 [Phosphor Crash Fix](https://www.curseforge.com/minecraft/mc-mods/phosphorcrashfix)，没和本模组一起测过。
+
 ### 怎么复查
 
 1. **拿到整合包的模组清单**：CurseForge 整合包压缩包里的 `manifest.json` 按项目 id 和文件 id 列出了每个模组的确切版本。不用下载整个包：用 HTTP 范围请求只读压缩包末尾的目录，再读其中的 `manifest.json`，一个包几十 KB 到几 MB。整合包和模组的文件列表（文件 id、文件名、大小）可以从 `https://api.cfwidget.com/<项目 id>` 查到，下载地址是 `https://mediafilez.forgecdn.net/files/<文件 id 除以 1000 的商>/<余数>/<文件名>`（余数不补零，文件名要做 URL 编码）。

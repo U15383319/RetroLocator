@@ -2,7 +2,7 @@
 
 **A compass that points to the nearest structure of your choice, modded structures included.**
 
-Right-click to open a list of every structure that can be found in your dimension, pick one, and the needle points to the nearest one. The finding is done by [Retro Locator Almanac](*(project link)*), so the compass knows everything `/locate` knows: vanilla's structures, and those of the Twilight Forest, Ice and Fire, Chocolate Quest Repoured, Advent of Ascension, Quark and many more mods, often in unexplored areas too.
+Right-click to open a list of every structure that can be found in your dimension, pick one, and the needle points to the nearest one. The finding is done by [Retro Locator Almanac](https://www.curseforge.com/minecraft/mc-mods/retro-locator-almanac), so the compass knows everything `/locate` knows: vanilla's structures, and those of the Twilight Forest, Ice and Fire, Chocolate Quest Repoured, Advent of Ascension, Quark and many more mods, often in unexplored areas too.
 
 ## Features
 
@@ -20,9 +20,9 @@ A compass surrounded by four mossy stone bricks (above, below, left and right).
 
 ## Requirements
 
-- [Retro Locator Almanac](*(project link)*) and MixinBooter
+- [Retro Locator Almanac](https://www.curseforge.com/minecraft/mc-mods/retro-locator-almanac) and MixinBooter (for packs with FermiumBooter or MixinBootstrap instead, see the Almanac's page)
 - Install on both client and server
 
 ## License and source
 
-Released under the GNU LGPL 3.0. Source and issue tracker: *(GitHub link)*
+Released under the GNU LGPL 3.0. Source and issue tracker: https://github.com/U15383319/RetroLocator

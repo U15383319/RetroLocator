@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.1.0]
+
+Support for the older mod versions popular modpacks ship (see `docs/modpacks.md` for which pack uses which version), each tested on its own.
+
+### Added
+- Ice and Fire 1.7.1 (RLCraft 2.9.3) is predicted: it was taken for the RLCraft edition, whose predictions then failed to register. Its own chain is replayed, the gorgon temple's roll judged by the biome at the chunk centre; siren islands, pixie villages, dragon caves and ice roosts rate high, fire roosts and myrmex hives medium
+- Ice and Fire: RLCraft Edition 2.0.9 (RLCraft Dregora) is predicted: it has no mausoleums, which made every Ice and Fire prediction fail to register, and rolls the wandering cyclops differently. With no "far from the last one" checks, most of its structures rate higher than in 2.2.9
+- Roguelike Dungeons – Fnar's Edition 2.4.4 (RLCraft, RAD, MC Eternal): spots from Forge's chunk random, under water too, and none where the mod's own settings have no kind of dungeon for the spot; rated high
+- Mowzie's Mobs 1.5.6 and Doomlike Dungeons 1.13.2 (Dungeons, Dragons and Space Shuttles), which failed to register: the older config layout, and the chamber reading the Barakoa's dimensions and the Frostmaw's chance, are replayed as written
+- The Aurorian's May 2021 release (MC Eternal): the same code under other names, predicted and recorded under its own generator names; the Structure Compass names them
+- Quark: RotN Edition's underground biomes (Rebirth of the Night, Divine Journey 2) keep their tier: their code was read and found to place them as r1.6-179 does
+
+### Changed
+- Versions read and found to decide the same way as the tested one, though their fingerprint differs, keep the rated tier too
+
 ## [1.0.0]
 
 ### Added
@@ -7,9 +22,9 @@
 - Modded structures are found three ways:
   - **MapGen structures** (vanilla-style, like the Twilight Forest's, the Aether's or Atum's): located by replaying how they generate, so also in unexplored areas, and more reliably than the mods' own search (the Aether's dungeons, AbyssalCraft's Dreadlands mineshafts and Omothol were never found or found wrongly before; vanilla's mineshafts too)
   - **Recorded as they generate**: template structures, IWorldGenerators, Forge terrain events and mod WorldGenerators are recorded with their real bounds, named after the class that placed them; decorations (trees, rocks, plants...) are told apart by size and density and ignored, with defaults for the mods tested
-  - **Predicted from the seed**, so also in unexplored areas, by replaying the mod's own placement rules: Ice and Fire (1.7.1, 1.9.1 and the RLCraft edition, 2.0.9 and 2.2.9), Tinkers' Construct islands, Quark's pirate ships, archaeologist houses, nether fossils and underground biomes, Mowzie's Mobs, Roguelike Dungeons (and Fnar's edition, both its older 2.4.4 placement and 2.4.6's), Electroblob's Wizardry, Doomlike Dungeons, the Aurorian's dungeons and Advent of Ascension's structures in all its dimensions
+  - **Predicted from the seed**, so also in unexplored areas, by replaying the mod's own placement rules: Ice and Fire (1.9.1 and the RLCraft edition), Tinkers' Construct islands, Quark's pirate ships, archaeologist houses, nether fossils and underground biomes, Mowzie's Mobs, Roguelike Dungeons (and Fnar's edition), Electroblob's Wizardry, Doomlike Dungeons, the Aurorian's dungeons and Advent of Ascension's structures in all its dimensions
 - Read from other mods' own records and plans, including what generated before Retro Locator Almanac was installed: Recurrent Complex, Lycanites Mobs dungeons, Electroblob's Wizardry, Battle Towers, Astral Sorcery, Chocolate Quest Repoured (also its planned dungeons) and pieces mods add to vanilla villages (e.g. `waystones:village_waystone`)
-- Every structure found from the seed has a reliability tier from testing: exact, high, medium, low, very low or unknown. Another version of a mod keeps the tier when the methods a prediction replays decide the same way (compared by a fingerprint of their logic, or read and found the same, as for Quark: RotN Edition's underground biomes), otherwise it shows as unknown
+- Every structure found from the seed has a reliability tier from testing: exact, high, medium, low, very low or unknown. Another version of a mod keeps the tier when the methods a prediction replays decide the same way (compared by a fingerprint of their logic), otherwise it shows as unknown
 - Search modes, by tier: hand the prediction out, confirm it by generating the chunks it is decided in (trying the next one if the structure isn't there), or only find what already generated (`compat.searchByReliability`). By default exact, high and medium predictions are handed out and the rest only found where they generated, so no search generates anything. With `compat.playerChoice`, players choose for each search
 - `/locate` marks results that are only predicted, with their reliability, in the player's language, and says when a search left a tier's predictions out
 - Predictions are checked against what really generated: once their area has generated while installed, ones that didn't appear are skipped and ones that did point at the real structure

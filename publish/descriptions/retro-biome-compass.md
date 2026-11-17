@@ -2,7 +2,7 @@
 
 **A compass that points to the nearest biome of your choice, modded biomes and unexplored areas included.**
 
-Right-click to open a list of the biomes your dimension can have, pick one, and the needle points to the nearest place with it. Biomes are worked out from the world seed by [Retro Locator Almanac](*(project link)*), so nothing needs to be explored or generated first.
+Right-click to open a list of the biomes your dimension can have, pick one, and the needle points to the nearest place with it. Biomes are worked out from the world seed by [Retro Locator Almanac](https://www.curseforge.com/minecraft/mc-mods/retro-locator-almanac), so nothing needs to be explored or generated first.
 
 ## Features
 
@@ -21,9 +21,9 @@ A compass in the middle, saplings in the corners and leaves on the sides (any ki
 
 ## Requirements
 
-- [Retro Locator Almanac](*(project link)*) and MixinBooter
+- [Retro Locator Almanac](https://www.curseforge.com/minecraft/mc-mods/retro-locator-almanac) and MixinBooter (for packs with FermiumBooter or MixinBootstrap instead, see the Almanac's page)
 - Install on both client and server
 
 ## License and source
 
-Released under the GNU LGPL 3.0. Source and issue tracker: *(GitHub link)*
+Released under the GNU LGPL 3.0. Source and issue tracker: https://github.com/U15383319/RetroLocator
