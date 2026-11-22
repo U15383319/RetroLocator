@@ -15,6 +15,10 @@ Right-click to open a list of every structure that can be found in your dimensio
 - **Translucent list**, so you keep an eye on the world while choosing
 - Its own textures, in the colours of its recipe
 
+## Configuration
+
+Client options in `config/retrostructurecompass.cfg`: `client.showHud` (the target and distance in the top-left corner), `client.hudSide` / `client.hudLineOffset` (which top corner they show in, and how many lines down) and `client.mapWaypoints` (the waypoint on the map).
+
 ## Recipe
 
 A compass surrounded by four mossy stone bricks (above, below, left and right).

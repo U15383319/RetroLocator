@@ -4,13 +4,13 @@
 
 ## What it does
 
-- **Finds modded structures with `/locate`**: Twilight Forest labyrinths, Ice and Fire dragon caves, Chocolate Quest castles, Advent of Ascension temples and many more. Vanilla structures keep working as before.
-- **Even where nobody has been yet.** For many mods it works the positions out from the world seed, by replaying the mod's own placement rules, so you can find a structure before its chunks exist.
+- **`/locate <structure>` finds modded structures**: Twilight Forest labyrinths, Ice and Fire dragon caves, Chocolate Quest castles, Advent of Ascension temples and many more. Vanilla structures keep working as before. `/locate structure <structure>` does the same and takes a search mode (see *Search modes*).
+- **Even where nobody has been yet.** For many mods it works the positions out from the world seed, by replaying the mod's own placement rules, so you can find a structure before its chunks exist. By default only predictions rated *exact*, *high* or *medium* are handed out; `/locate structure <structure> predict` hands out the less reliable ones too.
 - **Tells you how sure it is.** Every position worked out from the seed has a reliability tier from extensive testing: *exact*, *high*, *medium*, *low*, *very low* or *unknown*. Results that haven't generated yet are marked as such, in each player's own language.
-- **Can make sure before pointing you there**: optionally, a prediction is confirmed first by generating the chunks it's decided in, moving on to the next candidate if the structure isn't there. Off by default, so no search generates chunks unless a player chooses to confirm, or the server owner turns it on for some tiers (see *Search modes*).
-- **Records everything else as it generates**, so structures of mods without dedicated support can be found once they exist.
-- **`/locate biome <biome>`**: from the seed, modded biomes and dimensions included, unexplored areas too.
-- **`/locate poi`**: the nearest nether portal, spawner (by mob), unopened loot chest (by loot table; with Lootr, unopened by *you*), and with Future MC bee nests and beehives.
+- **Can make sure before pointing you there**: with `/locate structure <structure> confirm`, a prediction is confirmed first by generating the chunks it's decided in, moving on to the next candidate if the structure isn't there. No search generates chunks unless a player chooses to confirm, or the server owner turns it on for some tiers.
+- **Records everything else as it generates**, so structures of mods without dedicated support can be found once they exist. `/locate structure <structure> generated` only finds structures that already generated.
+- **`/locate biome <biome>`**: the nearest place with a biome, worked out from the seed: any mod's biomes, in the dimension you're in (modded ones too), unexplored areas included.
+- **`/locate poi <type>`**: the nearest nether portal, spawner (`spawner [mob]`), unopened loot chest (`loot_chest [loot table]`; with Lootr, unopened by *you*), and with Future MC bee nests and beehives.
 - **Server only**: clients don't need it (install it on the client for single player).
 
 ## Supported mods
@@ -38,7 +38,7 @@ These are the versions tested or checked, including the ones RLCraft, RLCraft Dr
 
 Found once generated (also from before installing, where the mod keeps a record): Recurrent Complex (its records read for 1.4.8.2, 1.4.8.4, 1.4.8.6, 1.4.8.7), Battle Towers, Astral Sorcery (its records read for 1.10.21, 1.10.25, 1.10.27), the Erebus, Vampirism, Thaumcraft, Defiled Lands, NetherEx, Lands of Icaria, the Betweenlands, Ruins and others.
 
-`/locate biome` works for any mod's biomes, worked out from the seed. For vanilla and these mods it also knows which dimension each biome belongs to, so lists only show the biomes your dimension can have, and it knows which registered biomes never generate or can't be located: Biomes O' Plenty, the Twilight Forest, the Betweenlands, Atum, the Aether, AbyssalCraft, BetterNether, BetterEnd Forge Backport, Thaumcraft, Traverse, NetherEx, the Erebus, Defiled Lands, Vampirism, the Midnight, Advent of Ascension, Tropicraft, Lands of Icaria, the Aurorian and Stygian End. Other mods' biomes are found too; they are just listed in every dimension.
+Biomes: `/locate biome` finds any mod's biomes, with no support needed for each mod.
 
 ## Search modes
 
@@ -56,6 +56,18 @@ By default, positions rated *exact*, *high* or *medium* are handed out directly,
 ```
 
 Names can be a full id (`twilightforest:landscape/druid_hut/druid_doubledeck`), any end of its path (`druid_doubledeck`), or a pattern with `*` (`druid_hut*`). Tab completion lists every structure id known in your dimension.
+
+## Configuration
+
+The main options in `config/retrolocater.cfg`:
+
+- `compat.searchbyreliability`: how searches treat each reliability tier by default: hand the position out, confirm it first, or only find what already generated
+- `compat.playerChoice` / `compat.choiceOperatorsOnly`: whether players choose a search mode for each search, and whether only operators may
+- `compat.disabledPredictions`: structures never worked out from the seed, only found once generated (wildcards allowed, e.g. `iceandfire:*`)
+- `general.disabledStructures`: structures never located or recorded
+- `worldgenerators.disabledGenerators`: generators not recorded as structures
+- `compat.predictionSearchRadius` / `biomes.searchRadius` / `poi.searchRadius`: how far searches reach, 4096, 6400 and 256 blocks by default
+- `compat.confirmMaxSeconds` / `compat.confirmMaxCandidates`: how long one search may confirm, and how many predictions it may try, 20 seconds and 64 by default
 
 ## Companion mods
 

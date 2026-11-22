@@ -15,6 +15,10 @@ Right-click to open a list of the biomes your dimension can have, pick one, and 
 - **Translucent list**, so you keep an eye on the world while choosing
 - Its own textures, in the colours of its recipe
 
+## Configuration
+
+Client options in `config/retrobiomecompass.cfg`: `client.showHud` (the target and distance in the top-left corner) and `client.hudSide` / `client.hudLineOffset` (which top corner they show in, and how many lines down).
+
 ## Recipe
 
 A compass in the middle, saplings in the corners and leaves on the sides (any kind). Like Nature's Compass, with leaves instead of logs, so both can be installed together.
