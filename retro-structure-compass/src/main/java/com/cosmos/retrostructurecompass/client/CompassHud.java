@@ -6,6 +6,9 @@ import com.cosmos.retrostructurecompass.item.CompassTarget;
 import com.cosmos.retrostructurecompass.item.ItemStructureCompass;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumHand;
@@ -13,10 +16,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * While a compass with a target is held: the structure's name, its coordinates and the distance to it, top left.
+ * While a compass with a target is held: the structure's name, its coordinates and the distance to it, in a top corner (top left by default).
  */
 public class CompassHud {
 
@@ -31,9 +35,28 @@ public class CompassHud {
             ItemStack stack = player.getHeldItem(hand);
             CompassTarget target = stack.getItem() instanceof ItemStructureCompass ? CompassTarget.read(stack) : null;
             if (target != null) {
-                addLines(event.getLeft(), target, player);
+                List<String> lines = new ArrayList<>();
+                addLines(lines, target, player);
+                draw(minecraft, lines);
                 return;
             }
+        }
+    }
+
+    /**
+     * Like the debug screen's text, a dark box behind each line, in the corner the config picks
+     */
+    private static void draw(Minecraft minecraft, List<String> lines) {
+        FontRenderer font = minecraft.fontRenderer;
+        boolean right = RetroStructureCompassConfig.client.hudSide == RetroStructureCompassConfig.HudSide.RIGHT;
+        int screenWidth = new ScaledResolution(minecraft).getScaledWidth();
+        int top = 2 + RetroStructureCompassConfig.client.hudLineOffset * font.FONT_HEIGHT;
+        for (String line : lines) {
+            int width = font.getStringWidth(line);
+            int x = right ? screenWidth - 2 - width : 2;
+            Gui.drawRect(x - 1, top - 1, x + width + 1, top + font.FONT_HEIGHT - 1, 0x90505050);
+            font.drawString(line, x, top, 0xE0E0E0);
+            top += font.FONT_HEIGHT;
         }
     }
 

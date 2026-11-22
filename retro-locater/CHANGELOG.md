@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.1]
+
+### Fixed
+- `/locate biome`'s messages for an unknown biome and for one not found within the radius are in the player's language, like the rest of `/locate`
+
 ## [1.1.0]
 
 Support for the older mod versions popular modpacks ship (see `docs/modpacks.md` for which pack uses which version), each tested on its own.

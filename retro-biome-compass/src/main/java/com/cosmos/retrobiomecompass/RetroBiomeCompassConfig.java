@@ -18,10 +18,21 @@ public class RetroBiomeCompassConfig {
     @Config.Comment("Client settings")
     public static final Client client = new Client();
 
+    public enum HudSide {
+        LEFT, RIGHT
+    }
+
     public static class Client {
 
-        @Config.Comment("Show the target biome and its distance in the top left corner while holding a compass")
+        @Config.Comment("Show the target biome, its coordinates and its distance while holding a compass, in a top corner (hudSide, hudLineOffset)")
         public boolean showHud = true;
+
+        @Config.Comment("Which top corner they show in: LEFT or RIGHT")
+        public HudSide hudSide = HudSide.LEFT;
+
+        @Config.Comment("How many lines down from the top they start, e.g. to show below a minimap in the same corner")
+        @Config.RangeInt(min = 0, max = 100)
+        public int hudLineOffset = 0;
 
         @Config.Comment("Sort the biome list by mod instead of by name; the list's sort button changes and saves it")
         public boolean sortByMod = false;

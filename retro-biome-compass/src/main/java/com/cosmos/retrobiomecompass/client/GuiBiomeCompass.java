@@ -54,6 +54,11 @@ public class GuiBiomeCompass extends GuiScreen {
     private int selected = -1;
 
     private GuiTextField search;
+    /**
+     * The second line of the row under the mouse, when it was too long to show whole
+     */
+    private String hoveredDetail;
+    private static final String ELLIPSIS = "...";
     private RowList list;
     private GuiButton locateButton;
     @Nullable
@@ -154,6 +159,7 @@ public class GuiBiomeCompass extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         // The world stays visible behind the list, dimmed like behind an inventory
         drawDefaultBackground();
+        hoveredDetail = null;
         list.drawScreen(mouseX, mouseY, partialTicks);
         drawCenteredString(fontRenderer, I18n.format(Tags.MOD_ID + ".gui.title"), width / 2, 8, 0xFFFFFF);
         search.drawTextBox();
@@ -165,6 +171,9 @@ public class GuiBiomeCompass extends GuiScreen {
             drawCenteredString(fontRenderer, I18n.format(Tags.MOD_ID + key), width / 2, height / 2 - 4, 0xA0A0A0);
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
+        if (hoveredDetail != null) {
+            drawHoveringText(fontRenderer.listFormattedStringToWidth(hoveredDetail, 200), mouseX, mouseY);
+        }
     }
 
     @Override
@@ -313,7 +322,15 @@ public class GuiBiomeCompass extends GuiScreen {
             if (!row.climate.isEmpty()) {
                 detail += "  " + row.climate;
             }
-            fontRenderer.drawString(fontRenderer.trimStringToWidth(detail, getListWidth() - 8), x + 2, y + 11, 0x909090);
+            int room = getListWidth() - 8;
+            if (fontRenderer.getStringWidth(detail) > room) {
+                // Cut short with an ellipsis; the whole line shows when hovered
+                if (mouseX >= x && mouseX < x + getListWidth() && mouseY >= y && mouseY < y + height && isMouseYWithinSlotBounds(mouseY)) {
+                    hoveredDetail = detail;
+                }
+                detail = fontRenderer.trimStringToWidth(detail, room - fontRenderer.getStringWidth(ELLIPSIS)) + ELLIPSIS;
+            }
+            fontRenderer.drawString(detail, x + 2, y + 11, 0x909090);
             if (mc.gameSettings.advancedItemTooltips) {
                 fontRenderer.drawString(row.id, x + 2, y + 21, 0x606060);
             }

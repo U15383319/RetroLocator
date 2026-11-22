@@ -169,17 +169,18 @@ public final class LocateCommand {
 
     private static void locateBiome(ICommandSender sender, String name) throws CommandException {
         World world = sender.getEntityWorld();
+        boolean chinese = isChinese(sender);
         if (!(world instanceof WorldServer)) {
-            throw new CommandException("This command only works on the server");
+            throw new CommandException(chinese ? "这个命令只能在服务器上用" : "This command only works on the server");
         }
         List<Biome> biomes = BiomeLocator.matchingBiomes(StructureQuery.parse(name));
         if (biomes.isEmpty()) {
-            throw new CommandException("Unknown biome: " + name);
+            throw new CommandException(chinese ? "没有叫 " + name + " 的生物群系" : "Unknown biome: " + name);
         }
         int radius = RetroLocaterConfig.biomes.searchRadius;
         BlockPos pos = BiomeLocator.locate((WorldServer) world, biomes, sender.getPosition(), radius);
         if (pos == null) {
-            throw new CommandException("Could not find " + name + " within " + radius + " blocks");
+            throw new CommandException(chinese ? "在 " + radius + " 格内没有找到 " + name : "Could not find " + name + " within " + radius + " blocks");
         }
         sender.sendMessage(located(name, pos));
     }
@@ -189,10 +190,10 @@ public final class LocateCommand {
      */
     private static void locatePoi(ICommandSender sender, String typeName, @Nullable String filter) throws CommandException {
         World world = sender.getEntityWorld();
-        if (!(world instanceof WorldServer)) {
-            throw new CommandException("This command only works on the server");
-        }
         boolean chinese = isChinese(sender);
+        if (!(world instanceof WorldServer)) {
+            throw new CommandException(chinese ? "这个命令只能在服务器上用" : "This command only works on the server");
+        }
         if (!RetroLocaterConfig.poi.enabled) {
             throw new CommandException(chinese ? "这个服务器没有开启 /locate poi" : "/locate poi is turned off on this server");
         }

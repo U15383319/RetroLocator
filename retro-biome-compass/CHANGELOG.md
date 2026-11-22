@@ -4,9 +4,9 @@
 
 ### Added
 - Biome Compass item: right-click to choose a biome, the needle points to the nearest place with it, found from the seed by Retro Locator Almanac's /locate biome, unexplored areas and modded biomes included, within its `biomes.searchRadius`
-- Biome list with search (by name, the biome's own English name, registry name or mod), sorting by name or mod (remembered in `client.sortByMod`), each row showing the biome's mod and climate; with advanced tooltips (F3+H) also its registry name
+- Biome list with search (by name, the biome's own English name, registry name or mod), sorting by name or mod (remembered in `client.sortByMod`), each row showing the biome's mod and climate (cut short with "..." when too long, whole when hovered); with advanced tooltips (F3+H) also its registry name
 - Each dimension lists the biomes Retro Locator Almanac places there: single-biome dimensions only theirs, vanilla's and popular mods' biomes only in their own dimension (the Twilight Forest lists only its own, the overworld lists Biomes O' Plenty's only in its world type); `biomeBlacklist` hides biomes from the list and the search
-- Target, coordinates and distance in the tooltip and in the top left corner while held (`client.showHud`)
+- Target, coordinates and distance in the tooltip and in the top left corner while held (`client.showHud`; `client.hudSide` and `client.hudLineOffset` move them to the top right or lower down)
 - Teleport button for players allowed to use /tp, to the selected biome (located first) or with none selected to the compass's target, landing on the surface or, without a sky, in the highest air pocket below the roof
 - Chinese names for vanilla biomes and the popular mods' biomes Retro Locator Almanac places in their dimensions, the mods' own translations where they have one (`biome.<registry name>` lang keys, which resource packs can add for other biomes); other biomes show their own name with missing spaces put back
 - Recipe after Nature's Compass, with leaves instead of logs so the two don't clash

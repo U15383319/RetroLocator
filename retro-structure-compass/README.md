@@ -17,7 +17,7 @@ A structure compass for Minecraft 1.12.2: choose a structure and the needle poin
    - the sort button switches between by name and by mod, and remembers it (in the client config `client.sortByMod`), also after a restart;
    - select a structure and press Locate (or double-click it, or press Enter).
 3. The server finds the nearest one, the hotbar says "Found ..., N blocks away", and the needle keeps pointing at it.
-4. While held, the target, its coordinates and the distance show in the top left corner (`client.showHud` turns it off). The tooltip shows the target and coordinates too.
+4. While held, the target, its coordinates and the distance show in the top left corner (`client.showHud` turns it off; `client.hudSide` moves them to the top right, `client.hudLineOffset` lower down, e.g. below a minimap in that corner). The tooltip shows the target and coordinates too.
    - On the map: the target of each compass in your inventory is also a waypoint, named after the structure, gold, or grey with "(predicted)" for a prediction. It isn't saved with your own waypoints, and goes once the compass has another target or leaves your inventory. `client.mapWaypoints` turns it off. Works with:
      - JourneyMap 5.x (5.5.4 to 5.7.1p3, the versions modpacks ship), on its minimap and full map; turning off other mods' waypoints in JourneyMap turns them off too
      - Xaero's Minimap 26.2.0 or later (the versions that take waypoints from other mods), on the minimap and on Xaero's World Map, without a height. Older versions get none

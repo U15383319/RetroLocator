@@ -19,7 +19,7 @@ A biome compass for Minecraft 1.12.2: choose a biome and the needle points to th
    - the sort button switches between by name and by mod, and remembers it (client config `client.sortByMod`);
    - select a biome and press Locate (or double-click it, or press Enter).
 3. The server finds the nearest place with that biome from the seed, the hotbar says "Found Plains, N blocks away", and the needle keeps pointing there.
-4. While held, the target biome, its coordinates and the distance show in the top left corner (client config `client.showHud` turns it off). The tooltip shows the target and coordinates too.
+4. While held, the target biome, its coordinates and the distance show in the top left corner (client config `client.showHud` turns it off; `client.hudSide` moves them to the top right, `client.hudLineOffset` lower down, e.g. below a minimap in that corner). The tooltip shows the target and coordinates too.
 5. Players allowed to use `/tp` (operators) get a Teleport button in the list: with a biome selected, it is located first (the compass then points at it) and you're teleported there; with none selected, to the compass's current target. You land on the surface (water counts) in dimensions with a sky, and in the highest air pocket below the bedrock roof in roofed ones like the nether.
 
 ### Finding
