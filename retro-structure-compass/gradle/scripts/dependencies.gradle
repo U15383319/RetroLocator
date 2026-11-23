@@ -102,6 +102,12 @@ dependencies {
         // Future MC 0.2.21 (bee nests and beehives for /locate poi) and the Forgelin-Continuous 2.4.20.0 it needs
         runtimeOnly rfg.deobf('maven.modrinth:future-mc:0.2.21')
         runtimeOnly rfg.deobf('maven.modrinth:forgelin-continuous:2.4.20.0')
+        // Backports with structures: Deeper Depths 1.1.2a (trial chambers), Raids Backport 1.1.5b (pillager outposts),
+        // Oceanic Expanse 1.2.3 (shipwrecks), and the Atlas Lib 1.1.12 the first two need
+        runtimeOnly rfg.deobf('curse.maven:atlas-lib-463826:9619241')
+        runtimeOnly rfg.deobf('curse.maven:deeper-depths-1101129:8962580')
+        runtimeOnly rfg.deobf('curse.maven:raids-backport-977633:7890943')
+        runtimeOnly rfg.deobf('curse.maven:oceanic-expanse-840576:9534566')
     }
 
     if (propertyBool('use_dev_test_mods')) {

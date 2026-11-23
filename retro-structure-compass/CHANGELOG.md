@@ -3,6 +3,7 @@
 ## [1.2.0]
 
 ### Added
+- Names for Deeper Depths' trial chambers, Raids Backport's pillager outposts and Oceanic Expanse's shipwrecks
 - `client.hudSide` and `client.hudLineOffset`: show the target and distance in the top right corner instead, or lower down, e.g. below a minimap in that corner
 
 ### Changed

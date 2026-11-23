@@ -5,6 +5,7 @@ import com.cosmos.retrolocater.compat.AstralSorceryCompat;
 import com.cosmos.retrolocater.compat.BattleTowersCompat;
 import com.cosmos.retrolocater.compat.ChocolateQuestCompat;
 import com.cosmos.retrolocater.compat.LycanitesDungeonCompat;
+import com.cosmos.retrolocater.compat.RaidsOutpostCompat;
 import com.cosmos.retrolocater.compat.RecurrentComplexCompat;
 import com.cosmos.retrolocater.compat.VillageComponentSource;
 import com.cosmos.retrolocater.compat.WizardryCompat;
@@ -16,11 +17,14 @@ import com.cosmos.retrolocater.compat.prediction.IceAndFirePrediction;
 import com.cosmos.retrolocater.compat.prediction.IceAndFireRLCraftPrediction;
 import com.cosmos.retrolocater.compat.prediction.KnownStructures;
 import com.cosmos.retrolocater.compat.prediction.MowziesMobsPrediction;
+import com.cosmos.retrolocater.compat.prediction.PillagerOutpostPrediction;
 import com.cosmos.retrolocater.compat.prediction.PredictionConfirmer;
 import com.cosmos.retrolocater.compat.prediction.Predictions;
 import com.cosmos.retrolocater.compat.prediction.QuarkPrediction;
 import com.cosmos.retrolocater.compat.prediction.RoguelikeDungeonPrediction;
 import com.cosmos.retrolocater.compat.prediction.RoguelikeFnarPrediction;
+import com.cosmos.retrolocater.compat.prediction.ShipwreckPrediction;
+import com.cosmos.retrolocater.compat.prediction.TrialChamberPrediction;
 import com.cosmos.retrolocater.compat.prediction.TinkersIslandPrediction;
 import com.cosmos.retrolocater.compat.prediction.WizardryPrediction;
 import com.cosmos.retrolocater.locate.MapGenReplay;
@@ -58,6 +62,7 @@ public class RetroLocater {
         LycanitesDungeonCompat.init();
         WizardryCompat.init();
         BattleTowersCompat.init();
+        RaidsOutpostCompat.init();
         AstralSorceryCompat.init();
         VillageComponentSource.init();
         ChocolateQuestCompat.init();
@@ -92,6 +97,15 @@ public class RetroLocater {
             }
             if (Loader.isModLoaded("aoa3")) {
                 AoAStructurePrediction.register();
+            }
+            if (Loader.isModLoaded("deeperdepths")) {
+                TrialChamberPrediction.register();
+            }
+            if (Loader.isModLoaded("raids")) {
+                PillagerOutpostPrediction.register();
+            }
+            if (Loader.isModLoaded("oe")) {
+                ShipwreckPrediction.register();
             }
             if (Loader.isModLoaded("roguelike")) {
                 if (RoguelikeFnarPrediction.isPresent()) {

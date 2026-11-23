@@ -36,6 +36,9 @@ public final class KnownStructures {
                     // The same generators in the May 2021 release (MC Eternal)
                     "TAWorldGenerator_Ruins", "TAWorldGenerator_Graveyard", "TAWorldGenerator_MoonTemple", "TAWorldGenerator_UmbraTower",
                     "TAWorldGenerator_DarkstoneDungeon", "TAWorldGenerator_Runestone_Tower"},
+            {"deeperdepths", "WorldGenTrialChambers"},
+            {"raids", "WorldGenOutpost"},
+            {"oe", "GeneratorShipwreck"},
     };
 
     private KnownStructures() {

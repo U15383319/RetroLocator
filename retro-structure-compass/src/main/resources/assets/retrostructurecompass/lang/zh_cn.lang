@@ -356,6 +356,9 @@ structure.ebwizardry:WorldGenUndergroundLibraryRuins=地下图书馆遗迹
 
 # Battle Towers
 structure.battletowers:battle_tower=战斗塔
+structure.deeperdepths:WorldGenTrialChambers=试炼密室
+structure.oe:GeneratorShipwreck=沉船
+structure.raids:WorldGenOutpost=掠夺者前哨站
 
 # Astral Sorcery
 structure.astralsorcery:ancient_shrine=远古神殿

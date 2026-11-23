@@ -24,6 +24,7 @@ Found in unexplored areas too:
   - Chocolate Quest Repoured: 2.6.15B, 2.8.0B
   - Doomlike Dungeons: 1.13.2, 1.14.10, 1.14.12, 1.14.16, 1.14.17
   - the Aurorian's dungeons: 1.2 and the May 2021 release
+  - Deeper Depths trial chambers: 1.1.2a
 - **Predicted**:
   - Ice and Fire: 1.7.1, 1.9.1
   - Ice and Fire: RLCraft Edition: 2.0.9, 2.2.9
@@ -33,6 +34,8 @@ Found in unexplored areas too:
   - Roguelike Dungeons: 1.8.0; Fnar's Edition: 2.4.4, 2.4.6
   - Electroblob's Wizardry: 4.3.11, 4.3.15, 4.3.19
   - Advent of Ascension, in all its dimensions: 3.3.6
+  - Raids Backport pillager outposts: 1.1.5b (also read from its own records)
+  - Oceanic Expanse shipwrecks: 1.2.3
 
 These are the versions tested or checked, including the ones RLCraft, RLCraft Dregora, Roguelike Adventures and Dungeons, MC Eternal, SevTech: Ages, Dungeons, Dragons and Space Shuttles, Rebirth of the Night, Divine Journey 2, Enigmatica 2 and 2: Expert, All the Mods 3 and Project Ozone 3 ship. Other versions are still predicted; if one decides differently from the tested version, its results show reliability *unknown*.
 

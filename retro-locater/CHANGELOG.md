@@ -1,6 +1,12 @@
 # Changelog
 
-## [1.1.1]
+## [1.2.0]
+
+### Added
+- Deeper Depths 1.1.2a: trial chambers are predicted exactly (a grid from the seed, kept outside oceans), asking the mod's own placement check
+- Raids Backport 1.1.5b: pillager outposts are predicted (high, depends on how the area is explored: a village counts only while it hasn't generated, so an outpost can only come where none was predicted, never be missing where one was), and read from the list of outposts the mod keeps, which covers outposts from before installing (`compat.raidsOutposts`)
+- Oceanic Expanse 1.2.3: shipwrecks are predicted (high), replaying its roll with Forge's random for each ocean chunk
+- Deeper Depths' geodes and Oceanic Expanse's icebergs, coquina outcrops and shipwreck templates are not recorded by default (`worldGenerators.disabledGenerators`)
 
 ### Fixed
 - `/locate biome`'s messages for an unknown biome and for one not found within the radius are in the player's language, like the rest of `/locate`

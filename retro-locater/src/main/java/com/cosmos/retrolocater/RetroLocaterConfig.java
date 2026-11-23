@@ -85,8 +85,9 @@ public class RetroLocaterConfig {
                 "Thaumcraft's trees, Erebus trees, mushrooms, logs, rocks, lakes, amber and gems, the Midnight's ores and its tree and mushroom",
                 "templates, the Aurorian's willows (and its ruin templates, recorded by their generator already), BetterEnd's terrain features,",
                 "Advent of Ascension's trees, plants, candy, crystals, corals, rocks and wreckage (and the further pieces of its structures",
-                "built in parts), Lands of Icaria's pillars,",
-                "and NetherEx's biome features (its shrines and villages are recorded by their templates, its arches and mushrooms not)."})
+                "built in parts), Lands of Icaria's pillars, NetherEx's biome features (its shrines and villages are recorded by their templates,",
+                "its arches and mushrooms not), Deeper Depths' geodes, and Oceanic Expanse's icebergs and coquina outcrops (and its shipwreck",
+                "templates, recorded by their generator already)."})
         public String[] disabledGenerators = {"quark:SpeleothemGenerator", "iceandfire:WorldGenRoostBoulder", "aether_legacy:AetherGenClouds",
                 "atum:WorldGenDeadwood", "atum:WorldGenSpring", "thebetweenlands:WorldGenWeedwoodTree", "thebetweenlands:WorldGenRottenWeedwoodTree",
                 "thebetweenlands:WorldGenHearthgroveTree", "thebetweenlands:WorldGenNibbletwigTree", "thebetweenlands:WorldGenSapTree",
@@ -113,7 +114,9 @@ public class RetroLocaterConfig {
                 // Further pieces of structures built in parts: the first piece stands for the whole
                 "aoa3:*Pt2", "aoa3:*Pt3", "aoa3:*Pt4", "aoa3:*Pt5", "aoa3:*Pt6", "aoa3:*Pt7", "aoa3:*Pt8",
                 "landsoficaria:pillar/*",
-                "netherex:BiomeTraitGenerationHandler", "netherex:soul_sandstone_arch/*", "netherex:spoul_shroom/*"};
+                "netherex:BiomeTraitGenerationHandler", "netherex:soul_sandstone_arch/*", "netherex:spoul_shroom/*",
+                "deeperdepths:WorldGenGeodes", "deeperdepths:geode/*",
+                "oe:GeneratorFrozenOcean", "oe:GeneratorCoquinaOutcrop", "oe:coquina_outcrop*", "oe:shipwreck_*"};
 
         @Config.Comment({"Generators whose every non-air block counts, including terrain-like blocks (dirt, grass, leaves...) that are normally ignored.",
                 "For structures made of natural blocks, e.g. \"tconstruct:SlimeIslandGenerator\". Same id/class/wildcard format as disabledGenerators."})
@@ -172,6 +175,11 @@ public class RetroLocaterConfig {
                 "Retro Locator Almanac was installed. Where towers go depends on the order chunks generate in, so new ones can't be predicted."})
         @Config.RequiresMcRestart
         public boolean battleTowers = true;
+
+        @Config.Comment({"Locate Raids Backport's pillager outposts (raids:WorldGenOutpost) from the list the mod keeps as well, including outposts",
+                "generated before Retro Locator Almanac was installed."})
+        @Config.RequiresMcRestart
+        public boolean raidsOutposts = true;
 
         @Config.Comment({"Locate Astral Sorcery shrines and ruins by kind, from the list Astral Sorcery keeps, including ones generated before",
                 "Retro Locator Almanac was installed. Where they go depends on the order chunks generate in, so new ones can't be predicted."})

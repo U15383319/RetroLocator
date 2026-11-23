@@ -356,6 +356,9 @@ structure.ebwizardry:WorldGenUndergroundLibraryRuins=Underground Library Ruins
 
 # Battle Towers
 structure.battletowers:battle_tower=Battle Tower
+structure.deeperdepths:WorldGenTrialChambers=Trial Chambers
+structure.oe:GeneratorShipwreck=Shipwreck
+structure.raids:WorldGenOutpost=Pillager Outpost
 
 # Astral Sorcery
 structure.astralsorcery:ancient_shrine=Ancient Shrine

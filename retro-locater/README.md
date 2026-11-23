@@ -75,6 +75,9 @@ Any mod's structures can usually be found once they have generated: this mod rec
 | Roguelike Dungeons (original and Fnar's edition) | dungeons | ✅ predicted |
 | Doomlike Dungeons | dungeons | ✅ exact (terrain plays no part) |
 | The Aurorian | Moon Temple, Runestone Dungeon, Darkstone Dungeon | ✅ exact (on a fixed grid) |
+| Deeper Depths | trial chambers | ✅ exact (on a grid from the seed) |
+| Raids Backport | pillager outposts | ✅ predicted, high (also read from the outposts it keeps, including ones from before this mod was installed) |
+| Oceanic Expanse | shipwrecks | ✅ predicted, high |
 | Advent of Ascension | each dimension's dungeons, temples, rune shrines, towers, lotto huts, villages; the overworld and nether rune shrines, Amphibiyte coves, ruined teleporter frames, Nethengeic pits | ✅ predicted (mostly high, medium or low where terrain decides) |
 | Electroblob's Wizardry | wizard towers, obelisks, shrines, library ruins; underground library ruins | ✅ predicted; the latter very low |
 | Recurrent Complex | all its structures, by name | ❌ generated ones (also from before this mod was installed) |
@@ -90,7 +93,7 @@ Every structure found from the seed has a reliability tier (test data in [reliab
 
 | Tier | Meaning |
 | --- | --- |
-| Exact | The position follows from the seed and config alone, the structure is always there: vanilla's structures, MapGen structures found by replaying them, village pieces, dungeons a mod plans ahead, the Aurorian's and Doomlike's dungeons |
+| Exact | The position follows from the seed and config alone, the structure is always there: vanilla's structures, MapGen structures found by replaying them, village pieces, dungeons a mod plans ahead, the Aurorian's and Doomlike's dungeons, Deeper Depths' trial chambers |
 | High / medium / low | How often a predicted position really had the structure in testing: four in five or more / two to four in five / one to two in five |
 | Very low | Fewer than one in five: the structure needs terrain that is rarely there (a cave, lava below...), so nearly every prediction is empty |
 | Unknown | Not tested enough, or a version of the mod that decides differently from the tested one |
@@ -136,7 +139,7 @@ With `compat.playerChoice` (on by default), players choose for each search; unti
 - `compat`
   - `recurrentComplex` (on by default, needs a restart)
   - `recurrentComplexDecorations` (off by default): also list Recurrent Complex "structures" that only generate as trees, mushrooms and other decoration
-  - `lycanitesMobs` / `wizardry` / `battleTowers` / `astralSorcery` / `villagePieces` / `chocolateQuest`: read these mods' own records and plans, see [support for each mod](docs/compatibility.md) (all on by default, need a restart)
+  - `lycanitesMobs` / `wizardry` / `battleTowers` / `astralSorcery` / `villagePieces` / `chocolateQuest` / `raidsOutposts`: read these mods' own records and plans, see [support for each mod](docs/compatibility.md) (all on by default, need a restart)
   - `predictStructures`: predict from the seed (on by default, needs a restart)
   - `disabledPredictions`: structure ids never predicted, wildcards allowed (e.g. `iceandfire:*`); every search only finds them where they generated. Empty by default; for predictions that are wrong in a modpack (another mod changes the terrain they need), or structures players should find by exploring (needs a restart)
   - `predictionSearchRadius`: how far predicted structures are searched for, 4096 blocks by default
