@@ -4,6 +4,7 @@ import com.cosmos.retrolocater.api.Reliability;
 import com.cosmos.retrolocater.util.ChunkCache;
 import net.minecraft.entity.passive.EntitySheep;
 import net.minecraft.init.Biomes;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
@@ -84,6 +85,11 @@ public final class IceAndFirePrediction {
             "com.github.alexthe666.iceandfire.event.WorldGenEvents#isDimensionBlacklisted",
             "com.github.alexthe666.iceandfire.event.WorldGenEvents#isFarEnoughFromSpawn"
     };
+    /**
+     * Ice and Fire: RotN Edition 1.9.1-1.2.1, which Rebirth of the Night ships: read and found to decide as 1.9.1 does
+     * but for the pixie village's biomes, which come from its config list (see PixieBiomes), replayed here
+     */
+    private static final String ROTN_1_2_1_LOGIC = "079f24a93f6970cb";
 
     private static final String MOD_ID = "iceandfire";
     private static final String TESTED_VERSION = "1.9.1";
@@ -116,7 +122,7 @@ public final class IceAndFirePrediction {
             IceAndFirePrediction prediction = new IceAndFirePrediction();
             for (Kind kind : KINDS) {
                 Predictions.Builder builder = Predictions.define(kind.id).matchDistance(kind.matchDistance).reliability(kind.reliability)
-                        .testedWith(MOD_ID, TESTED_VERSION).logic(TESTED_LOGIC, TESTED_METHODS).possibleIn(world -> prediction.canGenerateIn(world, kind));
+                        .testedWith(MOD_ID, TESTED_VERSION).logic(TESTED_LOGIC, TESTED_METHODS).sameLogicAs(ROTN_1_2_1_LOGIC).possibleIn(world -> prediction.canGenerateIn(world, kind));
                 if (kind.dependsOnExploration) {
                     builder.dependsOnExploration();
                 }
@@ -376,6 +382,41 @@ public final class IceAndFirePrediction {
     /**
      * The biome conditions of a structure
      */
+    /**
+     * The RotN edition's list of biomes for pixie villages, null in versions without one
+     */
+    private static volatile PixieBiomes pixieBiomes;
+
+    /**
+     * The RotN edition replaces 1.9.1's spooky or magical forests with a config list of biome names, a whitelist or
+     * a blacklist (by default a whitelist of roofed forests and Biomes O' Plenty's ominous woods and mystic grove),
+     * as IceAndFireCoreUtils#blackOrWhitelistCheck reads it
+     */
+    private static final class PixieBiomes {
+
+        final ResourceLocation[] names;
+        final boolean whitelist;
+
+        PixieBiomes(String[] names, boolean whitelist) {
+            this.names = new ResourceLocation[names == null ? 0 : names.length];
+            for (int i = 0; i < this.names.length; i++) {
+                this.names[i] = new ResourceLocation(names[i]);
+            }
+            this.whitelist = whitelist;
+        }
+
+        boolean allows(Biome biome) {
+            ResourceLocation name = biome.getRegistryName();
+            for (ResourceLocation listed : names) {
+                if (listed.equals(name)) {
+                    return whitelist;
+                }
+            }
+            return !whitelist;
+        }
+
+    }
+
     private static boolean biomeAllows(Kind kind, Biome biome) {
         switch (kind) {
             case GORGON_TEMPLE:
@@ -384,7 +425,7 @@ public final class IceAndFirePrediction {
             case SIREN_ISLAND:
                 return has(biome, Type.OCEAN) && !has(biome, Type.COLD);
             case PIXIE_VILLAGE:
-                return has(biome, Type.FOREST) && (has(biome, Type.SPOOKY) || has(biome, Type.MAGICAL));
+                return pixieBiomes != null ? pixieBiomes.allows(biome) : has(biome, Type.FOREST) && (has(biome, Type.SPOOKY) || has(biome, Type.MAGICAL));
             case FIRE_DRAGON_ROOST:
                 return isWarm(biome) && biome != Biomes.ICE_PLAINS;
             case ICE_DRAGON_ROOST:
@@ -534,6 +575,8 @@ public final class IceAndFirePrediction {
             mausoleumChance = c.integer("generateMausoleumChance");
             hydraCaves = c.bool("generateHydraCaves");
             hydraChance = c.integer("generateHydraChance");
+            pixieBiomes = c.has("pixieVillageBiomeBlacklist")
+                    ? new PixieBiomes(c.strings("pixieVillageBiomeBlacklist"), c.bool("pixieVillageBiomeBlacklistIsWhitelist")) : null;
         }
 
         /**

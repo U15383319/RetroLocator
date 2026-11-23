@@ -108,6 +108,8 @@ RLCraft 正式版（2.9.3）用的是旧版冰与火 1.7.1 和 Fnar 版 Roguelik
 
 ### 冰与火 RotN 版
 
+**1.9.1-1.2.1**（Rebirth of the Night 3.3.4 用的版本）还是 1.9.1 的生成器，只把小精灵村的群系条件换成了配置里的群系名单（默认白名单：`minecraft:roofed_forest`、`biomesoplenty:ominous_woods`、`biomesoplenty:mystic_grove`）。这个条件在掷骰之前，会影响后面结构的随机数，所以 1.9.1 的预测检测到这份配置时就照它判断，其余不变，指纹也记成“读代码确认相同”（见 reliability.md）。
+
 **Ice and Fire: RotN Edition 2.1.0**（Rebirth of the Night 那一支的冰与火，2.0.0 一直是 alpha）把生成器 `WorldGenEvents` 在 RLCraft 分支的基础上又改写了一遍：加了墓园、恐惧遗迹（恐惧之地维度）、龙巢的地形挑选、避开村庄等，生成方法约 2800 行字节码，还有“离上一个同类够远”这类取决于探索顺序的检查。它和任何一个已预测的版本都不同，所以**不预测**，用有没有 `StructureLocatorData` 这个类认出它，原版 1.9.1 的预测不会套用到它身上。
 
 - 已生成的照常记录，id 和 1.9.1 相同（生成器类名：`iceandfire:WorldGenFireDragonCave`、`WorldGenFireDragonRoosts`、`MapGenPixieVillage`……），另有 `iceandfire:WorldGenLightningDragonRoosts`、墓园模板 `iceandfire:graveyard`、恐惧遗迹 `iceandfire:WorldGenDreadRuin`。
@@ -116,7 +118,7 @@ RLCraft 正式版（2.9.3）用的是旧版冰与火 1.7.1 和 Fnar 版 Roguelik
 
 ### 没做的
 
-冰与火雪村（它用一个**没有种子**的随机数决定生不生成，每次都不一样）；Quark 的变种地牢（替换原版地牢，原版地牢要在地下找空腔）；Ruins（按地表形状和附近已有遗迹选址）；Battle Towers、Astral Sorcery（选址取决于探索顺序，只读它们自己的记录，见上文）；Recurrent Complex（已经有它自己的生成记录，见上文）；暮色森林的结构走原版 MapGen 体系，本来就能预测。
+冰与火雪村（它用一个**没有种子**的随机数决定生不生成，每次都不一样）；冰与火 RotN 版 2.1.0 的预测（生成器重写得很多，工作量和适配 RLCraft 版相当，目前没有整合包用它，等有整合包用时再做；已生成的照常能找到）；Quark 的变种地牢（替换原版地牢，原版地牢要在地下找空腔）；Ruins（按地表形状和附近已有遗迹选址）；Battle Towers、Astral Sorcery（选址取决于探索顺序，只读它们自己的记录，见上文）；Recurrent Complex（已经有它自己的生成记录，见上文）；暮色森林的结构走原版 MapGen 体系，本来就能预测。
 
 群系模组里：Aurorian 的本影塔（用一个不随种子的随机数掷概率，还要求地面平坦）；Vampirism 的吸血鬼地牢（和原版地牢一样在地下找空腔）和猎人营地（要平地）；Erebus 的各种地牢（放在群系装饰的最后，前面池塘、湖泊、琥珀等用掉多少随机数取决于地形，轮到地牢时已经算不出来）。
 

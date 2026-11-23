@@ -46,6 +46,22 @@ final class Reflect {
         return (int[]) field(name).get(instance);
     }
 
+    String[] strings(String name) throws ReflectiveOperationException {
+        return (String[]) field(name).get(instance);
+    }
+
+    /**
+     * Whether there is such a field, for settings only some versions have
+     */
+    boolean has(String name) {
+        try {
+            field(name);
+            return true;
+        } catch (NoSuchFieldException e) {
+            return false;
+        }
+    }
+
     double real(String name) throws ReflectiveOperationException {
         return field(name).getDouble(instance);
     }

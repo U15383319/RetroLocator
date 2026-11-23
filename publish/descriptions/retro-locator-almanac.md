@@ -26,7 +26,7 @@ Found in unexplored areas too:
   - the Aurorian's dungeons: 1.2 and the May 2021 release
   - Deeper Depths trial chambers: 1.1.2a
 - **Predicted**:
-  - Ice and Fire: 1.7.1, 1.9.1
+  - Ice and Fire: 1.7.1, 1.9.1; Ice and Fire: RotN Edition: 1.9.1-1.2.1
   - Ice and Fire: RLCraft Edition: 2.0.9, 2.2.9
   - Quark: r1.6-179 (and r1.5-158, all but archaeologist houses); Quark: RotN Edition r1.6-190, r1.6-191
   - Mowzie's Mobs: 1.5.6, 1.5.8

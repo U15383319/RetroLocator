@@ -39,6 +39,8 @@
 | --- | --- | --- |
 | 冰与火 | 1.9.1 → RAD、DDSS、MC Eternal、E2E | 实测版本 |
 | | 1.7.1 → RLCraft | 单独适配（`IceAndFireLegacyPrediction`） |
+| 冰与火 RotN 版 | 1.9.1-1.2.1 → RotN | 读代码确认：除小精灵村的群系改成配置名单外和 1.9.1 相同，预测照它的名单判断，沿用 1.9.1 的档位（之前整理时漏了这一项：它在 CurseForge 上是另一个项目） |
+| | 2.1.0 → 这些包都没用 | 生成器重写，不预测，只找已生成的（见 compatibility.md） |
 | 冰与火 RLCraft 版 | 2.2.9 → 这些包都没用 | 实测版本 |
 | | 2.0.9 → Dregora | 单独适配（没有陵墓，游荡独眼巨人的掷骰不同），各结构单独定档 |
 | Quark | r1.6-179 → RLCraft、Dregora、RAD、DDSS、MC Eternal、PO3、ATM3、E2、E2E | 实测版本 |
