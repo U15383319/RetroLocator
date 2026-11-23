@@ -729,6 +729,22 @@ structure.theaurorian:TAWorldGenerator_DarkstoneDungeon=暗石地牢
 structure.landsoficaria:WorldGenVillage=伊卡里亚村庄
 structure.landsoficaria:WorldGenRuins=遗迹
 structure.landsoficaria:temple=神殿
+# Into The Maelstrom
+structure.mm:Azure_Mineshaft=蔚蓝矿井
+structure.mm:Golden_Ruins=黄金遗迹
+structure.mm:Maelstrom_Fortress=漩涡要塞
+structure.mm:Maelstrom_Stronghold=漩涡据点
+structure.mm:Cliff_Hole_Temple=悬崖洞穴神殿
+
+# TofuCraftReload
+structure.tofucraft:TofuCastle=豆腐城堡
+structure.tofucraft:TofuMineshaft=豆腐矿井
+structure.tofucraft:TofuVillage=豆腐村庄
+structure.tofucraft:WorldGenTofuBuilding=豆腐建筑
+
+# Fish's Undead Rising
+structure.mod_lavacow:WorldGenCemeterySmall=小墓地
+structure.mod_lavacow:desert_tomb=沙漠墓穴
 retrostructurecompass.gui.mode.generated=只找已生成的
 retrostructurecompass.gui.mode.generated.desc=只找已经生成的结构，不用任何预测位置，也不生成区块
 retrostructurecompass.message.found_unexplored=找到了%s，距离 %s 格，那里还没生成

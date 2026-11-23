@@ -8,7 +8,9 @@
 - Oceanic Expanse 1.2.3: shipwrecks are predicted (high), replaying its roll with Forge's random for each ocean chunk
 - Ice and Fire: RotN Edition 1.9.1-1.2.1 (Rebirth of the Night) keeps 1.9.1's tiers: read and found to place structures as 1.9.1 does but for pixie villages, whose biomes come from its config list, now followed
 - Ice and Fire: RotN Edition 2.1.0 is recognised: its rewritten generator matches none of the predicted versions, so it is no longer mistaken for 1.9.1 and its structures are found once generated. Its dragon roosts, built through its own overload of `generate`, are recorded too, and with its structure locator on, the structures it keeps are read as well, including ones from before installing (`compat.iceAndFireRotN`)
-- Deeper Depths' geodes and Oceanic Expanse's icebergs, coquina outcrops and shipwreck templates are not recorded by default (`worldGenerators.disabledGenerators`)
+- Fish's Undead Rising 1.6.2: desert tombs are predicted (high); 1.3.2 to 1.4.2 (Rebirth of the Night, MC Eternal, Dregora) were read and found to place them alike. Small cemeteries are predicted (medium) where they are built, in 1.3.2 to 1.4.2: later versions check the wrong block before building and never build them
+- Into The Maelstrom 0.4.4 and TofuCraftReload 0.1.0.9: tested; their fortresses, strongholds, mineshafts, ruins, temples, castles and villages are found in unexplored areas, like other vanilla-style structures
+- Deeper Depths' geodes and Oceanic Expanse's icebergs, coquina outcrops and shipwreck templates, Into The Maelstrom's ore veins, bare cliff ledges and Crimson Kingdom tiles, and Fish's Undead Rising's generator as a whole (its desert tombs are recorded by their template) are not recorded by default (`worldGenerators.disabledGenerators`)
 
 ### Fixed
 - `/locate biome`'s messages for an unknown biome and for one not found within the radius are in the player's language, like the rest of `/locate`

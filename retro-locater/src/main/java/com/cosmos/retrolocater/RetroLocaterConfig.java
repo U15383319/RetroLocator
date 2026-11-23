@@ -86,8 +86,10 @@ public class RetroLocaterConfig {
                 "templates, the Aurorian's willows (and its ruin templates, recorded by their generator already), BetterEnd's terrain features,",
                 "Advent of Ascension's trees, plants, candy, crystals, corals, rocks and wreckage (and the further pieces of its structures",
                 "built in parts), Lands of Icaria's pillars, NetherEx's biome features (its shrines and villages are recorded by their templates,",
-                "its arches and mushrooms not), Deeper Depths' geodes, and Oceanic Expanse's icebergs and coquina outcrops (and its shipwreck",
-                "templates, recorded by their generator already)."})
+                "its arches and mushrooms not), Deeper Depths' geodes, Oceanic Expanse's icebergs and coquina outcrops (and its shipwreck",
+                "templates, recorded by their generator already), and Into The Maelstrom's ore veins, bare cliff ledges and the Crimson Kingdom",
+                "(a whole dimension built from tiles) (and its generators, as its structures are recorded by their templates), and Fish's Undead",
+                "Rising's structure generator (its desert tombs are recorded by their template)."})
         public String[] disabledGenerators = {"quark:SpeleothemGenerator", "iceandfire:WorldGenRoostBoulder", "aether_legacy:AetherGenClouds",
                 "atum:WorldGenDeadwood", "atum:WorldGenSpring", "thebetweenlands:WorldGenWeedwoodTree", "thebetweenlands:WorldGenRottenWeedwoodTree",
                 "thebetweenlands:WorldGenHearthgroveTree", "thebetweenlands:WorldGenNibbletwigTree", "thebetweenlands:WorldGenSapTree",
@@ -116,7 +118,10 @@ public class RetroLocaterConfig {
                 "landsoficaria:pillar/*",
                 "netherex:BiomeTraitGenerationHandler", "netherex:soul_sandstone_arch/*", "netherex:spoul_shroom/*",
                 "deeperdepths:WorldGenGeodes", "deeperdepths:geode/*",
-                "oe:GeneratorFrozenOcean", "oe:GeneratorCoquinaOutcrop", "oe:coquina_outcrop*", "oe:shipwreck_*"};
+                "oe:GeneratorFrozenOcean", "oe:GeneratorCoquinaOutcrop", "oe:coquina_outcrop*", "oe:shipwreck_*",
+                "mm:crimson_kingdom/*", "mm:WorldGenCrimsonKingdomChunk", "mm:WorldGenLongVein", "mm:WorldGenOre", "mm:WorldGenCliffLedge",
+                "mm:WorldGenSmallLedge", "mm:WorldGenCliffStructureLedge", "mm:WorldGenMaelstromCave", "mm:WorldGenStructure",
+                "mm:WorldGenCustomStructures*", "mod_lavacow:StructureGenerator"};
 
         @Config.Comment({"Generators whose every non-air block counts, including terrain-like blocks (dirt, grass, leaves...) that are normally ignored.",
                 "For structures made of natural blocks, e.g. \"tconstruct:SlimeIslandGenerator\". Same id/class/wildcard format as disabledGenerators."})

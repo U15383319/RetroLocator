@@ -18,7 +18,7 @@
 Found in unexplored areas too:
 
 - **Exact**:
-  - vanilla, the Twilight Forest, the Aether, Atum 2, AbyssalCraft, YUNG's Better Mineshafts and other MapGen structures (any version: their own generation code is replayed)
+  - vanilla, the Twilight Forest, the Aether, Atum 2, AbyssalCraft, YUNG's Better Mineshafts, Into The Maelstrom, TofuCraftReload and other MapGen structures (any version: their own generation code is replayed)
   - pieces mods add to villages (e.g. Waystones)
   - Lycanites Mobs dungeons: 2.0.8.9, 2.0.8.10
   - Chocolate Quest Repoured: 2.6.15B, 2.8.0B
@@ -36,6 +36,7 @@ Found in unexplored areas too:
   - Advent of Ascension, in all its dimensions: 3.3.6
   - Raids Backport pillager outposts: 1.1.5b (also read from its own records)
   - Oceanic Expanse shipwrecks: 1.2.3
+  - Fish's Undead Rising desert tombs: 1.6.2 (and 1.3.2, 1.4.0, 1.4.2); small cemeteries: 1.4.2 (and 1.3.2, 1.4.0; later versions never build them)
 
 These are the versions tested or checked, including the ones RLCraft, RLCraft Dregora, Roguelike Adventures and Dungeons, MC Eternal, SevTech: Ages, Dungeons, Dragons and Space Shuttles, Rebirth of the Night, Divine Journey 2, Enigmatica 2 and 2: Expert, All the Mods 3 and Project Ozone 3 ship. Other versions are still predicted; if one decides differently from the tested version, its results show reliability *unknown*.
 

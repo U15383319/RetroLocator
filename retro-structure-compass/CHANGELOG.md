@@ -4,6 +4,7 @@
 
 ### Added
 - Names for Deeper Depths' trial chambers, Raids Backport's pillager outposts and Oceanic Expanse's shipwrecks, and for Ice and Fire: RotN Edition's lightning dragon roosts, graveyards and dread ruins
+- Names for Into The Maelstrom's mineshafts, golden ruins, fortresses, strongholds and cliff temples, TofuCraftReload's castles, mineshafts, villages and buildings, and Fish's Undead Rising's small cemeteries and desert tombs
 - `client.hudSide` and `client.hudLineOffset`: show the target and distance in the top right corner instead, or lower down, e.g. below a minimap in that corner
 
 ### Changed

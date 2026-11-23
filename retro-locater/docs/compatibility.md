@@ -27,6 +27,8 @@
 | Advent of Ascension 3.3.6 | 各维度的地牢、神殿、符文神龛、塔、乐透小屋…，如 `FleshTemple`、`DawnlightDungeon`、`WaterRuneShrine`；远古洞穴、不朽地牢按房间列出；分几块生成的只列第一块。除了远古洞穴和不朽地牢，未探索区域也行，见下文“按种子预测” | 生成步骤 |
 | The Aurorian 1.2 | `RuinsWorldGenerator`、`GraveyardWorldGenerator`、`UmbraTowerWorldGenerator`；三个地牢（`MoonTempleWorldGenerator`、`RunestoneTowerWorldGenerator`、`DarkstoneDungeonWorldGenerator`）未探索区域也行，见下文“按种子预测” | 生成步骤 |
 | NetherEx 2.2.5 | `ghast_queen_shrine`、`pigtificate_village/tiny_pigtificate_village`（都很少见，测试范围里没出现） | 模板 |
+| Into The Maelstrom 0.4.4 | 蔚蓝维度的 `Azure_Mineshaft`、`Golden_Ruins`，枢纽维度的 `Maelstrom_Fortress`、`Maelstrom_Stronghold`，悬崖维度的 `Cliff_Hole_Temple`（都是未探索区域也行）；蔚蓝维度的房屋、石柱、漩涡坑（`azure/house_1`…），悬崖维度的栈道、神殿、雕像、女巫小屋（`cliff/swamp_temple`、`cliff/statue_of_nirvana`…） | MapGen（重放）+ 模板。矿脉、光秃的悬崖平台和猩红王国（整个维度由一块块地砖拼成）默认不记录，同一批结构按模板名记录，它们的生成器名也默认不记录 |
+| TofuCraftReload 0.1.0.9 | 豆腐世界的 `TofuCastle`、`TofuMineshaft`、`TofuVillage`（未探索区域也行），以及豆腐村庄里的各栋房子；`WorldGenTofuBuilding` | MapGen（重放）+ 生成步骤 |
 
 MapGen 结构的重放调用的是模组自己的 `canSpawnStructureAtCoords` 和 `getStructureStart`，所以装的是哪个版本就照哪个版本的规则算，不依赖版本。唯一的前提是生成器没有自己重写 `MapGenBase.generate`（重写了就不能重放，只能用模组自己的定位）。热门整合包里的旧版本都检查过，生成器和实测版本一样、全部可以重放：暮色森林 3.8.689、3.10.1013，AbyssalCraft 1.9.19.1、1.10.3、1.10.4，The Aether 1.5.4.0。The Betweenlands 没有 MapGen 结构，按记录查找，和版本无关。
 
@@ -81,6 +83,7 @@ ReC 的结构全是两个地形事件处理器放的，通用捕获只能叫它�
 | Deeper Depths 1.1.2a | 试炼密室 `deeperdepths:WorldGenTrialChambers` | 和原版海底神殿一样的网格：每 `spawnChances`（默认 150）个区块一格，用世界的随机数加上格子坐标和固定盐值选一个区块，那个区块在海洋群系就不建。只看种子和群系图，直接调用模组自己的 `canSpawnStructureAtPos`，所以跟着它的配置走。整座密室在那个区块填充时一次建完，最远伸出约 150 格。远古城市在这个版本注册了但从不生成；晶洞是地下装饰，默认不记录 |
 | Raids Backport 1.1.5b | 掠夺者前哨站 `raids:WorldGenOutpost` | 每 `maxDistance`（默认 32）个区块一格，用种子选一个区块，再看周围群系在不在它的名单里（默认平原、沙地、荒地、雪地、山地，不要森林），以及离原版**还没生成的**最近村庄够不够远（默认 160 格）。直接调用模组自己的 `canSpawnStructureAtCoords`。没探索过的地方它的回答和生成时一样；附近的村庄生成之后就不再算数，原来因为离村庄太近而“不会有”的格子之后可能会有前哨站，所以只会漏报、不会多报，标“取决于探索方式”。它自己也记着建过的每个前哨站（`WorldDataOutposts`），读出来后装本模组之前生成的也能找到 |
 | Oceanic Expanse 1.2.3 | 沉船 `oe:GeneratorShipwreck` | IWorldGenerator：看区块中心的群系（默认所有海洋），用 Forge 给这个区块的随机数每次尝试掷 1/`shipwreckChancePerChunk`（默认 300），掷中就以区块中心为中心放一艘。重放时跳过它的第一项检查：区块中心最上面的实心方块之上不能是空气或岩浆，读它会生成区块。开阔海面上这一格是水，所以照常掷；但冰山（它自己的冰冻海洋生成器放的）或海里的小岛上那一格是空气，这个区块就不掷了。默认不记录它的冰山、贝壳岩露头和沉船的各个模板（沉船已经按生成器整体记录） |
+| Fish's Undead Rising 1.6.2 / 1.4.2 | 小墓地 `mod_lavacow:WorldGenCemeterySmall`、沙漠墓穴 `mod_lavacow:desert_tomb` | IWorldGenerator：看区块中心的群系，用 Forge 给这个区块的随机数，先在不是丘陵的群系掷一次墓地（1/(`SpawnRate_Cemetery`+1)），掷中而且中心那里地面实心就在中心附近建几座坟；再在又热又干的沙地群系掷一次沙漠墓穴，掷中而且地面是沙子就以区块中心为中心建一座。墓地掷中的区块，建墓地时用掉多少随机数取决于地形，同区块的沙漠墓穴标为“未知”。小墓地只在 1.3.2 到 1.4.2（RotN、MC Eternal、Dregora 用的版本）预测：较新的版本（至少 1.6.2）建之前检查的是地表空气层再往上一格是不是泥土、草或沙子，那里几乎总是空气，所以一座也建不出来（模组自己的问题），这时不预测小墓地。是哪一种，启动时看它建造方法的逻辑指纹 |
 | Electroblob's Wizardry | 法师塔、方尖碑、神龛、图书馆遗迹、地下图书馆遗迹（`ebwizardry:WorldGenWizardTower`、`WorldGenObelisk`、`WorldGenShrine`、`WorldGenLibraryRuins`、`WorldGenUndergroundLibraryRuins`） | 每种用 Forge 的区块随机数加上自己的常数重新播种，掷一次稀有度（地上的图书馆还要森林、丛林或沼泽），选模板、旋转、镜像，然后在区块里试 10 个点。第一个点精确预测；地形（地面平不平、水多不多，地下图书馆要旁边正好有空洞）决定 10 个点里有没有合格的 |
 
 - 预测以和记录相同的 id 注册，`/locate`、罗盘取预测和记录里最近的一个；已经生成并记录下来的，直接用记录的真实位置。

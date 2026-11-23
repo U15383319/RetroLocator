@@ -108,6 +108,12 @@ dependencies {
         runtimeOnly rfg.deobf('curse.maven:deeper-depths-1101129:8962580')
         runtimeOnly rfg.deobf('curse.maven:raids-backport-977633:7890943')
         runtimeOnly rfg.deobf('curse.maven:oceanic-expanse-840576:9534566')
+        // Into The Maelstrom 0.4.4 (dimensions), TofuCraftReload 0.1.0.9 (Tofu World) with the Mysterious Mountain Lib 2.3.0
+        // it needs, and Fish's Undead Rising 1.6.2 (cemeteries, desert tombs)
+        runtimeOnly rfg.deobf('curse.maven:into-the-maelstrom-360918:3166942')
+        runtimeOnly rfg.deobf('curse.maven:mysterious-mountain-lib-368098:3254750')
+        runtimeOnly rfg.deobf('curse.maven:tofucraftreload-317469:3115668')
+        runtimeOnly rfg.deobf('curse.maven:fishs-undead-rising-321139:8253053')
     }
 
     if (propertyBool('use_dev_test_mods')) {

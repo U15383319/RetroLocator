@@ -64,7 +64,7 @@ Any mod's structures can usually be found once they have generated: this mod rec
 
 | Mod | Structures | Unexplored areas |
 | --- | --- | --- |
-| Vanilla, the Twilight Forest, the Aether, Atum 2, AbyssalCraft, YUNG's Better Mineshafts and others using MapGen | villages, strongholds...; the Twilight Forest's major structures; the Aether's silver and gold dungeons; Atum's pyramids, tombs, ruins and lighthouses; abyssal strongholds, Dreadlands mineshafts, Omothol | ✅ exact (modded ones are found by replaying how they generate, which also fixes vanilla's wrong `/locate Mineshaft`) |
+| Vanilla, the Twilight Forest, the Aether, Atum 2, AbyssalCraft, YUNG's Better Mineshafts, Into The Maelstrom, TofuCraftReload and others using MapGen | villages, strongholds...; the Twilight Forest's major structures; the Aether's silver and gold dungeons; Atum's pyramids, tombs, ruins and lighthouses; abyssal strongholds, Dreadlands mineshafts, Omothol; the Maelstrom's fortresses, strongholds, mineshafts, golden ruins and cliff temples; tofu castles, mineshafts and villages | ✅ exact (modded ones are found by replaying how they generate, which also fixes vanilla's wrong `/locate Mineshaft`) |
 | Lycanites Mobs | dungeons | ✅ exact (read from the dungeons it plans ahead) |
 | Chocolate Quest Repoured | castles, outposts, ships, airships, nether cities... | ✅ exact; high in a dimension where a dungeon still waits for another one to generate first or can still reach its limit per world |
 | Pieces mods add to vanilla villages (e.g. Waystones' village waystones) | the pieces | ✅ exact |
@@ -78,6 +78,7 @@ Any mod's structures can usually be found once they have generated: this mod rec
 | Deeper Depths | trial chambers | ✅ exact (on a grid from the seed) |
 | Raids Backport | pillager outposts | ✅ predicted, high (also read from the outposts it keeps, including ones from before this mod was installed) |
 | Oceanic Expanse | shipwrecks | ✅ predicted, high |
+| Fish's Undead Rising | desert tombs; small cemeteries (1.3.2 to 1.4.2: later versions never build them) | ✅ predicted, high; medium |
 | Advent of Ascension | each dimension's dungeons, temples, rune shrines, towers, lotto huts, villages; the overworld and nether rune shrines, Amphibiyte coves, ruined teleporter frames, Nethengeic pits | ✅ predicted (mostly high, medium or low where terrain decides) |
 | Electroblob's Wizardry | wizard towers, obelisks, shrines, library ruins; underground library ruins | ✅ predicted; the latter very low |
 | Ice and Fire: RotN Edition (2.1.0) | all its structures | ❌ generated ones: its rewritten generator isn't predicted (also from before this mod was installed when its own structure locator is on) |

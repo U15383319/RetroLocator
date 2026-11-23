@@ -729,6 +729,22 @@ structure.theaurorian:TAWorldGenerator_DarkstoneDungeon=Darkstone Dungeon
 structure.landsoficaria:WorldGenVillage=Icarian Village
 structure.landsoficaria:WorldGenRuins=Ruins
 structure.landsoficaria:temple=Temple
+# Into The Maelstrom
+structure.mm:Azure_Mineshaft=Azure Mineshaft
+structure.mm:Golden_Ruins=Golden Ruins
+structure.mm:Maelstrom_Fortress=Maelstrom Fortress
+structure.mm:Maelstrom_Stronghold=Maelstrom Stronghold
+structure.mm:Cliff_Hole_Temple=Cliff Hole Temple
+
+# TofuCraftReload
+structure.tofucraft:TofuCastle=Tofu Castle
+structure.tofucraft:TofuMineshaft=Tofu Mineshaft
+structure.tofucraft:TofuVillage=Tofu Village
+structure.tofucraft:WorldGenTofuBuilding=Tofu Building
+
+# Fish's Undead Rising
+structure.mod_lavacow:WorldGenCemeterySmall=Small Cemetery
+structure.mod_lavacow:desert_tomb=Desert Tomb
 retrostructurecompass.gui.mode.generated=Generated only
 retrostructurecompass.gui.mode.generated.desc=Only structures that already generated: no predictions, nothing generated
 retrostructurecompass.message.found_unexplored=Found %s %s blocks away, not generated yet

@@ -41,6 +41,8 @@ public final class KnownStructures {
             {"deeperdepths", "WorldGenTrialChambers"},
             {"raids", "WorldGenOutpost"},
             {"oe", "GeneratorShipwreck"},
+            // A small cemetery is a few graves, under the block count structures need
+            {"mod_lavacow", "WorldGenCemeterySmall"},
     };
 
     private KnownStructures() {

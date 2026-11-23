@@ -26,6 +26,7 @@ import com.cosmos.retrolocater.compat.prediction.RoguelikeDungeonPrediction;
 import com.cosmos.retrolocater.compat.prediction.RoguelikeFnarPrediction;
 import com.cosmos.retrolocater.compat.prediction.ShipwreckPrediction;
 import com.cosmos.retrolocater.compat.prediction.TrialChamberPrediction;
+import com.cosmos.retrolocater.compat.prediction.UndeadRisingPrediction;
 import com.cosmos.retrolocater.compat.prediction.TinkersIslandPrediction;
 import com.cosmos.retrolocater.compat.prediction.WizardryPrediction;
 import com.cosmos.retrolocater.locate.MapGenReplay;
@@ -109,6 +110,9 @@ public class RetroLocater {
             }
             if (Loader.isModLoaded("oe")) {
                 ShipwreckPrediction.register();
+            }
+            if (Loader.isModLoaded("mod_lavacow")) {
+                UndeadRisingPrediction.register();
             }
             if (Loader.isModLoaded("roguelike")) {
                 if (RoguelikeFnarPrediction.isPresent()) {
