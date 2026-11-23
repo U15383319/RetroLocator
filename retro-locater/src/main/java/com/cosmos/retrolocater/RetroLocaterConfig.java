@@ -181,6 +181,11 @@ public class RetroLocaterConfig {
         @Config.RequiresMcRestart
         public boolean raidsOutposts = true;
 
+        @Config.Comment({"Locate Ice and Fire: RotN Edition's structures (2.1.0 and later) from the list the mod keeps, including ones generated before",
+                "Retro Locator Almanac was installed. Its generator differs from the versions that are predicted, so they aren't predicted."})
+        @Config.RequiresMcRestart
+        public boolean iceAndFireRotN = true;
+
         @Config.Comment({"Locate Astral Sorcery shrines and ruins by kind, from the list Astral Sorcery keeps, including ones generated before",
                 "Retro Locator Almanac was installed. Where they go depends on the order chunks generate in, so new ones can't be predicted."})
         @Config.RequiresMcRestart

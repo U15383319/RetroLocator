@@ -4,6 +4,7 @@ import com.cosmos.retrolocater.command.CommandRetroLocate;
 import com.cosmos.retrolocater.compat.AstralSorceryCompat;
 import com.cosmos.retrolocater.compat.BattleTowersCompat;
 import com.cosmos.retrolocater.compat.ChocolateQuestCompat;
+import com.cosmos.retrolocater.compat.IceAndFireRotNCompat;
 import com.cosmos.retrolocater.compat.LycanitesDungeonCompat;
 import com.cosmos.retrolocater.compat.RaidsOutpostCompat;
 import com.cosmos.retrolocater.compat.RecurrentComplexCompat;
@@ -63,6 +64,7 @@ public class RetroLocater {
         WizardryCompat.init();
         BattleTowersCompat.init();
         RaidsOutpostCompat.init();
+        IceAndFireRotNCompat.init();
         AstralSorceryCompat.init();
         VillageComponentSource.init();
         ChocolateQuestCompat.init();
@@ -71,7 +73,8 @@ public class RetroLocater {
             if (Loader.isModLoaded("tconstruct")) {
                 TinkersIslandPrediction.register();
             }
-            if (Loader.isModLoaded("iceandfire")) {
+            // The RotN edition's rewritten generator matches none of the predicted versions; its own records are read instead
+            if (Loader.isModLoaded("iceandfire") && !IceAndFireRotNCompat.isPresent()) {
                 if (IceAndFireRLCraftPrediction.isPresent()) {
                     IceAndFireRLCraftPrediction.register();
                 } else if (IceAndFireLegacyPrediction.isPresent()) {

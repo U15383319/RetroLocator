@@ -69,6 +69,7 @@ structure.iceandfire:WorldGenIceDragonRoosts=Ice Dragon Roost
 structure.iceandfire:WorldGenFireDragonRoost=Fire Dragon Roost
 structure.iceandfire:WorldGenIceDragonRoost=Ice Dragon Roost
 structure.iceandfire:WorldGenLightningDragonRoost=Lightning Dragon Roost
+structure.iceandfire:WorldGenLightningDragonRoosts=Lightning Dragon Roost
 structure.iceandfire:WorldGenGorgonTemple=Gorgon Temple
 structure.iceandfire:gorgon_temple=Gorgon Temple
 structure.iceandfire:WorldGenSirenIsland=Siren Island
@@ -80,6 +81,8 @@ structure.iceandfire:WorldGenMausoleum=Mausoleum
 structure.iceandfire:WorldGenHydraCave=Hydra Cave
 structure.iceandfire:WorldGenAnimalFarm=Village Animal Farm
 structure.iceandfire:dread_mausoleum=Dread Mausoleum
+structure.iceandfire:graveyard=Graveyard
+structure.iceandfire:WorldGenDreadRuin=Dread Ruin
 structure.iceandfire:dread_mausoleum_forge=Dread Mausoleum
 
 # Quark

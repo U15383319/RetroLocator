@@ -80,6 +80,7 @@ Any mod's structures can usually be found once they have generated: this mod rec
 | Oceanic Expanse | shipwrecks | ✅ predicted, high |
 | Advent of Ascension | each dimension's dungeons, temples, rune shrines, towers, lotto huts, villages; the overworld and nether rune shrines, Amphibiyte coves, ruined teleporter frames, Nethengeic pits | ✅ predicted (mostly high, medium or low where terrain decides) |
 | Electroblob's Wizardry | wizard towers, obelisks, shrines, library ruins; underground library ruins | ✅ predicted; the latter very low |
+| Ice and Fire: RotN Edition (2.1.0) | all its structures | ❌ generated ones: its rewritten generator isn't predicted (also from before this mod was installed when its own structure locator is on) |
 | Recurrent Complex | all its structures, by name | ❌ generated ones (also from before this mod was installed) |
 | Battle Towers, Astral Sorcery | battle towers; shrines and ruins | ❌ generated ones (also from before this mod was installed); where they go depends on the order chunks are explored in, so they can't be predicted |
 | The Erebus, Vampirism, The Aurorian, Thaumcraft, Defiled Lands, NetherEx, Lands of Icaria | insect dungeons, locust shrines; vampire dungeons, hunter camps (their village pieces are predicted); Umbra towers, ruins, graveyards; mounds; conjuring altars, defiled dungeons; ghast queen shrines, pigtificate villages; villages, temples | ❌ generated ones (trees, flowers, mushrooms, rocks and other decorations ignored by default) |
@@ -139,7 +140,7 @@ With `compat.playerChoice` (on by default), players choose for each search; unti
 - `compat`
   - `recurrentComplex` (on by default, needs a restart)
   - `recurrentComplexDecorations` (off by default): also list Recurrent Complex "structures" that only generate as trees, mushrooms and other decoration
-  - `lycanitesMobs` / `wizardry` / `battleTowers` / `astralSorcery` / `villagePieces` / `chocolateQuest` / `raidsOutposts`: read these mods' own records and plans, see [support for each mod](docs/compatibility.md) (all on by default, need a restart)
+  - `lycanitesMobs` / `wizardry` / `battleTowers` / `astralSorcery` / `villagePieces` / `chocolateQuest` / `raidsOutposts` / `iceAndFireRotN`: read these mods' own records and plans, see [support for each mod](docs/compatibility.md) (all on by default, need a restart)
   - `predictStructures`: predict from the seed (on by default, needs a restart)
   - `disabledPredictions`: structure ids never predicted, wildcards allowed (e.g. `iceandfire:*`); every search only finds them where they generated. Empty by default; for predictions that are wrong in a modpack (another mod changes the terrain they need), or structures players should find by exploring (needs a restart)
   - `predictionSearchRadius`: how far predicted structures are searched for, 4096 blocks by default

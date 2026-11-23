@@ -106,6 +106,14 @@ RLCraft 正式版（2.9.3）用的是旧版冰与火 1.7.1 和 Fnar 版 Roguelik
 
 两个分支的实测见 [reliability.md](reliability.md#rlcraft-分支)。
 
+### 冰与火 RotN 版
+
+**Ice and Fire: RotN Edition 2.1.0**（Rebirth of the Night 那一支的冰与火，2.0.0 一直是 alpha）把生成器 `WorldGenEvents` 在 RLCraft 分支的基础上又改写了一遍：加了墓园、恐惧遗迹（恐惧之地维度）、龙巢的地形挑选、避开村庄等，生成方法约 2800 行字节码，还有“离上一个同类够远”这类取决于探索顺序的检查。它和任何一个已预测的版本都不同，所以**不预测**，用有没有 `StructureLocatorData` 这个类认出它，原版 1.9.1 的预测不会套用到它身上。
+
+- 已生成的照常记录，id 和 1.9.1 相同（生成器类名：`iceandfire:WorldGenFireDragonCave`、`WorldGenFireDragonRoosts`、`MapGenPixieVillage`……），另有 `iceandfire:WorldGenLightningDragonRoosts`、墓园模板 `iceandfire:graveyard`、恐惧遗迹 `iceandfire:WorldGenDreadRuin`。
+- 它的三种龙巢不走 `WorldGenerator.generate`，而是自己的重载 `generate(World, Random, BlockPos, Predicate, List)`，通用记录原本看不到；现在这三个类的这个重载也被包装，龙巢按自己的类名记录。实测（种子 `12345`，连片生成 4000 个区块）：它自己记下的 4 个火龙巢位置，本模组都记录到了。
+- 它自己也会记下生成的每个结构（`iceandfire_structure_locations`），但只在它的配置 `Enable Structure Locator`（给创造模式的结构传送物品用，默认关闭）打开时才记。打开的话本模组会读出来，装本模组之前生成的也能找到，id 和上面一致（`compat.iceAndFireRotN`）。
+
 ### 没做的
 
 冰与火雪村（它用一个**没有种子**的随机数决定生不生成，每次都不一样）；Quark 的变种地牢（替换原版地牢，原版地牢要在地下找空腔）；Ruins（按地表形状和附近已有遗迹选址）；Battle Towers、Astral Sorcery（选址取决于探索顺序，只读它们自己的记录，见上文）；Recurrent Complex（已经有它自己的生成记录，见上文）；暮色森林的结构走原版 MapGen 体系，本来就能预测。

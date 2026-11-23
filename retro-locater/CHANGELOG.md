@@ -6,6 +6,7 @@
 - Deeper Depths 1.1.2a: trial chambers are predicted exactly (a grid from the seed, kept outside oceans), asking the mod's own placement check
 - Raids Backport 1.1.5b: pillager outposts are predicted (high, depends on how the area is explored: a village counts only while it hasn't generated, so an outpost can only come where none was predicted, never be missing where one was), and read from the list of outposts the mod keeps, which covers outposts from before installing (`compat.raidsOutposts`)
 - Oceanic Expanse 1.2.3: shipwrecks are predicted (high), replaying its roll with Forge's random for each ocean chunk
+- Ice and Fire: RotN Edition 2.1.0 is recognised: its rewritten generator matches none of the predicted versions, so it is no longer mistaken for 1.9.1 and its structures are found once generated. Its dragon roosts, built through its own overload of `generate`, are recorded too, and with its structure locator on, the structures it keeps are read as well, including ones from before installing (`compat.iceAndFireRotN`)
 - Deeper Depths' geodes and Oceanic Expanse's icebergs, coquina outcrops and shipwreck templates are not recorded by default (`worldGenerators.disabledGenerators`)
 
 ### Fixed

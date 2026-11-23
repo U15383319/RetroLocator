@@ -39,7 +39,7 @@ Found in unexplored areas too:
 
 These are the versions tested or checked, including the ones RLCraft, RLCraft Dregora, Roguelike Adventures and Dungeons, MC Eternal, SevTech: Ages, Dungeons, Dragons and Space Shuttles, Rebirth of the Night, Divine Journey 2, Enigmatica 2 and 2: Expert, All the Mods 3 and Project Ozone 3 ship. Other versions are still predicted; if one decides differently from the tested version, its results show reliability *unknown*.
 
-Found once generated (also from before installing, where the mod keeps a record): Recurrent Complex (its records read for 1.4.8.2, 1.4.8.4, 1.4.8.6, 1.4.8.7), Battle Towers, Astral Sorcery (its records read for 1.10.21, 1.10.25, 1.10.27), the Erebus, Vampirism, Thaumcraft, Defiled Lands, NetherEx, Lands of Icaria, the Betweenlands, Ruins and others.
+Found once generated (also from before installing, where the mod keeps a record): Ice and Fire: RotN Edition 2.1.0 (its own records read when its structure locator is on), Recurrent Complex (its records read for 1.4.8.2, 1.4.8.4, 1.4.8.6, 1.4.8.7), Battle Towers, Astral Sorcery (its records read for 1.10.21, 1.10.25, 1.10.27), the Erebus, Vampirism, Thaumcraft, Defiled Lands, NetherEx, Lands of Icaria, the Betweenlands, Ruins and others.
 
 Biomes: `/locate biome` finds any mod's biomes, with no support needed for each mod.
 

@@ -69,6 +69,7 @@ structure.iceandfire:WorldGenIceDragonRoosts=冰龙巢
 structure.iceandfire:WorldGenFireDragonRoost=火龙巢
 structure.iceandfire:WorldGenIceDragonRoost=冰龙巢
 structure.iceandfire:WorldGenLightningDragonRoost=雷龙巢
+structure.iceandfire:WorldGenLightningDragonRoosts=雷龙巢
 structure.iceandfire:WorldGenGorgonTemple=蛇发女妖神殿
 structure.iceandfire:gorgon_temple=蛇发女妖神殿
 structure.iceandfire:WorldGenSirenIsland=塞壬岛
@@ -80,6 +81,8 @@ structure.iceandfire:WorldGenMausoleum=陵墓
 structure.iceandfire:WorldGenHydraCave=九头蛇洞穴
 structure.iceandfire:WorldGenAnimalFarm=村庄动物农场
 structure.iceandfire:dread_mausoleum=恐惧陵墓
+structure.iceandfire:graveyard=墓园
+structure.iceandfire:WorldGenDreadRuin=恐惧遗迹
 structure.iceandfire:dread_mausoleum_forge=恐惧陵墓
 
 # Quark

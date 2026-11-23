@@ -17,7 +17,9 @@ public final class KnownStructures {
                     "WorldGenMausoleum", "WorldGenHydraCave", "WorldGenFireDragonCave", "WorldGenIceDragonCave", "WorldGenLightningDragonCave",
                     // 1.9.1 names its roost generators in the plural, the RLCraft edition in the singular
                     "WorldGenFireDragonRoosts", "WorldGenIceDragonRoosts", "WorldGenFireDragonRoost", "WorldGenIceDragonRoost",
-                    "WorldGenLightningDragonRoost"},
+                    "WorldGenLightningDragonRoost",
+                    // The RotN edition: lightning roosts in the plural too, and dread ruins
+                    "WorldGenLightningDragonRoosts", "WorldGenDreadRuin"},
             {"quark", "PirateShipGenerator", "archaeologist_house", "NetherFossilGenerator", "UndergroundBiomes"},
             {"mowziesmobs", "MowzieWorldGenerator", "ServerEventHandler"},
             // Roguelike Dungeons 1.8.0, and Fnar's Edition
