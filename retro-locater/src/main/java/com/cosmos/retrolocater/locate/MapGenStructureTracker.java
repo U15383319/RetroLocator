@@ -92,14 +92,13 @@ public final class MapGenStructureTracker {
                 }
                 // The chunk generator driving a structure may know a better answer than the structure itself
                 // (Twilight Forest does), it just wanted a different name than the player typed
-                BlockPos pos = askChunkGenerator(world, structure.getStructureName(), origin, findUnexplored);
-                if (pos == null) {
-                    pos = askChunkGenerator(world, entry.getKey(), origin, findUnexplored);
-                }
-                if (pos == null) {
-                    pos = structure.getNearestStructurePos(world, origin, findUnexplored);
-                }
-                if (pos != null && SearchPolicy.allowsExact(world, pos)) {
+                BlockPos pos = locateNonReplayable(world, structure, entry.getKey(), origin, findUnexplored);
+                if (pos != null && SearchPolicy.isExcluded(pos)) {
+                    StructureLocateHandler.probeExcluded(origin, result, probe -> {
+                        BlockPos candidate = locateNonReplayable(world, structure, entry.getKey(), probe, findUnexplored);
+                        return candidate != null && SearchPolicy.allowsExact(world, candidate) ? candidate : null;
+                    });
+                } else if (pos != null && SearchPolicy.allowsExact(world, pos)) {
                     result.offer(pos);
                 }
             } catch (Exception e) {
@@ -181,6 +180,18 @@ public final class MapGenStructureTracker {
             }
             structure = name == null ? null : wrappedBy(structure, name);
         }
+    }
+
+    @Nullable
+    private static BlockPos locateNonReplayable(WorldServer world, MapGenStructure structure, String id, BlockPos origin, boolean findUnexplored) {
+        BlockPos pos = askChunkGenerator(world, structure.getStructureName(), origin, findUnexplored);
+        if (pos == null) {
+            pos = askChunkGenerator(world, id, origin, findUnexplored);
+        }
+        if (pos == null) {
+            pos = structure.getNearestStructurePos(world, origin, findUnexplored);
+        }
+        return pos;
     }
 
     private static BlockPos askChunkGenerator(WorldServer world, String name, BlockPos origin, boolean findUnexplored) {

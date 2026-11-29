@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.0]
+
+### Added
+- `RetroLocaterAPI.locateStructure` and `RetroLocaterAPI.locateStructureConfirmed` overloads that accept a position exclusion predicate, letting callers such as compasses skip already-visited structures and locate the next nearest instance across vanilla MapGen structures (villages, temples, monuments, mansions, strongholds, nether fortresses, end cities, mineshafts), replayed modded MapGen structures, seed-based predictions, recorded structures, mod record sources, village pieces, Chocolate Quest Repoured plans, and non-replayable modded chunk generators
+- `RetroLocaterAPI.structureMatchRadius` so callers match excluded positions using each structure's own predicted-to-recorded tolerance
+
 ## [1.2.0]
 
 ### Added

@@ -8,10 +8,12 @@ import com.cosmos.retrolocater.api.SearchMode;
 import com.cosmos.retrolocater.api.StructureEntry;
 import com.cosmos.retrostructurecompass.ReliabilityCodec;
 import com.cosmos.retrostructurecompass.RetroStructureCompass;
+import com.cosmos.retrostructurecompass.RetroStructureCompassConfig;
 import com.cosmos.retrostructurecompass.StructureNames;
 import com.cosmos.retrostructurecompass.Tags;
 import com.cosmos.retrostructurecompass.client.ClientReliability;
 import com.cosmos.retrostructurecompass.client.ClientStructureNames;
+import com.cosmos.retrostructurecompass.history.StructureHistoryData;
 import com.cosmos.retrostructurecompass.network.MessageOpenCompass;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
@@ -37,6 +39,8 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * Right-click to pick a structure, then the needle points to the nearest one. The structure list and the search
@@ -70,22 +74,68 @@ public class ItemStructureCompass extends Item {
     public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
         ItemStack stack = player.getHeldItem(hand);
         if (!world.isRemote && player instanceof EntityPlayerMP) {
-            List<MessageOpenCompass.Entry> entries = new ArrayList<>();
-            for (StructureEntry structure : RetroLocaterAPI.listStructures((WorldServer) world)) {
-                entries.add(new MessageOpenCompass.Entry(structure.getId(), structure.canFindUnexplored(), structure.getReliability()));
+            EntityPlayerMP mp = (EntityPlayerMP) player;
+            if (mp.isSneaking() && tryQuickNext(mp, hand)) {
+                return new ActionResult<>(EnumActionResult.SUCCESS, stack);
             }
-            RetroStructureCompass.NETWORK.sendTo(new MessageOpenCompass(hand, entries, RetroLocaterAPI.canChooseSearchMode(player)), (EntityPlayerMP) player);
+            openScreen(mp, hand);
         }
         return new ActionResult<>(EnumActionResult.SUCCESS, stack);
     }
 
     /**
+     * Sends the current dimension's locatable structures and visited counts to open or refresh the selection screen.
+     */
+    public static void openScreen(EntityPlayerMP player, EnumHand hand) {
+        WorldServer world = player.getServerWorld();
+        boolean historyEnabled = RetroStructureCompassConfig.history.enabled;
+        StructureHistoryData history = historyEnabled ? StructureHistoryData.get(world) : null;
+        Map<String, Integer> counts = history != null ? history.counts(player.getUniqueID()) : java.util.Collections.emptyMap();
+        int totalVisited = history != null ? history.totalCount(player.getUniqueID()) : 0;
+        List<MessageOpenCompass.Entry> entries = new ArrayList<>();
+        for (StructureEntry structure : RetroLocaterAPI.listStructures(world)) {
+            int visited = counts.getOrDefault(StructureHistoryData.normalize(structure.getId()), 0);
+            entries.add(new MessageOpenCompass.Entry(structure.getId(), structure.canFindUnexplored(), structure.getReliability(), visited));
+        }
+        RetroStructureCompass.NETWORK.sendTo(new MessageOpenCompass(hand, entries, RetroLocaterAPI.canChooseSearchMode(player), historyEnabled, totalVisited),
+                player);
+    }
+
+    /**
+     * Shift-right-click shortcut: if the compass already has a target in this dimension, actively skip it (when
+     * history is enabled) and search for the next instance without opening the GUI.
+     */
+    private static boolean tryQuickNext(EntityPlayerMP player, EnumHand hand) {
+        if (!RetroStructureCompassConfig.history.enabled) {
+            return false;
+        }
+        ItemStack stack = player.getHeldItem(hand);
+        CompassTarget target = stack.getItem() instanceof ItemStructureCompass ? CompassTarget.read(stack) : null;
+        WorldServer world = player.getServerWorld();
+        int dimension = world.provider.getDimension();
+        if (target == null || target.isConfirming() || target.getDimension() != dimension) {
+            return false;
+        }
+        if (target.getPosition() == null && target.getSkipped() <= 0) {
+            return false;
+        }
+        CompassSkipVisited.set(stack, true);
+        if (target.getPosition() != null) {
+            int matchRadius = RetroLocaterAPI.structureMatchRadius(target.getStructure());
+            StructureHistoryData.get(world).record(player.getUniqueID(), target.getStructure(), target.getPosition(), matchRadius);
+        }
+        point(player, stack, target.getStructure(), ".message.next", ".message.next_predicted", ".message.next_unexplored", true, false, false);
+        return true;
+    }
+
+    /**
      * Runs the search the player picked on the server and points the compass in their hand at the result.
      *
-     * @param teleport then teleport there, if the player may: once the search is done, which with predictions
-     *                 being confirmed is a few ticks later
+     * @param skipVisited whether to skip structures the player already visited or actively skipped
+     * @param teleport    then teleport there, if the player may: once the search is done, which with predictions
+     *                    being confirmed is a few ticks later
      */
-    public static void locate(EntityPlayerMP player, EnumHand hand, String structure, SearchMode mode, boolean teleport) {
+    public static void locate(EntityPlayerMP player, EnumHand hand, String structure, SearchMode mode, boolean skipVisited, boolean teleport) {
         ItemStack stack = player.getHeldItem(hand);
         if (!(stack.getItem() instanceof ItemStructureCompass) || structure.isEmpty() || structure.length() > MAX_ID_LENGTH) {
             return;
@@ -93,23 +143,101 @@ public class ItemStructureCompass extends Item {
         if (RetroLocaterAPI.canChooseSearchMode(player)) {
             CompassSearchMode.set(stack, mode);
         }
-        point(player, stack, structure, ".message.found", ".message.found_predicted", teleport);
+        boolean useHistory = RetroStructureCompassConfig.history.enabled && skipVisited;
+        if (RetroStructureCompassConfig.history.enabled) {
+            CompassSkipVisited.set(stack, skipVisited);
+        }
+        WorldServer world = player.getServerWorld();
+        boolean advancing = false;
+        if (useHistory) {
+            CompassTarget current = CompassTarget.read(stack);
+            if (current != null && !current.isConfirming() && current.getPosition() != null
+                    && current.getDimension() == world.provider.getDimension()
+                    && StructureHistoryData.normalize(current.getStructure()).equals(StructureHistoryData.normalize(structure))) {
+                if (teleport && !current.isVisited()) {
+                    // Teleporting to the unvisited current target goes there instead of skipping it
+                    teleportTo(player, stack, current.getPosition());
+                    return;
+                }
+                // Explicitly re-locating the current target advances to the next instance
+                int matchRadius = RetroLocaterAPI.structureMatchRadius(structure);
+                StructureHistoryData.get(world).record(player.getUniqueID(), structure, current.getPosition(), matchRadius);
+                advancing = true;
+            }
+        }
+        String foundKey = advancing ? ".message.next" : ".message.found";
+        String predictedKey = advancing ? ".message.next_predicted" : ".message.found_predicted";
+        String unexploredKey = advancing ? ".message.next_unexplored" : ".message.found_unexplored";
+        point(player, stack, structure, foundKey, predictedKey, unexploredKey, useHistory, teleport, false);
     }
 
     /**
-     * Searches from the player's position and stores the result, then tells the player with one of two messages
-     * depending on whether the result is certain or only predicted.
+     * Clears this player's visited history for one structure (or the whole dimension when {@code structure} is empty),
+     * then sends an updated structure list so an open compass screen refreshes in place.
      */
-    private static void point(EntityPlayerMP player, ItemStack stack, String structure, String foundKey, String predictedKey, boolean teleport) {
+    public static void clearHistory(EntityPlayerMP player, EnumHand hand, String structure) {
+        ItemStack stack = player.getHeldItem(hand);
+        if (!(stack.getItem() instanceof ItemStructureCompass) || !RetroStructureCompassConfig.history.enabled) {
+            return;
+        }
+        WorldServer world = player.getServerWorld();
+        StructureHistoryData history = StructureHistoryData.get(world);
+        int dimension = world.provider.getDimension();
+        if (structure.isEmpty()) {
+            int cleared = history.clearAll(player.getUniqueID());
+            if (cleared > 0) {
+                player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.history_cleared_all", cleared), true);
+            }
+            CompassTarget current = CompassTarget.read(stack);
+            if (current != null && current.getDimension() == dimension && current.getPosition() == null && current.getSkipped() > 0) {
+                CompassTarget.write(stack, current.getStructure(), dimension, null, false, null);
+            }
+        } else if (structure.length() <= MAX_ID_LENGTH) {
+            int cleared = history.clear(player.getUniqueID(), structure);
+            if (cleared > 0) {
+                player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.history_cleared", StructureNames.component(structure), cleared), true);
+            }
+            CompassTarget current = CompassTarget.read(stack);
+            if (current != null && current.getDimension() == dimension && current.getPosition() == null && current.getSkipped() > 0
+                    && StructureHistoryData.normalize(current.getStructure()).equals(StructureHistoryData.normalize(structure))) {
+                CompassTarget.write(stack, current.getStructure(), dimension, null, false, null);
+            }
+        }
+        openScreen(player, hand);
+    }
+
+    /**
+     * Searches from the player's position and stores the result, then tells the player with one of the status messages
+     * depending on whether the result is certain, exact unexplored, or only predicted.
+     */
+    private static void point(EntityPlayerMP player, ItemStack stack, String structure, String foundKey, String predictedKey, String unexploredKey,
+                              boolean skipVisited, boolean teleport, boolean wrappedReset) {
         WorldServer world = player.getServerWorld();
         int dimension = world.provider.getDimension();
+        Predicate<BlockPos> excluded = null;
+        int visitedCount = 0;
+        if (skipVisited && RetroStructureCompassConfig.history.enabled) {
+            StructureHistoryData history = StructureHistoryData.get(world);
+            visitedCount = history.count(player.getUniqueID(), structure);
+            if (visitedCount > 0) {
+                int matchRadius = RetroLocaterAPI.structureMatchRadius(structure);
+                excluded = history.exclusionPredicate(player.getUniqueID(), structure, matchRadius);
+            }
+        }
+        final int skippedCount = visitedCount;
         // Predictions may first be settled by generating their area, or left out (Retro Locator Almanac's compat.searchByReliability)
         boolean later = RetroLocaterAPI.locateStructureConfirmed(world, structure, player.getPosition(), stack, player, CompassSearchMode.get(stack),
-                (position, status, ruledOut) -> {
-                    show(player, stack, structure, dimension, position, status, ruledOut, foundKey, predictedKey);
+                excluded, (position, status, ruledOut) -> {
+                    if (position == null && skippedCount > 0 && !wrappedReset && RetroStructureCompassConfig.history.autoResetWhenExhausted) {
+                        StructureHistoryData.get(world).clear(player.getUniqueID(), structure);
+                        point(player, stack, structure, ".message.exhausted_reset", ".message.exhausted_reset_predicted", ".message.exhausted_reset",
+                                false, teleport, true);
+                        return;
+                    }
+                    show(player, stack, structure, dimension, position, status, ruledOut, skippedCount, foundKey, predictedKey, unexploredKey);
                     // Not if the player left the dimension or the game while the prediction was being confirmed
                     if (teleport && position != null && !player.hasDisconnected() && player.dimension == dimension) {
-                        teleportTo(player, position);
+                        teleportTo(player, stack, position);
                     }
                 });
         if (later) {
@@ -119,19 +247,25 @@ public class ItemStructureCompass extends Item {
     }
 
     private static void show(EntityPlayerMP player, ItemStack stack, String structure, int dimension, @Nullable BlockPos position, PredictionStatus status,
-                             int ruledOut, String foundKey, String predictedKey) {
+                             int ruledOut, int skippedCount, String foundKey, String predictedKey, String unexploredKey) {
         WorldServer world = player.getServerWorld();
         boolean predicted = position != null && status == PredictionStatus.UNCONFIRMED;
         PredictionReliability reliability = predicted ? RetroLocaterAPI.predictionReliability(world, structure, position) : null;
-        CompassTarget.write(stack, structure, dimension, position, predicted, reliability, ruledOut);
         ITextComponent name = StructureNames.component(structure);
         if (position == null) {
-            player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.not_found", name), true);
+            if (skippedCount > 0) {
+                CompassTarget.writeExhausted(stack, structure, dimension, skippedCount);
+                player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.exhausted", name, skippedCount), true);
+            } else {
+                CompassTarget.write(stack, structure, dimension, null, false, null, ruledOut);
+                player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.not_found", name), true);
+            }
         } else {
+            CompassTarget.write(stack, structure, dimension, position, predicted, reliability, ruledOut);
             int distance = (int) Math.sqrt(player.getDistanceSq(position.getX() + 0.5, player.posY, position.getZ() + 0.5));
             if (predicted && reliability != null && reliability.getReliability() == Reliability.EXACT) {
                 // There for sure, it just hasn't generated yet
-                player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.found_unexplored", name, distance), true);
+                player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + unexploredKey, name, distance), true);
             } else if (predicted) {
                 ITextComponent trust = reliability != null ? ReliabilityCodec.component(reliability) : new TextComponentString("");
                 if (ruledOut > 0) {
@@ -147,10 +281,8 @@ public class ItemStructureCompass extends Item {
     }
 
     /**
-     * Every couple of seconds, a compass pointing at a predicted position checks whether the chunks there have
-     * generated meanwhile: if the structure appeared the target is confirmed, if it didn't the compass moves on
-     * to the next nearest one. It also moves on when the position stopped being predicted at all, e.g. a myrmex
-     * hive ruled out because another one generated nearby meanwhile.
+     * Every couple of seconds, checks predicted targets against the world (confirming or moving on when contradicted),
+     * and records arrival once the player approaches a confirmed or exact target within {@code history.visitRadius}.
      */
     @Override
     public void onUpdate(ItemStack stack, World world, Entity entity, int slot, boolean isSelected) {
@@ -159,26 +291,46 @@ public class ItemStructureCompass extends Item {
         }
         CompassTarget target = CompassTarget.read(stack);
         EntityPlayerMP player = (EntityPlayerMP) entity;
-        if (target != null && target.isConfirming() && !RetroLocaterAPI.isConfirming(stack) && target.getDimension() == world.provider.getDimension()) {
+        WorldServer serverWorld = (WorldServer) world;
+        int dimension = world.provider.getDimension();
+        boolean useHistory = RetroStructureCompassConfig.history.enabled && CompassSkipVisited.isEnabled(stack);
+        if (target != null && target.isConfirming() && !RetroLocaterAPI.isConfirming(stack) && target.getDimension() == dimension) {
             // Left busy by a search that no longer runs, e.g. across a restart
-            point(player, stack, target.getStructure(), ".message.found", ".message.found_predicted", false);
+            point(player, stack, target.getStructure(), ".message.found", ".message.found_predicted", ".message.found_unexplored", useHistory, false, false);
             return;
         }
-        if (target == null || !target.isPredicted() || target.getPosition() == null || target.getDimension() != world.provider.getDimension()) {
+        if (target == null || target.getPosition() == null || target.getDimension() != dimension) {
             return;
         }
-        PredictionStatus status = RetroLocaterAPI.predictionStatus((WorldServer) world, target.getStructure(), target.getPosition());
-        if (status == PredictionStatus.CONTRADICTED || status == PredictionStatus.NOT_PREDICTED) {
-            point(player, stack, target.getStructure(), ".message.moved_on", ".message.moved_on_predicted", false);
-        } else if (status == PredictionStatus.CONFIRMED) {
-            BlockPos position = target.getPosition();
-            // The structure that generated is the one nearest to the prediction; point at where it really is
-            BlockPos recorded = RetroLocaterAPI.locateStructure((WorldServer) world, target.getStructure(), position);
-            if (recorded != null && recorded.distanceSq(position.getX(), recorded.getY(), position.getZ()) <= CONFIRMED_DISTANCE * CONFIRMED_DISTANCE) {
-                position = recorded;
+        if (target.isPredicted()) {
+            PredictionStatus status = RetroLocaterAPI.predictionStatus(serverWorld, target.getStructure(), target.getPosition());
+            if (status == PredictionStatus.CONTRADICTED || status == PredictionStatus.NOT_PREDICTED) {
+                point(player, stack, target.getStructure(), ".message.moved_on", ".message.moved_on_predicted", ".message.found_unexplored",
+                        useHistory, false, false);
+                return;
+            } else if (status == PredictionStatus.CONFIRMED) {
+                BlockPos position = target.getPosition();
+                // The structure that generated is the one nearest to the prediction; point at where it really is
+                BlockPos recorded = RetroLocaterAPI.locateStructure(serverWorld, target.getStructure(), position);
+                if (recorded != null && recorded.distanceSq(position.getX(), recorded.getY(), position.getZ()) <= CONFIRMED_DISTANCE * CONFIRMED_DISTANCE) {
+                    position = recorded;
+                }
+                CompassTarget.write(stack, target.getStructure(), target.getDimension(), position, false, null);
+                player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.confirmed", StructureNames.component(target.getStructure())), true);
+                target = CompassTarget.read(stack);
             }
-            CompassTarget.write(stack, target.getStructure(), target.getDimension(), position, false, null);
-            player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.confirmed", StructureNames.component(target.getStructure())), true);
+        }
+        if (RetroStructureCompassConfig.history.enabled && target != null && target.getPosition() != null && !target.isVisited()
+                && (!target.isPredicted() || target.isExactUnexplored())) {
+            int visitRadius = RetroStructureCompassConfig.history.visitRadius;
+            double dx = player.posX - (target.getPosition().getX() + 0.5);
+            double dz = player.posZ - (target.getPosition().getZ() + 0.5);
+            if (dx * dx + dz * dz <= (double) visitRadius * visitRadius) {
+                int matchRadius = RetroLocaterAPI.structureMatchRadius(target.getStructure());
+                StructureHistoryData.get(serverWorld).record(player.getUniqueID(), target.getStructure(), target.getPosition(), matchRadius);
+                CompassTarget.markVisited(stack, target);
+                player.sendStatusMessage(new TextComponentTranslation(Tags.MOD_ID + ".message.arrived", StructureNames.component(target.getStructure())), true);
+            }
         }
     }
 
@@ -201,10 +353,10 @@ public class ItemStructureCompass extends Item {
         if (target == null || target.getPosition() == null || target.getDimension() != world.provider.getDimension()) {
             return;
         }
-        teleportTo(player, target.getPosition());
+        teleportTo(player, stack, target.getPosition());
     }
 
-    private static void teleportTo(EntityPlayerMP player, BlockPos position) {
+    private static void teleportTo(EntityPlayerMP player, ItemStack stack, BlockPos position) {
         WorldServer world = player.getServerWorld();
         if (!canTeleport(player)) {
             return;
@@ -213,6 +365,15 @@ public class ItemStructureCompass extends Item {
         int z = position.getZ();
         String command = String.format(Locale.ROOT, "%s %.1f %d %.1f", TELEPORT_COMMAND, x + 0.5, safeY(world, x, z), z + 0.5);
         world.getMinecraftServer().getCommandManager().executeCommand(player, command);
+        // Mark confirmed/exact targets visited immediately on arrival so re-opening the compass right away reflects it
+        CompassTarget target = CompassTarget.read(stack);
+        if (RetroStructureCompassConfig.history.enabled && target != null && target.getPosition() != null && !target.isVisited()
+                && target.getDimension() == world.provider.getDimension()
+                && (!target.isPredicted() || target.isExactUnexplored())) {
+            int matchRadius = RetroLocaterAPI.structureMatchRadius(target.getStructure());
+            StructureHistoryData.get(world).record(player.getUniqueID(), target.getStructure(), target.getPosition(), matchRadius);
+            CompassTarget.markVisited(stack, target);
+        }
     }
 
     /**
@@ -254,11 +415,18 @@ public class ItemStructureCompass extends Item {
             if (target.isConfirming()) {
                 tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.confirming"));
             } else if (target.getPosition() == null) {
-                tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.not_found"));
+                if (target.getSkipped() > 0) {
+                    tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.exhausted", target.getSkipped()));
+                } else {
+                    tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.not_found"));
+                }
             } else if (world != null && world.provider.getDimension() != target.getDimension()) {
                 tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.other_dimension"));
             } else {
                 tooltip.add(I18n.format(Tags.MOD_ID + ".hud.position", target.getPosition().getX(), target.getPosition().getZ()));
+                if (target.isVisited()) {
+                    tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.visited"));
+                }
             }
         }
         tooltip.add(I18n.format(Tags.MOD_ID + ".tooltip.use"));

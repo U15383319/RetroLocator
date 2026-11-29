@@ -30,6 +30,8 @@ public class MessageOpenCompass implements IMessage {
     private EnumHand hand;
     private List<Entry> entries;
     private boolean canChooseMode;
+    private boolean historyEnabled;
+    private int totalVisited;
     /**
      * What the server's own setting does with each tier, by its ordinal
      */
@@ -38,10 +40,12 @@ public class MessageOpenCompass implements IMessage {
     public MessageOpenCompass() {
     }
 
-    public MessageOpenCompass(EnumHand hand, List<Entry> entries, boolean canChooseMode) {
+    public MessageOpenCompass(EnumHand hand, List<Entry> entries, boolean canChooseMode, boolean historyEnabled, int totalVisited) {
         this.hand = hand;
         this.entries = entries;
         this.canChooseMode = canChooseMode;
+        this.historyEnabled = historyEnabled;
+        this.totalVisited = totalVisited;
         serverModes = new SearchMode[TIERS.length];
         for (Reliability tier : TIERS) {
             serverModes[tier.ordinal()] = RetroLocaterAPI.searchModeFor(SearchMode.DEFAULT, tier);
@@ -53,6 +57,20 @@ public class MessageOpenCompass implements IMessage {
      */
     public boolean canChooseMode() {
         return canChooseMode;
+    }
+
+    /**
+     * Whether the server tracks visited/skipped structures for the "next structure" feature
+     */
+    public boolean isHistoryEnabled() {
+        return historyEnabled;
+    }
+
+    /**
+     * Total number of remembered structure positions for this player in the current dimension
+     */
+    public int getTotalVisited() {
+        return totalVisited;
     }
 
     /**
@@ -75,6 +93,8 @@ public class MessageOpenCompass implements IMessage {
     public void fromBytes(ByteBuf buf) {
         hand = buf.readBoolean() ? EnumHand.OFF_HAND : EnumHand.MAIN_HAND;
         canChooseMode = buf.readBoolean();
+        historyEnabled = buf.readBoolean();
+        totalVisited = buf.readInt();
         serverModes = new SearchMode[TIERS.length];
         for (int i = 0; i < TIERS.length; i++) {
             int mode = buf.readByte();
@@ -83,7 +103,7 @@ public class MessageOpenCompass implements IMessage {
         int size = buf.readInt();
         entries = new ArrayList<>(size);
         for (int i = 0; i < size; i++) {
-            entries.add(new Entry(ByteBufUtils.readUTF8String(buf), buf.readBoolean(), ReliabilityCodec.read(buf)));
+            entries.add(new Entry(ByteBufUtils.readUTF8String(buf), buf.readBoolean(), ReliabilityCodec.read(buf), buf.readInt()));
         }
     }
 
@@ -91,6 +111,8 @@ public class MessageOpenCompass implements IMessage {
     public void toBytes(ByteBuf buf) {
         buf.writeBoolean(hand == EnumHand.OFF_HAND);
         buf.writeBoolean(canChooseMode);
+        buf.writeBoolean(historyEnabled);
+        buf.writeInt(totalVisited);
         for (SearchMode mode : serverModes) {
             buf.writeByte(mode.ordinal());
         }
@@ -99,6 +121,7 @@ public class MessageOpenCompass implements IMessage {
             ByteBufUtils.writeUTF8String(buf, entry.getId());
             buf.writeBoolean(entry.canFindUnexplored());
             ReliabilityCodec.write(buf, entry.getReliability());
+            buf.writeInt(entry.getVisitedCount());
         }
     }
 
@@ -108,11 +131,13 @@ public class MessageOpenCompass implements IMessage {
         private final boolean unexplored;
         @Nullable
         private final PredictionReliability reliability;
+        private final int visitedCount;
 
-        public Entry(String id, boolean unexplored, @Nullable PredictionReliability reliability) {
+        public Entry(String id, boolean unexplored, @Nullable PredictionReliability reliability, int visitedCount) {
             this.id = id;
             this.unexplored = unexplored;
             this.reliability = reliability;
+            this.visitedCount = visitedCount;
         }
 
         public String getId() {
@@ -133,6 +158,13 @@ public class MessageOpenCompass implements IMessage {
         @Nullable
         public PredictionReliability getReliability() {
             return reliability;
+        }
+
+        /**
+         * How many instances of this structure the player has visited or actively skipped in this dimension
+         */
+        public int getVisitedCount() {
+            return visitedCount;
         }
 
     }

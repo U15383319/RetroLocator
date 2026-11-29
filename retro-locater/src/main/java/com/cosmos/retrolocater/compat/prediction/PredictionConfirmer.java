@@ -23,6 +23,7 @@ import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /**
  * For searches whose mode confirms a prediction's tier (compat.searchByReliability, or a player's choice): settles
@@ -50,8 +51,17 @@ public final class PredictionConfirmer {
      * @return whether chunks are being generated, so the callback comes later
      */
     public static boolean locate(WorldServer world, String query, BlockPos origin, Object owner, SearchMode mode, ConfirmCallback callback) {
+        return locate(world, query, origin, owner, mode, null, callback);
+    }
+
+    /**
+     * Like {@link #locate(WorldServer, String, BlockPos, Object, SearchMode, ConfirmCallback)}, while skipping any
+     * candidate positions accepted by {@code excluded}.
+     */
+    public static boolean locate(WorldServer world, String query, BlockPos origin, Object owner, SearchMode mode,
+                                 @Nullable Predicate<BlockPos> excluded, ConfirmCallback callback) {
         JOBS.remove(owner);
-        Job job = new Job(world, query, origin, mode, callback);
+        Job job = new Job(world, query, origin, mode, excluded, callback);
         if (job.start()) {
             return false;
         }
@@ -131,6 +141,8 @@ public final class PredictionConfirmer {
         final String query;
         final BlockPos origin;
         final SearchMode mode;
+        @Nullable
+        final Predicate<BlockPos> excluded;
         final ConfirmCallback callback;
         final Deque<ChunkPos> pending = new ArrayDeque<>();
         final List<ChunkPos> loadedByUs = new ArrayList<>();
@@ -143,11 +155,12 @@ public final class PredictionConfirmer {
         int ruledOut;
         boolean done;
 
-        Job(WorldServer world, String query, BlockPos origin, SearchMode mode, ConfirmCallback callback) {
+        Job(WorldServer world, String query, BlockPos origin, SearchMode mode, @Nullable Predicate<BlockPos> excluded, ConfirmCallback callback) {
             this.world = world;
             this.query = query;
             this.origin = origin;
             this.mode = mode;
+            this.excluded = excluded;
             this.callback = callback;
         }
 
@@ -157,7 +170,7 @@ public final class PredictionConfirmer {
         boolean start() {
             BlockPos previous = position;
             // The mode decides which tiers take part at all, see SearchPolicy
-            position = SearchPolicy.during(mode, () -> world.findNearestStructure(query, origin, false));
+            position = SearchPolicy.during(mode, excluded, () -> world.findNearestStructure(query, origin, false));
             if (position == null) {
                 finish(null, PredictionStatus.NOT_PREDICTED);
                 return true;
@@ -201,7 +214,7 @@ public final class PredictionConfirmer {
                 releaseChunks();
                 if (status == PredictionStatus.CONFIRMED) {
                     // Point at the structure that generated, the nearest one to the prediction
-                    BlockPos recorded = SearchPolicy.during(mode, () -> world.findNearestStructure(query, position, false));
+                    BlockPos recorded = SearchPolicy.during(mode, excluded, () -> world.findNearestStructure(query, position, false));
                     finish(recorded != null ? recorded : position, PredictionStatus.CONFIRMED);
                 } else {
                     ruledOut++;

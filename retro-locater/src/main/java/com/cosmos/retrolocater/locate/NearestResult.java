@@ -19,7 +19,7 @@ public final class NearestResult {
     }
 
     public void offer(@Nullable BlockPos pos) {
-        if (pos == null) {
+        if (pos == null || SearchPolicy.isExcluded(pos)) {
             return;
         }
         long distance = distanceSq(pos.getX(), pos.getZ());

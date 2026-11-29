@@ -121,6 +121,28 @@ public final class Predictions {
         return registration == null ? null : registration.reliability;
     }
 
+    /**
+     * How far (in blocks, along x and along z) two positions of the structure named by {@code query} may be apart
+     * and still be the same instance (e.g. a predicted anchor and the structure that really generated there).
+     */
+    public static int exclusionRadius(String query) {
+        int radius = MATCH_DISTANCE;
+        if (query == null || query.trim().isEmpty()) {
+            return radius;
+        }
+        StructureQuery parsed = StructureQuery.parse(query);
+        Map<String, Registration> registrations;
+        synchronized (Predictions.class) {
+            registrations = new LinkedHashMap<>(PREDICTORS);
+        }
+        for (Map.Entry<String, Registration> entry : registrations.entrySet()) {
+            if (parsed.matches(entry.getKey())) {
+                radius = Math.max(radius, entry.getValue().matchDistance);
+            }
+        }
+        return radius;
+    }
+
     public static synchronized void clearCaches() {
         CACHE.clear();
         CACHE_CLEARERS.forEach(Runnable::run);
@@ -208,7 +230,7 @@ public final class Predictions {
                     chunks++;
                     Prediction prediction = predict(id, world, originChunkX + dx, originChunkZ + dz);
                     BlockPos position = prediction.getPosition();
-                    if (position == null || isContradicted(registration, records, prediction)
+                    if (position == null || SearchPolicy.isExcluded(position) || isContradicted(registration, records, prediction)
                             || recordedHere && isConfirmed(registration, records, prediction.getAnchor())) {
                         continue;
                     }

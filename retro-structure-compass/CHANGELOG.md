@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.3.0]
+
+### Added
+- Visited structure history and "next structure" locating (requires Retro Locator Almanac 1.3.0):
+  - Remembered per player and dimension in world data, surviving deaths, restarts and crafting a new compass
+  - Approaching a confirmed or exact target within `history.visitRadius` (default 64 blocks) automatically records it as visited; unconfirmed predictions wait until confirmed so false predictions never pollute history
+  - Shift-right-click the compass (or select and locate its current target again in the screen) to actively skip the current target and point to the next nearest instance
+  - Toggle "Skip Visited" per compass and reset history (per structure or for the whole dimension) directly in the compass screen, with visited counts shown on each row
+  - Clear feedback when no more unvisited structures remain in range, plus `history.enabled`, `history.visitRadius`, `history.maxEntriesPerStructure` and `history.autoResetWhenExhausted` server config options
+
 ## [1.2.0]
 
 ### Added

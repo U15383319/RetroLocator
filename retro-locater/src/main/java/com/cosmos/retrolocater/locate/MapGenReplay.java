@@ -100,6 +100,9 @@ public final class MapGenReplay {
                         continue;
                     }
                     BlockPos middle = new BlockPos((chunkX << 4) + 8, 64, (chunkZ << 4) + 8);
+                    if (SearchPolicy.isExcluded(middle)) {
+                        continue;
+                    }
                     long x = middle.getX() - origin.getX();
                     long z = middle.getZ() - origin.getZ();
                     if (x * x + z * z < bestDistance) {

@@ -168,7 +168,7 @@ public final class VillageComponentSource implements IStructureSource {
                         continue;
                     }
                     for (Piece piece : piecesAt(world, village, originChunkX + dx, originChunkZ + dz)) {
-                        if (matches.test(piece.id) && SearchPolicy.allowsExact(world, piece.position)) {
+                        if (matches.test(piece.id) && SearchPolicy.allowsExact(world, piece.position) && !SearchPolicy.isExcluded(piece.position)) {
                             long x = piece.position.getX() - origin.getX();
                             long z = piece.position.getZ() - origin.getZ();
                             best = Math.min(best, x * x + z * z);

@@ -26,6 +26,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 
 /**
  * Entry points for mods (or compat code) that want their structures to work with /locate
@@ -119,6 +120,23 @@ public final class RetroLocaterAPI {
     }
 
     /**
+     * Like {@link #locateStructure(WorldServer, String, BlockPos)}, skipping candidate positions accepted by
+     * {@code excluded} (only x and z are meaningful) so callers can locate the next nearest structure.
+     */
+    @Nullable
+    public static BlockPos locateStructure(WorldServer world, String query, BlockPos origin, @Nullable Predicate<BlockPos> excluded) {
+        return SearchPolicy.excluding(excluded, () -> world.findNearestStructure(query, origin, false));
+    }
+
+    /**
+     * Horizontal matching radius (in blocks, along x and along z) within which two positions for {@code query}
+     * should be treated as the same structure instance, accounting for predicted anchors vs. recorded centres.
+     */
+    public static int structureMatchRadius(String query) {
+        return Predictions.exclusionRadius(query);
+    }
+
+    /**
      * The biomes that can be in this dimension, as far as can be told: the one biome of a single-biome dimension
      * (the vanilla nether and end), otherwise the registered biomes that a table of vanilla's and popular mods'
      * biomes doesn't place in another dimension. A mod dimension the table fully knows (the Twilight Forest, the
@@ -185,7 +203,16 @@ public final class RetroLocaterAPI {
      */
     public static boolean locateStructureConfirmed(WorldServer world, String query, BlockPos origin, Object owner, @Nullable ICommandSender requester,
                                                    SearchMode requested, ConfirmCallback callback) {
-        return PredictionConfirmer.locate(world, query, origin, owner, PredictionConfirmer.effectiveMode(requester, requested), callback);
+        return locateStructureConfirmed(world, query, origin, owner, requester, requested, null, callback);
+    }
+
+    /**
+     * Like {@link #locateStructureConfirmed(WorldServer, String, BlockPos, Object, ICommandSender, SearchMode, ConfirmCallback)},
+     * skipping candidate positions accepted by {@code excluded} (only x and z are meaningful).
+     */
+    public static boolean locateStructureConfirmed(WorldServer world, String query, BlockPos origin, Object owner, @Nullable ICommandSender requester,
+                                                   SearchMode requested, @Nullable Predicate<BlockPos> excluded, ConfirmCallback callback) {
+        return PredictionConfirmer.locate(world, query, origin, owner, PredictionConfirmer.effectiveMode(requester, requested), excluded, callback);
     }
 
     /**

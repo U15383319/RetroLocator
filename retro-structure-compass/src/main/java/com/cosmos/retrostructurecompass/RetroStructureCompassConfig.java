@@ -12,8 +12,33 @@ public class RetroStructureCompassConfig {
     @Config.Comment("Client settings")
     public static final Client client = new Client();
 
+    @Config.Comment("Visited / skipped structure history settings (server side)")
+    public static final History history = new History();
+
     public enum HudSide {
         LEFT, RIGHT
+    }
+
+    public static class History {
+
+        @Config.Comment({"Remember structures a player has arrived at or actively skipped (per player and dimension), so later searches",
+                "can skip them and point to the next nearest instance instead."})
+        public boolean enabled = true;
+
+        @Config.Comment({"Horizontal distance (in blocks) within which approaching a compass's target automatically marks that structure",
+                "as visited. Unconfirmed predictions are only marked once they confirm."})
+        @Config.RangeInt(min = 16, max = 256)
+        public int visitRadius = 64;
+
+        @Config.Comment("Maximum remembered positions per structure per player per dimension (0 = unlimited; oldest entries are dropped first)")
+        @Config.RangeInt(min = 0, max = 1000)
+        public int maxEntriesPerStructure = 128;
+
+        @Config.Comment({"When no more unsearched structures are found in range and the structure has recorded history: if true,",
+                "automatically clear that structure's history and wrap around to the nearest one; if false, keep the history",
+                "and tell the player how many were skipped so they can reset it in the GUI."})
+        public boolean autoResetWhenExhausted = false;
+
     }
 
     public static class Client {

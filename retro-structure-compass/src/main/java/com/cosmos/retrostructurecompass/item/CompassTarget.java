@@ -25,9 +25,11 @@ public final class CompassTarget {
     private final PredictionReliability reliability;
     private final boolean confirming;
     private final int ruledOut;
+    private final boolean visited;
+    private final int skipped;
 
     private CompassTarget(String structure, int dimension, @Nullable BlockPos position, boolean predicted, @Nullable PredictionReliability reliability,
-                          boolean confirming, int ruledOut) {
+                          boolean confirming, int ruledOut, boolean visited, int skipped) {
         this.structure = structure;
         this.dimension = dimension;
         this.position = position;
@@ -35,6 +37,8 @@ public final class CompassTarget {
         this.reliability = reliability;
         this.confirming = confirming;
         this.ruledOut = ruledOut;
+        this.visited = visited;
+        this.skipped = skipped;
     }
 
     @Nullable
@@ -47,7 +51,8 @@ public final class CompassTarget {
         BlockPos position = tag.getBoolean("Found") ? new BlockPos(tag.getInteger("X"), 0, tag.getInteger("Z")) : null;
         PredictionReliability reliability = tag.hasKey("Reliability") ? ReliabilityCodec.fromNBT(tag.getCompoundTag("Reliability")) : null;
         return new CompassTarget(tag.getString("Structure"), tag.getInteger("Dimension"), position, tag.getBoolean("Predicted"), reliability,
-                tag.getBoolean("Confirming"), tag.getInteger("RuledOut"));
+                tag.getBoolean("Confirming"), tag.getInteger("RuledOut"), position != null && tag.getBoolean("Visited"),
+                position == null ? tag.getInteger("Skipped") : 0);
     }
 
     /**
@@ -57,7 +62,7 @@ public final class CompassTarget {
      */
     public static void write(ItemStack stack, String structure, int dimension, @Nullable BlockPos position, boolean predicted,
                              @Nullable PredictionReliability reliability) {
-        write(stack, structure, dimension, position, predicted, reliability, 0);
+        write(stack, structure, dimension, position, predicted, reliability, 0, false, 0);
     }
 
     /**
@@ -66,6 +71,29 @@ public final class CompassTarget {
      */
     public static void write(ItemStack stack, String structure, int dimension, @Nullable BlockPos position, boolean predicted,
                              @Nullable PredictionReliability reliability, int ruledOut) {
+        write(stack, structure, dimension, position, predicted, reliability, ruledOut, false, 0);
+    }
+
+    /**
+     * Records that no further unsearched structure was found after skipping {@code skipped} previously recorded ones.
+     */
+    public static void writeExhausted(ItemStack stack, String structure, int dimension, int skipped) {
+        write(stack, structure, dimension, null, false, null, 0, false, skipped);
+    }
+
+    /**
+     * Marks an existing target as arrived at / visited without disturbing its coordinates or reliability metadata.
+     */
+    public static void markVisited(ItemStack stack, CompassTarget target) {
+        if (target.getPosition() == null) {
+            return;
+        }
+        write(stack, target.getStructure(), target.getDimension(), target.getPosition(), target.isPredicted(), target.getReliability(),
+                target.getRuledOut(), true, 0);
+    }
+
+    private static void write(ItemStack stack, String structure, int dimension, @Nullable BlockPos position, boolean predicted,
+                              @Nullable PredictionReliability reliability, int ruledOut, boolean visited, int skipped) {
         NBTTagCompound tag = new NBTTagCompound();
         tag.setString("Structure", structure);
         tag.setInteger("Dimension", dimension);
@@ -80,6 +108,12 @@ public final class CompassTarget {
         }
         if (position != null && predicted && ruledOut > 0) {
             tag.setInteger("RuledOut", ruledOut);
+        }
+        if (position != null && visited) {
+            tag.setBoolean("Visited", true);
+        }
+        if (position == null && skipped > 0) {
+            tag.setInteger("Skipped", skipped);
         }
         if (!stack.hasTagCompound()) {
             stack.setTagCompound(new NBTTagCompound());
@@ -105,6 +139,20 @@ public final class CompassTarget {
 
     public boolean isConfirming() {
         return confirming;
+    }
+
+    /**
+     * Whether the player has already arrived near this target and it was recorded in their visited history.
+     */
+    public boolean isVisited() {
+        return visited;
+    }
+
+    /**
+     * When {@link #getPosition()} is null, how many previously recorded structures were skipped before finding none.
+     */
+    public int getSkipped() {
+        return skipped;
     }
 
     /**

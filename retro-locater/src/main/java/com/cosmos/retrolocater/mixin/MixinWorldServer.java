@@ -55,7 +55,12 @@ public abstract class MixinWorldServer {
 
     @Inject(method = "findNearestStructure", at = @At("RETURN"), cancellable = true)
     private void retrolocater$locateModdedStructures(String structureName, BlockPos position, boolean findUnexplored, CallbackInfoReturnable<BlockPos> cir) {
-        if (cir.getReturnValue() == null) {
+        BlockPos vanilla = cir.getReturnValue();
+        if (vanilla != null && SearchPolicy.isExcluded(vanilla)) {
+            cir.setReturnValue(null);
+            vanilla = null;
+        }
+        if (vanilla == null) {
             BlockPos found = StructureLocateHandler.locate((WorldServer) (Object) this, structureName, position, findUnexplored);
             if (found != null) {
                 cir.setReturnValue(found);

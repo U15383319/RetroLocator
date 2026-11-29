@@ -7,9 +7,12 @@ import com.cosmos.retrostructurecompass.RetroStructureCompass;
 import com.cosmos.retrostructurecompass.RetroStructureCompassConfig;
 import com.cosmos.retrostructurecompass.StructureNames;
 import com.cosmos.retrostructurecompass.Tags;
+import com.cosmos.retrostructurecompass.history.StructureHistoryData;
 import com.cosmos.retrostructurecompass.item.CompassSearchMode;
+import com.cosmos.retrostructurecompass.item.CompassSkipVisited;
 import com.cosmos.retrostructurecompass.item.CompassTarget;
 import com.cosmos.retrostructurecompass.item.ItemStructureCompass;
+import com.cosmos.retrostructurecompass.network.MessageClearHistory;
 import com.cosmos.retrostructurecompass.network.MessageLocate;
 import com.cosmos.retrostructurecompass.network.MessageOpenCompass;
 import com.cosmos.retrostructurecompass.network.MessageTeleport;
@@ -47,18 +50,24 @@ public class GuiStructureCompass extends GuiScreen {
     private static final int SORT = 2;
     private static final int CANCEL = 3;
     private static final int MODE = 4;
+    private static final int SKIP_VISITED = 5;
+    private static final int CLEAR_HISTORY = 6;
 
     private final EnumHand hand;
     private final boolean canChooseMode;
+    private final boolean historyEnabled;
+    private int totalVisited;
     /**
      * The server's side of the list: what each mode does with each reliability tier
      */
-    private final MessageOpenCompass server;
+    private MessageOpenCompass server;
     private SearchMode mode;
+    private boolean skipVisited;
     private final List<Row> rows = new ArrayList<>();
     private final List<Row> shown = new ArrayList<>();
     private boolean sortByMod;
     private int selected = -1;
+    private boolean initialSelectDone;
 
     private GuiTextField search;
     /**
@@ -72,16 +81,46 @@ public class GuiStructureCompass extends GuiScreen {
     private GuiButton teleportButton;
     private GuiButton sortButton;
     private GuiButton modeButton;
+    @Nullable
+    private GuiButton skipVisitedButton;
+    @Nullable
+    private GuiButton clearHistoryButton;
 
     public GuiStructureCompass(MessageOpenCompass message) {
         hand = message.getHand();
         canChooseMode = message.canChooseMode();
+        historyEnabled = message.isHistoryEnabled();
+        totalVisited = message.getTotalVisited();
         server = message;
         mode = CompassSearchMode.get(Minecraft.getMinecraft().player.getHeldItem(hand));
+        skipVisited = CompassSkipVisited.isEnabled(Minecraft.getMinecraft().player.getHeldItem(hand));
         sortByMod = RetroStructureCompassConfig.client.sortByMod;
         for (MessageOpenCompass.Entry entry : message.getEntries()) {
             rows.add(new Row(entry));
         }
+    }
+
+    /**
+     * Refreshes entries and visited counts in place after clearing history, preserving the search filter and selection.
+     */
+    public void updateFromServer(MessageOpenCompass message) {
+        String selectedId = selected >= 0 && selected < shown.size() ? shown.get(selected).id : null;
+        server = message;
+        totalVisited = message.getTotalVisited();
+        rows.clear();
+        for (MessageOpenCompass.Entry entry : message.getEntries()) {
+            rows.add(new Row(entry));
+        }
+        refresh();
+        if (selectedId != null) {
+            for (int i = 0; i < shown.size(); i++) {
+                if (shown.get(i).id.equals(selectedId)) {
+                    selected = i;
+                    break;
+                }
+            }
+        }
+        updateButtons();
     }
 
     @Override
@@ -92,8 +131,9 @@ public class GuiStructureCompass extends GuiScreen {
         search = new GuiTextField(0, fontRenderer, width / 2 - 150, 22, canChooseMode ? 196 : 300, 18);
         search.setText(text);
         search.setFocused(true);
+        int listTop = historyEnabled ? 68 : 46;
         // With advanced tooltips (F3+H) each row gets a third line for the full structure id
-        list = new RowList(mc, width, height, 46, height - 36, mc.gameSettings.advancedItemTooltips ? 32 : 22);
+        list = new RowList(mc, width, height, listTop, height - 36, mc.gameSettings.advancedItemTooltips ? 32 : 22);
         buttonList.clear();
         locateButton = addButton(new GuiButton(LOCATE, 0, height - 28, 0, 20, I18n.format(Tags.MOD_ID + ".gui.locate")));
         // Ops only, like /tp. Goes to the selected structure, or with none selected to the one the compass already
@@ -104,7 +144,7 @@ public class GuiStructureCompass extends GuiScreen {
         }
         sortButton = addButton(new GuiButton(SORT, 0, height - 28, 0, 20, ""));
         addButton(new GuiButton(CANCEL, 0, height - 28, 0, 20, I18n.format("gui.cancel")));
-        // Spread the buttons over the 308 pixels the list is wide
+        // Spread the bottom buttons over the 308 pixels the list is wide
         int buttonWidth = (308 - 4 * (buttonList.size() - 1)) / buttonList.size();
         for (int i = 0; i < buttonList.size(); i++) {
             buttonList.get(i).x = width / 2 - 154 + i * (buttonWidth + 4);
@@ -113,7 +153,17 @@ public class GuiStructureCompass extends GuiScreen {
         if (canChooseMode) {
             modeButton = addButton(new GuiButton(MODE, width / 2 + 50, 21, 104, 20, modeLabel()));
         }
+        skipVisitedButton = null;
+        clearHistoryButton = null;
+        if (historyEnabled) {
+            skipVisitedButton = addButton(new GuiButton(SKIP_VISITED, width / 2 - 154, 44, 152, 20, skipVisitedLabel()));
+            clearHistoryButton = addButton(new GuiButton(CLEAR_HISTORY, width / 2 + 2, 44, 152, 20, ""));
+        }
         refresh();
+        if (!initialSelectDone) {
+            initialSelectDone = true;
+            selectCurrentTarget();
+        }
     }
 
     @Override
@@ -154,8 +204,8 @@ public class GuiStructureCompass extends GuiScreen {
         if (button.id == LOCATE && selected >= 0) {
             locate(shown.get(selected));
         } else if (button.id == TELEPORT) {
-            if (selected >= 0) {
-                RetroStructureCompass.NETWORK.sendToServer(new MessageLocate(hand, shown.get(selected).id, mode, true));
+            if (selected >= 0 && !isUnvisitedCurrent()) {
+                RetroStructureCompass.NETWORK.sendToServer(new MessageLocate(hand, shown.get(selected).id, mode, skipVisited, true));
             } else {
                 RetroStructureCompass.NETWORK.sendToServer(new MessageTeleport(hand));
             }
@@ -171,6 +221,21 @@ public class GuiStructureCompass extends GuiScreen {
         } else if (button.id == MODE) {
             mode = CompassSearchMode.next(mode);
             modeButton.displayString = modeLabel();
+        } else if (button.id == SKIP_VISITED) {
+            skipVisited = !skipVisited;
+            if (skipVisitedButton != null) {
+                skipVisitedButton.displayString = skipVisitedLabel();
+            }
+            updateButtons();
+        } else if (button.id == CLEAR_HISTORY) {
+            Row chosen = selected >= 0 && selected < shown.size() ? shown.get(selected) : null;
+            if (!isShiftKeyDown() && chosen != null) {
+                if (chosen.visitedCount > 0) {
+                    RetroStructureCompass.NETWORK.sendToServer(new MessageClearHistory(hand, chosen.id));
+                }
+            } else if (totalVisited > 0) {
+                RetroStructureCompass.NETWORK.sendToServer(new MessageClearHistory(hand, ""));
+            }
         }
     }
 
@@ -179,6 +244,9 @@ public class GuiStructureCompass extends GuiScreen {
         // The world stays visible behind the list, dimmed like behind an inventory
         drawDefaultBackground();
         hoveredDetail = null;
+        if (clearHistoryButton != null) {
+            updateClearHistoryButton();
+        }
         list.drawScreen(mouseX, mouseY, partialTicks);
         drawCenteredString(fontRenderer, I18n.format(Tags.MOD_ID + ".gui.title"), width / 2, 8, 0xFFFFFF);
         search.drawTextBox();
@@ -192,6 +260,12 @@ public class GuiStructureCompass extends GuiScreen {
         super.drawScreen(mouseX, mouseY, partialTicks);
         if (modeButton != null && modeButton.isMouseOver()) {
             String description = I18n.format(Tags.MOD_ID + ".gui.mode." + mode.name().toLowerCase(Locale.ROOT) + ".desc");
+            drawHoveringText(fontRenderer.listFormattedStringToWidth(description, 200), mouseX, mouseY);
+        } else if (skipVisitedButton != null && skipVisitedButton.isMouseOver()) {
+            String description = I18n.format(Tags.MOD_ID + ".gui.skip_visited.desc");
+            drawHoveringText(fontRenderer.listFormattedStringToWidth(description, 200), mouseX, mouseY);
+        } else if (clearHistoryButton != null && clearHistoryButton.isMouseOver()) {
+            String description = I18n.format(Tags.MOD_ID + ".gui.clear_history.desc");
             drawHoveringText(fontRenderer.listFormattedStringToWidth(description, 200), mouseX, mouseY);
         } else if (hoveredDetail != null) {
             drawHoveringText(fontRenderer.listFormattedStringToWidth(hoveredDetail, 200), mouseX, mouseY);
@@ -221,11 +295,62 @@ public class GuiStructureCompass extends GuiScreen {
         updateButtons();
     }
 
+    private void selectCurrentTarget() {
+        CompassTarget target = CompassTarget.read(mc.player.getHeldItem(hand));
+        if (target == null || target.getDimension() != mc.player.world.provider.getDimension()) {
+            return;
+        }
+        String currentId = StructureHistoryData.normalize(target.getStructure());
+        for (int i = 0; i < shown.size(); i++) {
+            if (StructureHistoryData.normalize(shown.get(i).id).equals(currentId)) {
+                selected = i;
+                list.scrollBy(i * list.getSlotHeight());
+                updateButtons();
+                return;
+            }
+        }
+    }
+
     private void updateButtons() {
         locateButton.enabled = selected >= 0;
+        locateButton.displayString = I18n.format(Tags.MOD_ID + (isAdvancingCurrent() ? ".gui.next" : ".gui.locate"));
         if (teleportButton != null) {
             teleportButton.enabled = selected >= 0 || hasTargetHere();
         }
+        if (clearHistoryButton != null) {
+            updateClearHistoryButton();
+        }
+    }
+
+    private void updateClearHistoryButton() {
+        Row chosen = selected >= 0 && selected < shown.size() ? shown.get(selected) : null;
+        if (!isShiftKeyDown() && chosen != null) {
+            clearHistoryButton.displayString = I18n.format(Tags.MOD_ID + ".gui.clear_structure", chosen.visitedCount);
+            clearHistoryButton.enabled = chosen.visitedCount > 0;
+        } else {
+            clearHistoryButton.displayString = I18n.format(Tags.MOD_ID + ".gui.clear_all", totalVisited);
+            clearHistoryButton.enabled = totalVisited > 0;
+        }
+    }
+
+    private boolean isAdvancingCurrent() {
+        if (!historyEnabled || !skipVisited || selected < 0 || selected >= shown.size()) {
+            return false;
+        }
+        CompassTarget target = CompassTarget.read(mc.player.getHeldItem(hand));
+        return target != null && !target.isConfirming() && target.getPosition() != null
+                && target.getDimension() == mc.player.world.provider.getDimension()
+                && StructureHistoryData.normalize(target.getStructure()).equals(StructureHistoryData.normalize(shown.get(selected).id));
+    }
+
+    private boolean isUnvisitedCurrent() {
+        if (selected < 0 || selected >= shown.size()) {
+            return false;
+        }
+        CompassTarget target = CompassTarget.read(mc.player.getHeldItem(hand));
+        return target != null && !target.isConfirming() && target.getPosition() != null && !target.isVisited()
+                && target.getDimension() == mc.player.world.provider.getDimension()
+                && StructureHistoryData.normalize(target.getStructure()).equals(StructureHistoryData.normalize(shown.get(selected).id));
     }
 
     private boolean hasTargetHere() {
@@ -237,8 +362,12 @@ public class GuiStructureCompass extends GuiScreen {
         return I18n.format(Tags.MOD_ID + ".gui.mode." + mode.name().toLowerCase(Locale.ROOT));
     }
 
+    private String skipVisitedLabel() {
+        return I18n.format(Tags.MOD_ID + (skipVisited ? ".gui.skip_visited.on" : ".gui.skip_visited.off"));
+    }
+
     private void locate(Row row) {
-        RetroStructureCompass.NETWORK.sendToServer(new MessageLocate(hand, row.id, mode, false));
+        RetroStructureCompass.NETWORK.sendToServer(new MessageLocate(hand, row.id, mode, skipVisited, false));
         mc.displayGuiScreen(null);
     }
 
@@ -251,6 +380,7 @@ public class GuiStructureCompass extends GuiScreen {
         final boolean unexplored;
         @Nullable
         final PredictionReliability reliability;
+        final int visitedCount;
 
         Row(MessageOpenCompass.Entry entry) {
             id = entry.getId();
@@ -261,6 +391,7 @@ public class GuiStructureCompass extends GuiScreen {
             modName = mod != null ? mod.getName() : namespace;
             unexplored = entry.canFindUnexplored();
             reliability = entry.getReliability();
+            visitedCount = entry.getVisitedCount();
         }
 
     }
@@ -341,6 +472,9 @@ public class GuiStructureCompass extends GuiScreen {
                         detail += "  " + I18n.format(Tags.MOD_ID + ".gui.generated_only");
                     }
                 }
+            }
+            if (historyEnabled && row.visitedCount > 0) {
+                detail += "  " + I18n.format(Tags.MOD_ID + ".gui.visited", row.visitedCount);
             }
             int room = getListWidth() - 8;
             if (fontRenderer.getStringWidth(detail) > room) {

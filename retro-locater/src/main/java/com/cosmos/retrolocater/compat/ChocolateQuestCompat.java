@@ -226,6 +226,9 @@ public final class ChocolateQuestCompat implements IStructureSource {
                     }
                     if (!id.isEmpty() && matches.test(id) && !world.isChunkGeneratedAt(chunkX, chunkZ)) {
                         BlockPos middle = new BlockPos((chunkX << 4) + 8, 64, (chunkZ << 4) + 8);
+                        if (SearchPolicy.isExcluded(middle)) {
+                            continue;
+                        }
                         long x = middle.getX() - origin.getX();
                         long z = middle.getZ() - origin.getZ();
                         best = Math.min(best, x * x + z * z);
