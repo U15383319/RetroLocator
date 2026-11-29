@@ -26,6 +26,7 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.text.TextFormatting;
+import net.minecraft.world.World;
 import net.minecraftforge.common.config.Config;
 import net.minecraftforge.common.config.ConfigManager;
 import net.minecraftforge.fml.common.Loader;
@@ -34,6 +35,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
 import java.io.IOException;
+import java.lang.ref.WeakReference;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -52,6 +54,13 @@ public class GuiStructureCompass extends GuiScreen {
     private static final int MODE = 4;
     private static final int SKIP_VISITED = 5;
     private static final int CLEAR_HISTORY = 6;
+
+    /**
+     * Last search text remembered while staying in the same world and dimension
+     */
+    private static String lastSearch = "";
+    private static int lastDimension = Integer.MIN_VALUE;
+    private static WeakReference<World> lastWorld = new WeakReference<>(null);
 
     private final EnumHand hand;
     private final boolean canChooseMode;
@@ -126,7 +135,8 @@ public class GuiStructureCompass extends GuiScreen {
     @Override
     public void initGui() {
         Keyboard.enableRepeatEvents(true);
-        String text = search != null ? search.getText() : "";
+        boolean restored = search == null;
+        String text = restored ? restoredSearch() : search.getText();
         // The mode button, where the server lets this player choose, takes the right end of the search row
         search = new GuiTextField(0, fontRenderer, width / 2 - 150, 22, canChooseMode ? 196 : 300, 18);
         search.setText(text);
@@ -162,6 +172,17 @@ public class GuiStructureCompass extends GuiScreen {
         refresh();
         if (!initialSelectDone) {
             initialSelectDone = true;
+            if (restored && !text.isEmpty()) {
+                if (shown.isEmpty() && !rows.isEmpty()) {
+                    search.setText("");
+                    rememberSearch("");
+                    refresh();
+                } else {
+                    // Select the restored query so typing replaces it immediately
+                    search.setCursorPositionEnd();
+                    search.setSelectionPos(0);
+                }
+            }
             selectCurrentTarget();
         }
     }
@@ -169,6 +190,9 @@ public class GuiStructureCompass extends GuiScreen {
     @Override
     public void onGuiClosed() {
         Keyboard.enableRepeatEvents(false);
+        if (search != null) {
+            rememberSearch(search.getText());
+        }
     }
 
     @Override
@@ -189,8 +213,41 @@ public class GuiStructureCompass extends GuiScreen {
 
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        if (mouseButton == 1 && isInsideSearch(mouseX, mouseY)) {
+            search.setText("");
+            search.setFocused(true);
+            rememberSearch("");
+            refresh();
+            return;
+        }
         super.mouseClicked(mouseX, mouseY, mouseButton);
         search.mouseClicked(mouseX, mouseY, mouseButton);
+    }
+
+    private boolean isInsideSearch(int mouseX, int mouseY) {
+        return mouseX >= search.x && mouseX < search.x + search.width
+                && mouseY >= search.y && mouseY < search.y + search.height;
+    }
+
+    private String restoredSearch() {
+        World world = mc != null ? mc.world : null;
+        if (world == null || lastWorld.get() != world || world.provider.getDimension() != lastDimension) {
+            return "";
+        }
+        return lastSearch;
+    }
+
+    private void rememberSearch(String text) {
+        World world = mc != null ? mc.world : null;
+        if (world != null) {
+            lastWorld = new WeakReference<>(world);
+            lastDimension = world.provider.getDimension();
+            lastSearch = text.trim().isEmpty() ? "" : text;
+        } else {
+            lastWorld = new WeakReference<>(null);
+            lastDimension = Integer.MIN_VALUE;
+            lastSearch = "";
+        }
     }
 
     @Override

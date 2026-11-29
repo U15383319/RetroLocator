@@ -15,6 +15,7 @@
 - `client.hudSide` and `client.hudLineOffset`: show the target and distance in the top right corner instead, or lower down, e.g. below a minimap in that corner
 
 ### Changed
+- The search box remembers the last query while staying in the same world and dimension, selects it on reopen so typing replaces it immediately, and clears it on right-click (or automatically if it matches nothing)
 - In the list, a note too long for its row ends with "..." and shows whole when hovered, instead of being cut off
 
 ## [1.1.0]
