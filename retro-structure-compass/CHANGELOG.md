@@ -1,18 +1,15 @@
 # Changelog
 
-## [1.3.0]
-
-### Added
-- Visited structure history and "next structure" locating (requires Retro Locator Almanac 1.3.0):
-  - Remembered per player and dimension in world data, surviving deaths, restarts and crafting a new compass
-  - Approaching a confirmed or exact target within `history.visitRadius` (default 64 blocks) automatically records it as visited; unconfirmed predictions wait until confirmed so false predictions never pollute history
-  - Shift-right-click the compass (or select and locate its current target again in the screen) to actively skip the current target and point to the next nearest instance
-  - Toggle "Skip Visited" per compass and reset history (per structure or for the whole dimension) directly in the compass screen, with visited counts shown on each row
-  - Clear feedback when no more unvisited structures remain in range, plus `history.enabled`, `history.visitRadius`, `history.maxEntriesPerStructure` and `history.autoResetWhenExhausted` server config options
-
 ## [1.2.0]
 
 ### Added
+- Visited structure history and "next structure" locating (requires Retro Locator Almanac 1.2.0):
+  - Remembered per player and dimension in world data, surviving deaths, restarts and crafting a new compass
+  - Approaching a confirmed or exact target within `history.visitRadius` (default 64 blocks), or teleporting to it, automatically records it as visited; unconfirmed predictions wait until confirmed so false predictions never pollute history
+  - Shift-right-click the compass (or select its current target in the screen and press Next) to actively skip the current target and point to the next nearest instance; switching to another structure without visiting or skipping leaves the unvisited target intact
+  - Toggle "Skip Visited" per compass and reset history (per structure when selected, or for the whole dimension when nothing is selected or holding Shift) directly in the compass screen, with visited counts shown on each row
+  - Clicking Teleport on an unvisited current target teleports directly to it instead of skipping it; once visited, Teleport advances to the next unvisited instance
+  - Clear feedback when no more unvisited structures remain in range, plus `history.enabled`, `history.visitRadius`, `history.maxEntriesPerStructure` and `history.autoResetWhenExhausted` server config options
 - Names for Deeper Depths' trial chambers, Raids Backport's pillager outposts and Oceanic Expanse's shipwrecks, and for Ice and Fire: RotN Edition's lightning dragon roosts, graveyards and dread ruins
 - Names for Into The Maelstrom's mineshafts, golden ruins, fortresses, strongholds and cliff temples, TofuCraftReload's castles, mineshafts, villages and buildings, and Fish's Undead Rising's small cemeteries and desert tombs
 - `client.hudSide` and `client.hudLineOffset`: show the target and distance in the top right corner instead, or lower down, e.g. below a minimap in that corner

@@ -93,7 +93,7 @@ Some older packs load mixins another way. Instead of adding MixinBooter next to 
 
 ## For developers
 
-`RetroLocaterAPI` lets other mods register their structures, record them, and locate structures and biomes the same way `/locate` does.
+`RetroLocaterAPI` lets other mods register their structures, record them, and locate structures and biomes the same way `/locate` does—including position-exclusion predicates (`locateStructure`, `locateStructureConfirmed`, `structureMatchRadius`) for skipping already-visited structures to locate the next nearest instance.
 
 ## License and source
 

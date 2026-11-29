@@ -1,14 +1,10 @@
 # Changelog
 
-## [1.3.0]
+## [1.2.0]
 
 ### Added
 - `RetroLocaterAPI.locateStructure` and `RetroLocaterAPI.locateStructureConfirmed` overloads that accept a position exclusion predicate, letting callers such as compasses skip already-visited structures and locate the next nearest instance across vanilla MapGen structures (villages, temples, monuments, mansions, strongholds, nether fortresses, end cities, mineshafts), replayed modded MapGen structures, seed-based predictions, recorded structures, mod record sources, village pieces, Chocolate Quest Repoured plans, and non-replayable modded chunk generators
 - `RetroLocaterAPI.structureMatchRadius` so callers match excluded positions using each structure's own predicted-to-recorded tolerance
-
-## [1.2.0]
-
-### Added
 - Deeper Depths 1.1.2a: trial chambers are predicted exactly (a grid from the seed, kept outside oceans), asking the mod's own placement check
 - Raids Backport 1.1.5b: pillager outposts are predicted (high, depends on how the area is explored: a village counts only while it hasn't generated, so an outpost can only come where none was predicted, never be missing where one was), and read from the list of outposts the mod keeps, which covers outposts from before installing (`compat.raidsOutposts`)
 - Oceanic Expanse 1.2.3: shipwrecks are predicted (high), replaying its roll with Forge's random for each ocean chunk
