@@ -2,7 +2,7 @@
 
 A biome compass for Minecraft 1.12.2: choose a biome and the needle points to the nearest place with it, **biomes added by other mods included, and unexplored areas too**. Inspired by [Nature's Compass](https://www.curseforge.com/minecraft/mc-mods/natures-compass).
 
-**Requires** [Retro Locator Almanac](../retro-locater) (its `/locate biome` does the finding) and MixinBooter. The compass is an item, so all three go on both the server and the client.
+**Requires** [Retro Locator Almanac](../retro-locater) (1.2.0 or later; its `/locate biome` does the finding) and MixinBooter. The compass is an item, so all three go on both the server and the client.
 
 ### Usage
 
@@ -15,12 +15,16 @@ A biome compass for Minecraft 1.12.2: choose a biome and the needle points to th
    The same layout as Nature's Compass with leaves instead of logs, so the two recipes don't clash when both mods are installed.
 2. Right-click with it to open the biome list (translucent, so you still see the world, as behind an inventory; the game doesn't pause):
    - each row shows the biome's mod and climate (cold / temperate / warm / ocean, rain / snow / dry); with advanced tooltips (F3+H) also its registry name;
-   - the search box at the top filters by name (the translated and the original English name both work), registry name or mod;
+   - the search box at the top filters by name (the translated and the original English name both work), registry name or mod; it remembers your last query while staying in the same world and dimension, selects it on reopen so typing replaces it immediately, and clears on right-click;
    - the sort button switches between by name and by mod, and remembers it (client config `client.sortByMod`);
-   - select a biome and press Locate (or double-click it, or press Enter).
+   - select a biome and press Locate (or double-click it, or press Enter). When selecting the compass's current target with **Skip Visited** on, the button switches to **Next** to jump to the next distinct patch.
 3. The server finds the nearest place with that biome from the seed, the hotbar says "Found Plains, N blocks away", and the needle keeps pointing there.
-4. While held, the target biome, its coordinates and the distance show in the top left corner (client config `client.showHud` turns it off; `client.hudSide` moves them to the top right, `client.hudLineOffset` lower down, e.g. below a minimap in that corner). The tooltip shows the target and coordinates too.
-5. Players allowed to use `/tp` (operators) get a Teleport button in the list: with a biome selected, it is located first (the compass then points at it) and you're teleported there; with none selected, to the compass's current target. You land on the surface (water counts) in dimensions with a sky, and in the highest air pocket below the bedrock roof in roofed ones like the nether.
+4. **Next biome & visited history**:
+   - Entering the target biome within `history.visitRadius` (64 blocks by default), stepping directly onto the target spot, or teleporting to it automatically records it in that dimension's world data (surviving deaths, restarts and crafting a new compass).
+   - **Shift-right-click** the compass (or re-locate the current target in the screen) to skip the current patch and point to the next distinct patch of that biome. Skipping flood-fills the connected biome region (up to `history.maxRegionRadius`, default 2048 blocks) plus a minimum spacing (`history.minSpacing`, default 256 blocks), so large biomes are skipped whole while thin dividers like rivers don't immediately bounce back to the same area.
+   - Toggle **Skip Visited** per compass or click **Reset** (selected biome, or whole dimension when none is selected or holding Shift) directly in the compass screen.
+5. While held, the target biome, its coordinates and the distance show in the top left corner (client config `client.showHud` turns it off; `client.hudSide` moves them to the top right, `client.hudLineOffset` lower down, e.g. below a minimap in that corner). The tooltip shows the target and coordinates too.
+6. Players allowed to use `/tp` (operators) get a Teleport button in the list: clicking it on an unvisited current target teleports straight there without skipping it; on a visited current target or a different biome, it locates first and teleports you there; with none selected, to the compass's current target. You land on the surface (water counts) in dimensions with a sky, and in the highest air pocket below the bedrock roof in roofed ones like the nether.
 
 ### Finding
 

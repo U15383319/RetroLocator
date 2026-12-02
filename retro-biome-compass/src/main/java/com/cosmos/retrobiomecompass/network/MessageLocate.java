@@ -21,17 +21,20 @@ public class MessageLocate implements IMessage {
 
     private EnumHand hand;
     private String biome;
+    private boolean skipVisited;
     private boolean teleport;
 
     public MessageLocate() {
     }
 
     /**
-     * @param teleport then teleport there, for the teleport button with a biome selected
+     * @param skipVisited whether to skip biome patches the player already visited or actively skipped
+     * @param teleport    then teleport there, for the teleport button with a biome selected
      */
-    public MessageLocate(EnumHand hand, String biome, boolean teleport) {
+    public MessageLocate(EnumHand hand, String biome, boolean skipVisited, boolean teleport) {
         this.hand = hand;
         this.biome = biome;
+        this.skipVisited = skipVisited;
         this.teleport = teleport;
     }
 
@@ -39,6 +42,7 @@ public class MessageLocate implements IMessage {
     public void fromBytes(ByteBuf buf) {
         hand = buf.readBoolean() ? EnumHand.OFF_HAND : EnumHand.MAIN_HAND;
         biome = ByteBufUtils.readUTF8String(buf);
+        skipVisited = buf.readBoolean();
         teleport = buf.readBoolean();
     }
 
@@ -46,6 +50,7 @@ public class MessageLocate implements IMessage {
     public void toBytes(ByteBuf buf) {
         buf.writeBoolean(hand == EnumHand.OFF_HAND);
         ByteBufUtils.writeUTF8String(buf, biome);
+        buf.writeBoolean(skipVisited);
         buf.writeBoolean(teleport);
     }
 
@@ -58,7 +63,7 @@ public class MessageLocate implements IMessage {
                 return null;
             }
             // Network thread: the search reads the world, run it on the server thread
-            player.getServerWorld().addScheduledTask(() -> ItemBiomeCompass.locate(player, message.hand, message.biome, message.teleport));
+            player.getServerWorld().addScheduledTask(() -> ItemBiomeCompass.locate(player, message.hand, message.biome, message.skipVisited, message.teleport));
             return null;
         }
 

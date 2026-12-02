@@ -17,9 +17,15 @@ public class ClientProxy extends CommonProxy {
 
     @Override
     public void openCompassScreen(MessageOpenCompass message) {
-        // Network thread: open the screen on the client thread
+        // Network thread: open or refresh the screen on the client thread
         Minecraft minecraft = Minecraft.getMinecraft();
-        minecraft.addScheduledTask(() -> minecraft.displayGuiScreen(new GuiBiomeCompass(message.getHand(), message.getBiomes(), message::getStatus)));
+        minecraft.addScheduledTask(() -> {
+            if (minecraft.currentScreen instanceof GuiBiomeCompass) {
+                ((GuiBiomeCompass) minecraft.currentScreen).updateFromServer(message);
+            } else {
+                minecraft.displayGuiScreen(new GuiBiomeCompass(message));
+            }
+        });
     }
 
 }

@@ -67,7 +67,11 @@ public class CompassHud {
         lines.add(ClientBiomeNames.displayName(target.getBiome()));
         BlockPos position = target.getPosition();
         if (position == null) {
-            lines.add(I18n.format(Tags.MOD_ID + ".tooltip.not_found"));
+            if (target.getSkipped() > 0) {
+                lines.add(I18n.format(Tags.MOD_ID + ".tooltip.exhausted", target.getSkipped()));
+            } else {
+                lines.add(I18n.format(Tags.MOD_ID + ".tooltip.not_found"));
+            }
             return;
         }
         lines.add(I18n.format(Tags.MOD_ID + ".hud.position", position.getX(), position.getZ()));
@@ -77,6 +81,9 @@ public class CompassHud {
             double dx = position.getX() + 0.5 - player.posX;
             double dz = position.getZ() + 0.5 - player.posZ;
             lines.add(I18n.format(Tags.MOD_ID + ".hud.distance", (int) Math.sqrt(dx * dx + dz * dz)));
+            if (target.isVisited()) {
+                lines.add(I18n.format(Tags.MOD_ID + ".tooltip.visited"));
+            }
         }
     }
 

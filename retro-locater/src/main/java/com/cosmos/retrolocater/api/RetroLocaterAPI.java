@@ -20,6 +20,7 @@ import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -186,6 +187,20 @@ public final class RetroLocaterAPI {
     @Nullable
     public static BlockPos locateBiome(WorldServer world, Biome biome, BlockPos origin) {
         return BiomeLocator.locate(world, Collections.singletonList(biome), origin, RetroLocaterConfig.biomes.searchRadius);
+    }
+
+    /**
+     * Like {@link #locateBiome(WorldServer, Biome, BlockPos)}, skipping the connected biome regions around
+     * {@code excludedSeeds} (flood-filled up to {@code maxRegionRadius} blocks from each seed) plus at least
+     * {@code minSpacing} blocks horizontally around every seed.
+     *
+     * @return a position (its y is not meaningful), or null if no non-excluded instance is within the radius
+     */
+    @Nullable
+    public static BlockPos locateBiome(WorldServer world, Biome biome, BlockPos origin,
+                                       @Nullable Collection<BlockPos> excludedSeeds, int minSpacing, int maxRegionRadius) {
+        return BiomeLocator.locate(world, Collections.singletonList(biome), origin, RetroLocaterConfig.biomes.searchRadius,
+                excludedSeeds, minSpacing, maxRegionRadius);
     }
 
     /**

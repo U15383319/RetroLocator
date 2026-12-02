@@ -18,6 +18,39 @@ public class RetroBiomeCompassConfig {
     @Config.Comment("Client settings")
     public static final Client client = new Client();
 
+    @Config.Comment("Visited biome history and \"next biome\" settings. Set on the server.")
+    public static final History history = new History();
+
+    public static class History {
+
+        @Config.Comment({"Remember biomes each player has arrived at or actively skipped (shift-right-click or locating the current target",
+                "again) per dimension, so the compass can locate the next biome patch."})
+        public boolean enabled = true;
+
+        @Config.Comment("Horizontal distance in blocks within which entering the target biome automatically marks it visited")
+        @Config.RangeInt(min = 8, max = 512)
+        public int visitRadius = 64;
+
+        @Config.Comment({"Minimum horizontal distance in blocks skipped around each visited biome spot, in addition to skipping its connected",
+                "region (prevents thin dividers like rivers from immediately re-matching the same area)."})
+        @Config.RangeInt(min = 0, max = 4096)
+        public int minSpacing = 256;
+
+        @Config.Comment({"Maximum radius in blocks for flood-filling the connected patch of a visited biome, so vast biomes such as oceans",
+                "are bounded instead of skipping the entire map."})
+        @Config.RangeInt(min = 64, max = 8192)
+        public int maxRegionRadius = 2048;
+
+        @Config.Comment("Maximum number of visited spots remembered per player, dimension and biome; oldest entries are dropped first")
+        @Config.RangeInt(min = 1, max = 512)
+        public int maxEntriesPerBiome = 64;
+
+        @Config.Comment({"When no more unvisited patches of a biome are found within search range, automatically clear its history and wrap",
+                "around to the nearest one instead of reporting none left."})
+        public boolean autoResetWhenExhausted = false;
+
+    }
+
     public enum HudSide {
         LEFT, RIGHT
     }

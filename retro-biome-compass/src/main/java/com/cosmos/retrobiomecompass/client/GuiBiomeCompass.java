@@ -4,9 +4,13 @@ import com.cosmos.retrobiomecompass.BiomeNames;
 import com.cosmos.retrobiomecompass.RetroBiomeCompass;
 import com.cosmos.retrobiomecompass.RetroBiomeCompassConfig;
 import com.cosmos.retrobiomecompass.Tags;
+import com.cosmos.retrobiomecompass.history.BiomeHistoryData;
+import com.cosmos.retrobiomecompass.item.CompassSkipVisited;
 import com.cosmos.retrobiomecompass.item.CompassTarget;
 import com.cosmos.retrobiomecompass.item.ItemBiomeCompass;
+import com.cosmos.retrobiomecompass.network.MessageClearHistory;
 import com.cosmos.retrobiomecompass.network.MessageLocate;
+import com.cosmos.retrobiomecompass.network.MessageOpenCompass;
 import com.cosmos.retrobiomecompass.network.MessageTeleport;
 import com.cosmos.retrolocater.api.BiomeStatus;
 import net.minecraft.client.Minecraft;
@@ -37,7 +41,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.Function;
 
 /**
  * Pick the biome the compass should point to. Each row shows the biome's mod and climate, like Nature's Compass.
@@ -48,6 +51,8 @@ public class GuiBiomeCompass extends GuiScreen {
     private static final int TELEPORT = 1;
     private static final int SORT = 2;
     private static final int CANCEL = 3;
+    private static final int SKIP_VISITED = 4;
+    private static final int CLEAR_HISTORY = 5;
 
     /**
      * Last search text remembered while staying in the same world and dimension
@@ -57,6 +62,9 @@ public class GuiBiomeCompass extends GuiScreen {
     private static WeakReference<World> lastWorld = new WeakReference<>(null);
 
     private final EnumHand hand;
+    private final boolean historyEnabled;
+    private int totalVisited;
+    private boolean skipVisited;
     private final List<Row> rows = new ArrayList<>();
     private final List<Row> shown = new ArrayList<>();
     private boolean sortByMod;
@@ -74,13 +82,42 @@ public class GuiBiomeCompass extends GuiScreen {
     @Nullable
     private GuiButton teleportButton;
     private GuiButton sortButton;
+    @Nullable
+    private GuiButton skipVisitedButton;
+    @Nullable
+    private GuiButton clearHistoryButton;
 
-    public GuiBiomeCompass(EnumHand hand, List<String> biomes, Function<String, BiomeStatus> statuses) {
-        this.hand = hand;
+    public GuiBiomeCompass(MessageOpenCompass message) {
+        hand = message.getHand();
+        historyEnabled = message.isHistoryEnabled();
+        totalVisited = message.getTotalVisited();
+        skipVisited = CompassSkipVisited.isEnabled(Minecraft.getMinecraft().player.getHeldItem(hand));
         sortByMod = RetroBiomeCompassConfig.client.sortByMod;
-        for (String id : biomes) {
-            rows.add(new Row(id, statuses.apply(id)));
+        for (MessageOpenCompass.Entry entry : message.getEntries()) {
+            rows.add(new Row(entry));
         }
+    }
+
+    /**
+     * Refreshes entries and visited counts in place after clearing history, preserving the search filter and selection.
+     */
+    public void updateFromServer(MessageOpenCompass message) {
+        String selectedId = selected >= 0 && selected < shown.size() ? shown.get(selected).id : null;
+        totalVisited = message.getTotalVisited();
+        rows.clear();
+        for (MessageOpenCompass.Entry entry : message.getEntries()) {
+            rows.add(new Row(entry));
+        }
+        refresh();
+        if (selectedId != null) {
+            for (int i = 0; i < shown.size(); i++) {
+                if (shown.get(i).id.equals(selectedId)) {
+                    selected = i;
+                    break;
+                }
+            }
+        }
+        updateButtons();
     }
 
     @Override
@@ -91,8 +128,9 @@ public class GuiBiomeCompass extends GuiScreen {
         search = new GuiTextField(0, fontRenderer, width / 2 - 150, 22, 300, 18);
         search.setText(text);
         search.setFocused(true);
+        int listTop = historyEnabled ? 68 : 46;
         // With advanced tooltips (F3+H) each row gets a third line for the biome's registry name
-        list = new RowList(mc, width, height, 46, height - 36, mc.gameSettings.advancedItemTooltips ? 32 : 22);
+        list = new RowList(mc, width, height, listTop, height - 36, mc.gameSettings.advancedItemTooltips ? 32 : 22);
         buttonList.clear();
         locateButton = addButton(new GuiButton(LOCATE, 0, height - 28, 0, 20, I18n.format(Tags.MOD_ID + ".gui.locate")));
         // Ops only, like /tp. Goes to the selected biome, or with none selected to where the compass already points
@@ -102,11 +140,17 @@ public class GuiBiomeCompass extends GuiScreen {
         }
         sortButton = addButton(new GuiButton(SORT, 0, height - 28, 0, 20, ""));
         addButton(new GuiButton(CANCEL, 0, height - 28, 0, 20, I18n.format("gui.cancel")));
-        // Spread the buttons over the 308 pixels the list is wide
+        // Spread the bottom buttons over the 308 pixels the list is wide
         int buttonWidth = (308 - 4 * (buttonList.size() - 1)) / buttonList.size();
         for (int i = 0; i < buttonList.size(); i++) {
             buttonList.get(i).x = width / 2 - 154 + i * (buttonWidth + 4);
             buttonList.get(i).width = buttonWidth;
+        }
+        skipVisitedButton = null;
+        clearHistoryButton = null;
+        if (historyEnabled) {
+            skipVisitedButton = addButton(new GuiButton(SKIP_VISITED, width / 2 - 154, 44, 152, 20, skipVisitedLabel()));
+            clearHistoryButton = addButton(new GuiButton(CLEAR_HISTORY, width / 2 + 2, 44, 152, 20, ""));
         }
         refresh();
         if (!initialRestoreDone) {
@@ -122,6 +166,7 @@ public class GuiBiomeCompass extends GuiScreen {
                     search.setSelectionPos(0);
                 }
             }
+            selectCurrentTarget();
         }
     }
 
@@ -199,8 +244,8 @@ public class GuiBiomeCompass extends GuiScreen {
         if (button.id == LOCATE && selected >= 0) {
             locate(shown.get(selected));
         } else if (button.id == TELEPORT) {
-            if (selected >= 0) {
-                RetroBiomeCompass.NETWORK.sendToServer(new MessageLocate(hand, shown.get(selected).id, true));
+            if (selected >= 0 && !isUnvisitedCurrent()) {
+                RetroBiomeCompass.NETWORK.sendToServer(new MessageLocate(hand, shown.get(selected).id, skipVisited, true));
             } else {
                 RetroBiomeCompass.NETWORK.sendToServer(new MessageTeleport(hand));
             }
@@ -213,6 +258,21 @@ public class GuiBiomeCompass extends GuiScreen {
             refresh();
         } else if (button.id == CANCEL) {
             mc.displayGuiScreen(null);
+        } else if (button.id == SKIP_VISITED) {
+            skipVisited = !skipVisited;
+            if (skipVisitedButton != null) {
+                skipVisitedButton.displayString = skipVisitedLabel();
+            }
+            updateButtons();
+        } else if (button.id == CLEAR_HISTORY) {
+            Row chosen = selected >= 0 && selected < shown.size() ? shown.get(selected) : null;
+            if (!isShiftKeyDown() && chosen != null) {
+                if (chosen.visitedCount > 0) {
+                    RetroBiomeCompass.NETWORK.sendToServer(new MessageClearHistory(hand, chosen.id));
+                }
+            } else if (totalVisited > 0) {
+                RetroBiomeCompass.NETWORK.sendToServer(new MessageClearHistory(hand, ""));
+            }
         }
     }
 
@@ -221,6 +281,9 @@ public class GuiBiomeCompass extends GuiScreen {
         // The world stays visible behind the list, dimmed like behind an inventory
         drawDefaultBackground();
         hoveredDetail = null;
+        if (clearHistoryButton != null) {
+            updateClearHistoryButton();
+        }
         list.drawScreen(mouseX, mouseY, partialTicks);
         drawCenteredString(fontRenderer, I18n.format(Tags.MOD_ID + ".gui.title"), width / 2, 8, 0xFFFFFF);
         search.drawTextBox();
@@ -232,7 +295,13 @@ public class GuiBiomeCompass extends GuiScreen {
             drawCenteredString(fontRenderer, I18n.format(Tags.MOD_ID + key), width / 2, height / 2 - 4, 0xA0A0A0);
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
-        if (hoveredDetail != null) {
+        if (skipVisitedButton != null && skipVisitedButton.isMouseOver()) {
+            String description = I18n.format(Tags.MOD_ID + ".gui.skip_visited.desc");
+            drawHoveringText(fontRenderer.listFormattedStringToWidth(description, 200), mouseX, mouseY);
+        } else if (clearHistoryButton != null && clearHistoryButton.isMouseOver()) {
+            String description = I18n.format(Tags.MOD_ID + ".gui.clear_history.desc");
+            drawHoveringText(fontRenderer.listFormattedStringToWidth(description, 200), mouseX, mouseY);
+        } else if (hoveredDetail != null) {
             drawHoveringText(fontRenderer.listFormattedStringToWidth(hoveredDetail, 200), mouseX, mouseY);
         }
     }
@@ -259,11 +328,62 @@ public class GuiBiomeCompass extends GuiScreen {
         updateButtons();
     }
 
+    private void selectCurrentTarget() {
+        CompassTarget target = CompassTarget.read(mc.player.getHeldItem(hand));
+        if (target == null || target.getDimension() != mc.player.world.provider.getDimension()) {
+            return;
+        }
+        String currentId = BiomeHistoryData.normalize(target.getBiome());
+        for (int i = 0; i < shown.size(); i++) {
+            if (BiomeHistoryData.normalize(shown.get(i).id).equals(currentId)) {
+                selected = i;
+                list.scrollBy(i * list.getSlotHeight());
+                updateButtons();
+                return;
+            }
+        }
+    }
+
     private void updateButtons() {
         locateButton.enabled = selected >= 0;
+        locateButton.displayString = I18n.format(Tags.MOD_ID + (isAdvancingCurrent() ? ".gui.next" : ".gui.locate"));
         if (teleportButton != null) {
             teleportButton.enabled = selected >= 0 || hasTargetHere();
         }
+        if (clearHistoryButton != null) {
+            updateClearHistoryButton();
+        }
+    }
+
+    private void updateClearHistoryButton() {
+        Row chosen = selected >= 0 && selected < shown.size() ? shown.get(selected) : null;
+        if (!isShiftKeyDown() && chosen != null) {
+            clearHistoryButton.displayString = I18n.format(Tags.MOD_ID + ".gui.clear_biome", chosen.visitedCount);
+            clearHistoryButton.enabled = chosen.visitedCount > 0;
+        } else {
+            clearHistoryButton.displayString = I18n.format(Tags.MOD_ID + ".gui.clear_all", totalVisited);
+            clearHistoryButton.enabled = totalVisited > 0;
+        }
+    }
+
+    private boolean isAdvancingCurrent() {
+        if (!historyEnabled || !skipVisited || selected < 0 || selected >= shown.size()) {
+            return false;
+        }
+        CompassTarget target = CompassTarget.read(mc.player.getHeldItem(hand));
+        return target != null && target.getPosition() != null
+                && target.getDimension() == mc.player.world.provider.getDimension()
+                && BiomeHistoryData.normalize(target.getBiome()).equals(BiomeHistoryData.normalize(shown.get(selected).id));
+    }
+
+    private boolean isUnvisitedCurrent() {
+        if (selected < 0 || selected >= shown.size()) {
+            return false;
+        }
+        CompassTarget target = CompassTarget.read(mc.player.getHeldItem(hand));
+        return target != null && target.getPosition() != null && !target.isVisited()
+                && target.getDimension() == mc.player.world.provider.getDimension()
+                && BiomeHistoryData.normalize(target.getBiome()).equals(BiomeHistoryData.normalize(shown.get(selected).id));
     }
 
     private boolean hasTargetHere() {
@@ -271,8 +391,12 @@ public class GuiBiomeCompass extends GuiScreen {
         return target != null && target.getPosition() != null && target.getDimension() == mc.player.world.provider.getDimension();
     }
 
+    private String skipVisitedLabel() {
+        return I18n.format(Tags.MOD_ID + (skipVisited ? ".gui.skip_visited.on" : ".gui.skip_visited.off"));
+    }
+
     private void locate(Row row) {
-        RetroBiomeCompass.NETWORK.sendToServer(new MessageLocate(hand, row.id, false));
+        RetroBiomeCompass.NETWORK.sendToServer(new MessageLocate(hand, row.id, skipVisited, false));
         mc.displayGuiScreen(null);
     }
 
@@ -287,10 +411,12 @@ public class GuiBiomeCompass extends GuiScreen {
         final String modName;
         final String climate;
         final BiomeStatus status;
+        final int visitedCount;
 
-        Row(String id, BiomeStatus status) {
-            this.id = id;
-            this.status = status;
+        Row(MessageOpenCompass.Entry entry) {
+            id = entry.getId();
+            status = entry.getStatus();
+            visitedCount = entry.getVisitedCount();
             name = ClientBiomeNames.displayName(id);
             ownName = BiomeNames.ownName(id);
             String namespace = BiomeNames.namespace(id);
@@ -382,6 +508,9 @@ public class GuiBiomeCompass extends GuiScreen {
             }
             if (!row.climate.isEmpty()) {
                 detail += "  " + row.climate;
+            }
+            if (historyEnabled && row.visitedCount > 0) {
+                detail += "  " + I18n.format(Tags.MOD_ID + ".gui.visited", row.visitedCount);
             }
             int room = getListWidth() - 8;
             if (fontRenderer.getStringWidth(detail) > room) {
