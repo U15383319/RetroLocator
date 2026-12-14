@@ -1,0 +1,6 @@
+// License texts go into the jar, as LGPL asks when distributing it
+tasks.named('jar', Jar) {
+    from(rootProject.files('COPYING', 'COPYING.LESSER')) {
+        into 'META-INF'
+    }
+}

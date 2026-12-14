@@ -1,0 +1,12 @@
+{
+  "package": "com.cosmos.retrolocater.mixin",
+  "required": true,
+  "refmap": "mixins.retrolocater.refmap.json",
+  "target": "@env(DEFAULT)",
+  "minVersion": "0.8.5",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,56 @@
+package com.cosmos.retrolocater;
+
+import com.cosmos.retrolocater.command.CommandLocate;
+import com.cosmos.retrolocater.command.CommandRetroLocate;
+import com.cosmos.retrolocater.locate.MapGenReplay;
+import com.cosmos.retrolocater.locate.MapGenStructureTracker;
+import com.cosmos.retrolocater.poi.PoiTracker;
+import cpw.mods.fml.client.event.ConfigChangedEvent;
+import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.Mod;
+import cpw.mods.fml.common.event.FMLPostInitializationEvent;
+import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.event.FMLServerStartingEvent;
+import cpw.mods.fml.common.event.FMLServerStoppedEvent;
+import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.common.MinecraftForge;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+@Mod(modid = Tags.MOD_ID, name = Tags.MOD_NAME, version = Tags.VERSION, acceptableRemoteVersions = "*")
+public class RetroLocater {
+
+    public static final Logger LOGGER = LogManager.getLogger(Tags.MOD_NAME);
+
+    @Mod.EventHandler
+    public void preInit(FMLPreInitializationEvent event) {
+        RetroLocaterConfig.load(event.getSuggestedConfigurationFile());
+        FMLCommonHandler.instance().bus().register(this);
+        MinecraftForge.EVENT_BUS.register(PoiTracker.INSTANCE);
+    }
+
+    @Mod.EventHandler
+    public void postInit(FMLPostInitializationEvent event) {
+        // Mod-specific compat hooks will be added here in subsequent phases
+    }
+
+    @Mod.EventHandler
+    public void serverStarting(FMLServerStartingEvent event) {
+        event.registerServerCommand(new CommandLocate());
+        event.registerServerCommand(new CommandRetroLocate());
+    }
+
+    @Mod.EventHandler
+    public void serverStopped(FMLServerStoppedEvent event) {
+        MapGenStructureTracker.clear();
+        MapGenReplay.clear();
+    }
+
+    @SubscribeEvent
+    public void onConfigChanged(ConfigChangedEvent.OnConfigChangedEvent event) {
+        if (Tags.MOD_ID.equals(event.modID)) {
+            RetroLocaterConfig.sync();
+        }
+    }
+
+}
