@@ -47,6 +47,8 @@ public class CommandRetroLocate extends CommandBase {
     private static final String LIST = "list";
     private static final String VERIFY = "verify";
     private static final String PREDICTIONS = "predictions";
+    private static final String GEN = "gen";
+    private static final String SPOTCHECK = "spotcheck";
     private static final int PREDICTIONS_RADIUS = 16000;
     private static final int VERIFY_EXAMPLES = 5;
 
@@ -58,7 +60,9 @@ public class CommandRetroLocate extends CommandBase {
     @Override
     public String getCommandUsage(ICommandSender sender) {
         return "/retrolocate <structure|biome> list [filter] [dimension] | /retrolocate structure verify <id> [radius] [dimension]"
-                + " | /retrolocate structure predictions <id> [count] [dimension]";
+                + " | /retrolocate structure predictions <id> [count] [dimension]"
+                + " | /retrolocate structure gen <chunkRadius> [dimension]"
+                + " | /retrolocate structure spotcheck <id> [count] [dimension]";
     }
 
     @Override
@@ -77,6 +81,16 @@ public class CommandRetroLocate extends CommandBase {
         if (args.length >= 3 && args.length <= 5 && STRUCTURE.equals(mode) && PREDICTIONS.equalsIgnoreCase(args[1])) {
             WorldServer world = args.length > 4 ? worldOf(parseInt(sender, args[4])) : worldOf(sender);
             listPredictions(sender, world, args[2], args.length > 3 ? parseIntBounded(sender, args[3], 1, 200) : 20);
+            return;
+        }
+        if (args.length >= 3 && args.length <= 4 && STRUCTURE.equals(mode) && GEN.equalsIgnoreCase(args[1])) {
+            WorldServer world = args.length > 3 ? worldOf(parseInt(sender, args[3])) : worldOf(sender);
+            generateArea(sender, world, parseIntBounded(sender, args[2], 1, 128));
+            return;
+        }
+        if (args.length >= 3 && args.length <= 5 && STRUCTURE.equals(mode) && SPOTCHECK.equalsIgnoreCase(args[1])) {
+            WorldServer world = args.length > 4 ? worldOf(parseInt(sender, args[4])) : worldOf(sender);
+            spotCheck(sender, world, args[2], args.length > 3 ? parseIntBounded(sender, args[3], 1, 50) : 15);
             return;
         }
         if (args.length < 2 || args.length > 4 || !LIST.equalsIgnoreCase(args[1]) || !STRUCTURE.equals(mode) && !BIOME.equals(mode)) {
@@ -217,6 +231,107 @@ public class CommandRetroLocate extends CommandBase {
                 + " in chunks watched while generating, which /locate skips)" + describePositions(falsePositives)));
         int nearUnknown = misses.size() - unmatched(misses, unknownChunks, tolerance + 8).size();
         sender.addChatMessage(new ChatComponentText("  there but not predicted: " + misses.size() + " (" + nearUnknown + " next to unknown chunks)" + describePositions(misses)));
+    }
+
+    private static void generateArea(ICommandSender sender, WorldServer world, int chunkRadius) {
+        BlockPos origin = BlockPos.from(sender.getPlayerCoordinates());
+        int ox = origin.getX() >> 4;
+        int oz = origin.getZ() >> 4;
+        long start = System.nanoTime();
+        int generated = 0;
+        net.minecraft.world.gen.ChunkProviderServer provider = world.theChunkProviderServer;
+        for (int cx = ox - chunkRadius; cx <= ox + chunkRadius; cx++) {
+            for (int cz = oz - chunkRadius; cz <= oz + chunkRadius; cz++) {
+                boolean wasLoaded = ChunkStatus.isChunkLoaded(world, cx, cz);
+                provider.provideChunk(cx, cz);
+                generated++;
+                if (!wasLoaded && !world.getPlayerManager().func_152621_a(cx, cz)) {
+                    provider.unloadChunksIfNotNearSpawn(cx, cz);
+                }
+            }
+            if ((cx - (ox - chunkRadius)) % 8 == 0) {
+                provider.unloadQueuedChunks();
+            }
+        }
+        provider.unloadQueuedChunks();
+        long millis = (System.nanoTime() - start) / 1_000_000;
+        sender.addChatMessage(new ChatComponentText("Generated " + generated + " chunks (radius " + chunkRadius + " chunks = +/-"
+                + (chunkRadius * 16) + " blocks) in " + describe(world) + " in " + millis + " ms"));
+    }
+
+    private static void spotCheck(ICommandSender sender, WorldServer world, String id, int count) {
+        Predictions.Registration registration = Predictions.get(id);
+        if (registration == null) {
+            throw new CommandException("No prediction for " + id);
+        }
+        BlockPos origin = BlockPos.from(sender.getPlayerCoordinates());
+        List<Predictions.Listed> listed = Predictions.nearest(id, world, origin, count, PREDICTIONS_RADIUS);
+        net.minecraft.world.gen.ChunkProviderServer provider = world.theChunkProviderServer;
+        long start = System.nanoTime();
+        int confirmed = 0;
+        int contradicted = 0;
+        int unconfirmed = 0;
+        int maxOffset = 0;
+        StructureRecordData records = StructureRecordData.get(world);
+        for (Predictions.Listed item : listed) {
+            BlockPos pos = item.getPosition();
+            List<net.minecraft.world.ChunkCoordIntPair> toSettle = Predictions.chunksToSettle(world, id, pos);
+            java.util.LinkedHashSet<Long> chunks = new java.util.LinkedHashSet<>();
+            if (toSettle != null) {
+                for (net.minecraft.world.ChunkCoordIntPair c : toSettle) {
+                    for (int dx = -1; dx <= 1; dx++) {
+                        for (int dz = -1; dz <= 1; dz++) {
+                            chunks.add(com.cosmos.retrolocater.util.ChunkKey.asLong(c.chunkXPos + dx, c.chunkZPos + dz));
+                        }
+                    }
+                }
+            }
+            int baseCx = pos.getX() >> 4;
+            int baseCz = pos.getZ() >> 4;
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    chunks.add(com.cosmos.retrolocater.util.ChunkKey.asLong(baseCx + dx, baseCz + dz));
+                }
+            }
+            List<long[]> loadedByUs = new ArrayList<>();
+            for (long key : chunks) {
+                int cx = com.cosmos.retrolocater.util.ChunkKey.x(key);
+                int cz = com.cosmos.retrolocater.util.ChunkKey.z(key);
+                if (!ChunkStatus.isChunkLoaded(world, cx, cz)) {
+                    loadedByUs.add(new long[]{cx, cz});
+                }
+                provider.provideChunk(cx, cz);
+            }
+            PredictionStatus status = Predictions.status(world, id, pos);
+            if (status == PredictionStatus.CONFIRMED) {
+                confirmed++;
+                int nearestOffset = Integer.MAX_VALUE;
+                for (BlockPos c : records.centersOf(registration.getRecordedId())) {
+                    int off = Math.max(Math.abs(c.getX() - pos.getX()), Math.abs(c.getZ() - pos.getZ()));
+                    if (off < nearestOffset) {
+                        nearestOffset = off;
+                    }
+                }
+                if (nearestOffset < Integer.MAX_VALUE && nearestOffset > maxOffset) {
+                    maxOffset = nearestOffset;
+                }
+            } else if (status == PredictionStatus.CONTRADICTED) {
+                contradicted++;
+            } else {
+                unconfirmed++;
+            }
+            for (long[] c : loadedByUs) {
+                if (!world.getPlayerManager().func_152621_a((int) c[0], (int) c[1])) {
+                    provider.unloadChunksIfNotNearSpawn((int) c[0], (int) c[1]);
+                }
+            }
+            provider.unloadQueuedChunks();
+        }
+        long millis = (System.nanoTime() - start) / 1_000_000;
+        sender.addChatMessage(new ChatComponentText("Spotcheck " + id + " (" + listed.size() + " spots, +/-2 chunk neighborhood) in "
+                + describe(world) + " took " + millis + " ms: confirmed=" + confirmed + "/" + listed.size()
+                + ", contradicted=" + contradicted + ", unconfirmed=" + unconfirmed
+                + ", maxOffset=" + maxOffset + ", fingerprint=" + registration.getFingerprint()));
     }
 
     private static List<BlockPos> unmatched(List<BlockPos> positions, List<BlockPos> others, int tolerance) {

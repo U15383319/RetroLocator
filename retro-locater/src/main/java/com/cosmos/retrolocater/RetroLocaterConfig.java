@@ -46,7 +46,7 @@ public final class RetroLocaterConfig {
         try {
             config.load();
             general.disabledStructures = config.getStringList("disabledStructures", "general",
-                    new String[]{"twilightforest:no_feature"},
+                    new String[]{"twilightforest:no_feature", "TwilightForest:TFFeature"},
                     "Structure ids that are never located or recorded. Case-insensitive, '*' is a wildcard.");
 
             mapGenStructures.enabled = config.getBoolean("enabled", "mapGenStructures", true,
@@ -64,7 +64,13 @@ public final class RetroLocaterConfig {
                     new String[]{
                             "thaumcraft:WorldGenGreatwoodTrees",
                             "thaumcraft:WorldGenSilverwoodTrees",
-                            "twilightforest:TFGen*"
+                            "twilightforest:TFGen*",
+                            "etfuturum:WorldGenDeepslateLayerBlob",
+                            "BiomesOPlenty:SpringForcedGenerator",
+                            "BiomesOPlenty:*Tree*",
+                            "BiomesOPlenty:*Plant*",
+                            "BiomesOPlenty:*Flower*",
+                            "BiomesOPlenty:*Grass*"
                     },
                     "Generators to ignore by structure id (modid:ClassName) or class name. '*' is a wildcard.");
             worldGenerators.forcedGenerators = config.getStringList("forcedGenerators", "worldGenerators",

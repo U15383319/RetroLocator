@@ -64,9 +64,11 @@ public final class RoguelikeDungeonPrediction implements ChunkPredictor {
         try {
             RoguelikeDungeonPrediction dungeons = new RoguelikeDungeonPrediction();
             Predictions.define(ID)
-                    .matchDistance(MAX_DISTANCE + DUNGEON_SIZE)
+                    .matchDistance(180)
                     .reach(MAX_DISTANCE)
-                    .reliability(Reliability.MEDIUM)
+                    .reliability(Reliability.HIGH)
+                    .testedWith("Roguelike", "1.7.0-GTNH")
+                    .logic("9904a8ef8200bde5", "greymerk.roguelike.dungeon.Dungeon#canSpawnInChunk", "greymerk.roguelike.dungeon.Dungeon#generateNear")
                     .possibleIn(dungeons::canGenerateIn)
                     .register(dungeons);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {

@@ -4,8 +4,8 @@ repositories {
     exclusiveContent {
         forRepository {
             maven {
-                name 'CurseMaven'
-                url 'https://cursemaven.com'
+                name 'CleanroomMC CurseMaven'
+                url 'https://curse.cleanroommc.com'
             }
         }
         filter {
@@ -32,6 +32,20 @@ configurations {
 }
 
 dependencies {
+    if (propertyBool('use_dev_test_mods')) {
+        // Popular 1.7.10 structure & biome mods for live verification (runtimeOnly, never packaged into the built jar)
+        runtimeOnly rfg.deobf('curse.maven:the-twilight-forest-227639:3039937')
+        runtimeOnly rfg.deobf('curse.maven:tinkers-construct-74072:2264246')
+        runtimeOnly rfg.deobf('maven.modrinth:mantle:0.3.2b')
+        runtimeOnly(rfg.deobf('com.github.GTNewHorizons:Roguelike-Dungeons:1.7.0-GTNH')) {
+            transitive = false
+        }
+        runtimeOnly rfg.deobf('curse.maven:doomlike-dungeons-74246:2615918')
+        runtimeOnly rfg.deobf('maven.modrinth:etfuturum:2.6.2')
+        runtimeOnly rfg.deobf('curse.maven:recurrent-complex-223150:2339621')
+        runtimeOnly rfg.deobf('curse.maven:ivtoolkit-224535:2294442')
+        runtimeOnly rfg.deobf('maven.modrinth:biomes-o-plenty:2.1.0.2308')
+    }
 }
 
 if (!configurations.shade.dependencies.empty) {

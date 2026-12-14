@@ -97,7 +97,7 @@ public final class AE2MeteoritePrediction implements ChunkPredictor {
                     check = rng.nextDouble() < Double.parseDouble(split[1]) ? 1 : 0;
                 }
             }
-            if (check == -3124) {
+            if (check != 1) {
                 return Prediction.NONE;
             }
             int span = gridCellSize - 2 * margin;

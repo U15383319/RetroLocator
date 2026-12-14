@@ -37,13 +37,26 @@ public final class RecurrentComplexCompat implements IStructureSource {
 
     private RecurrentComplexCompat() throws ReflectiveOperationException {
         Class<?> dataClass = findClass(
+                "ivorius.reccomplex.worldgen.StructureGenerationData",
                 "ivorius.reccomplex.worldgen.WorldStructureGenerationData",
                 "ivorius.reccomplex.world.gen.feature.WorldStructureGenerationData");
         getGenerationData = dataClass.getMethod("get", World.class);
         instanceMap = dataClass.getDeclaredField("instanceMap");
         instanceMap.setAccessible(true);
         Class<?> entryClass = Class.forName(dataClass.getName() + "$Entry");
-        getBoundingBox = entryClass.getMethod("getBoundingBox");
+        getBoundingBox = findMethod(entryClass, "boundingBox", "getBoundingBox");
+    }
+
+    private static Method findMethod(Class<?> clazz, String... names) throws NoSuchMethodException {
+        NoSuchMethodException last = null;
+        for (String name : names) {
+            try {
+                return clazz.getMethod(name);
+            } catch (NoSuchMethodException e) {
+                last = e;
+            }
+        }
+        throw last != null ? last : new NoSuchMethodException("boundingBox");
     }
 
     private static Class<?> findClass(String... names) throws ClassNotFoundException {

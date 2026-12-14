@@ -36,6 +36,8 @@ Brings modern `/locate` to **Minecraft 1.7.10**: find vanilla and modded **struc
 - **Modded Village Pieces**: replays `VillagerRegistry` village layouts deterministically (Tinkers' Construct, Thaumcraft, Railcraft, Forestry, Witchery, Immersive Engineering, BuildCraft, etc.).
 - **Any other `IWorldGenerator` / `WorldGenerator` mod**: automatically captured via ASM + Mixin as chunks generate (with built-in whitelist for Thaumcraft 4, Witchery, Et Futurum, Chocolate Quest, AE2).
 
+See [docs/compatibility.md](docs/compatibility.md) for mod integration details, [docs/reliability.md](docs/reliability.md) for 1.7.10 empirical verification data & reliability tiers, and [docs/modpacks.md](docs/modpacks.md) for popular 1.7.10 modpack version & UniMixins compatibility audits.
+
 ### Configuration
 
 `config/retrolocater.cfg` covers structure blacklists, world generator thresholds, biome search/list radii, POI tracking (`poi.enabled`, `poi.searchRadius`, `poi.trackWorldGenChests`), compat module toggles, and per-reliability search modes (`PREDICT` / `CONFIRM` / `GENERATED`).

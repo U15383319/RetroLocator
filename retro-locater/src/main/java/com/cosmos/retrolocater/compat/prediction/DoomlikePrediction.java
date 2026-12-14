@@ -73,6 +73,8 @@ public final class DoomlikePrediction implements ChunkPredictor {
                     .matchDistance(96)
                     .settleRadius(1)
                     .reliability(Reliability.EXACT)
+                    .testedWith(modId, "1.11.0.1")
+                    .logic("152d2cd73516654d", "jaredbgreat.dldungeons.GenerationHandler#generate")
                     .possibleIn(prediction::canGenerateIn)
                     .register(prediction);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {

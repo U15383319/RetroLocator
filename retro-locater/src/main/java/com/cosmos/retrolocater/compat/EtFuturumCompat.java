@@ -139,6 +139,8 @@ public final class EtFuturumCompat {
             Predictions.define(GEODE_ID)
                     .reliability(Reliability.HIGH)
                     .matchDistance(24)
+                    .testedWith(MOD_ID, "2.6.2")
+                    .logic("db998f4432973321", "ganymedes01.etfuturum.world.EtFuturumWorldGenerator#generate")
                     .possibleIn(world -> canGenerateGeodeIn(configWorld, world))
                     .register((world, chunkX, chunkZ) -> {
                         if (!canGenerateGeodeIn(configWorld, world)) {

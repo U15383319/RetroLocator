@@ -62,14 +62,23 @@ public final class BiomeLocator {
 
     /**
      * Virtual namespaced id for a 1.7.10 biome, e.g. "minecraft:plains" or "thaumcraft:magical_forest".
+     * Preserves the "minecraft" namespace for vanilla biome IDs even when mods like Biomes O' Plenty replace their classes.
      */
     public static String biomeId(BiomeGenBase biome) {
-        String owner = ModOwnerLookup.ownerOf(biome.getClass());
+        String owner = isVanillaBiomeId(biome.biomeID) ? "minecraft" : ModOwnerLookup.ownerOf(biome.getClass());
         String rawName = displayName(biome);
         String path = rawName == null || rawName.trim().isEmpty()
                 ? "biome_" + biome.biomeID
                 : rawName.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
         return owner + ":" + path;
+    }
+
+    private static boolean isVanillaBiomeId(int id) {
+        if (id >= 0 && id <= 39) {
+            return true;
+        }
+        return (id >= 129 && id <= 134) || id == 140 || id == 149 || id == 151
+                || (id >= 155 && id <= 158) || (id >= 160 && id <= 167);
     }
 
     @Nullable

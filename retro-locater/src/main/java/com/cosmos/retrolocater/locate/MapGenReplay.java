@@ -76,7 +76,7 @@ public final class MapGenReplay {
         if (structure.getClass() == MapGenStronghold.class) {
             return nearestStronghold((MapGenStronghold) structure, world, origin, findUnexplored, false);
         }
-        if (structure.getClass() == MapGenVillage.class) {
+        if (structure instanceof MapGenVillage && decidesAsMapGenBase(structure.getClass())) {
             MapGenVillageAccessor village = (MapGenVillageAccessor) structure;
             return nearestByGrid(structure, world, origin, village.retrolocater$getDistance(), village.retrolocater$getMinDistance(),
                     10387312, findUnexplored, false, Math.max(100, maxRing / Math.max(1, village.retrolocater$getDistance()) + 2));
