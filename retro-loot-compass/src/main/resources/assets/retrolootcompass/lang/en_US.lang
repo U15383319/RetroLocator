@@ -1,0 +1,8 @@
+item.retrolootcompass.loot_compass.name=Loot Compass
+retrolootcompass.tooltip.description=Points to the nearest loot chest you haven't opened yet
+retrolootcompass.target.where=About %s blocks away, %s
+retrolootcompass.target.below=%s blocks down
+retrolootcompass.target.above=%s blocks up
+retrolootcompass.target.level=same height
+retrolootcompass.target.minecart= (in a chest minecart)
+retrolootcompass.target.none=No loot chest you haven't opened nearby

@@ -442,6 +442,63 @@ public final class PoiTracker {
         return value == null || value.isEmpty() ? null : value;
     }
 
+    @Nullable
+    public static Found findNearestLoot(WorldServer world, @Nullable String filter, BlockPos origin, int radius, int maxVerticalDistance) {
+        PoiIndex index = PoiIndex.get(world);
+        StructureQuery filterQuery = filter == null ? null : StructureQuery.parse(filter);
+        long radiusSq = (long) radius * radius;
+        Found best = null;
+        for (Object obj : new ArrayList<>(world.loadedEntityList)) {
+            if (obj instanceof Entity) {
+                Entity entity = (Entity) obj;
+                if (!entity.isDead && entity.getEntityData().getBoolean(MINECART_LOOT_TAG)) {
+                    String category = entity.getEntityData().getString(MINECART_CATEGORY_TAG);
+                    if (matches(filterQuery, category)) {
+                        best = closer3D(best, new BlockPos(entity.posX, entity.posY, entity.posZ), detailOf(category), true, origin, radiusSq, maxVerticalDistance);
+                    }
+                }
+            }
+        }
+        for (Map<Long, PoiIndex.LootEntry> inChunk : index.lootByChunk().values()) {
+            for (Map.Entry<Long, PoiIndex.LootEntry> entry : inChunk.entrySet()) {
+                PoiIndex.LootEntry loot = entry.getValue();
+                BlockPos pos = BlockPos.fromLong(entry.getKey());
+                boolean loaded = ChunkStatus.isChunkLoaded(world, pos.getX() >> 4, pos.getZ() >> 4);
+                if (loot.minecart) {
+                    if (!loaded && matches(filterQuery, loot.category)) {
+                        best = closer3D(best, pos, detailOf(loot.category), true, origin, radiusSq, maxVerticalDistance);
+                    }
+                    continue;
+                }
+                if (loaded) {
+                    TileEntity te = world.getTileEntity(pos.getX(), pos.getY(), pos.getZ());
+                    if (te == null || te.isInvalid() || !(te instanceof IInventory)) {
+                        index.removeLoot(pos);
+                        continue;
+                    }
+                }
+                if (matches(filterQuery, loot.category)) {
+                    best = closer3D(best, pos, detailOf(loot.category), false, origin, radiusSq, maxVerticalDistance);
+                }
+            }
+        }
+        return best;
+    }
+
+    private static Found closer3D(@Nullable Found best, BlockPos pos, @Nullable String detail, boolean minecart, BlockPos origin, long radiusSq, int maxVerticalDistance) {
+        long dx = (long) pos.getX() - origin.getX();
+        long dy = (long) pos.getY() - origin.getY();
+        long dz = (long) pos.getZ() - origin.getZ();
+        if (dx * dx + dz * dz > radiusSq || Math.abs(dy) > maxVerticalDistance) {
+            return best;
+        }
+        long distanceSq = dx * dx + dy * dy + dz * dz;
+        if (best != null && distanceSq >= best.distanceSq) {
+            return best;
+        }
+        return new Found(pos, detail, minecart, distanceSq);
+    }
+
     private static Found closer(@Nullable Found best, BlockPos pos, @Nullable String detail, boolean minecart, BlockPos origin, long radiusSq) {
         long dx = (long) pos.getX() - origin.getX();
         long dz = (long) pos.getZ() - origin.getZ();

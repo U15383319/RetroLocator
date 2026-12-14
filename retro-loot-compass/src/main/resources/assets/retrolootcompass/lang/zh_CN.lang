@@ -1,0 +1,8 @@
+item.retrolootcompass.loot_compass.name=战利品罗盘
+retrolootcompass.tooltip.description=指向最近的、你还没打开过的战利品箱
+retrolootcompass.target.where=约 %s 格远，%s
+retrolootcompass.target.below=下方 %s 格
+retrolootcompass.target.above=上方 %s 格
+retrolootcompass.target.level=同一高度
+retrolootcompass.target.minecart=（在运输矿车里）
+retrolootcompass.target.none=附近没有你还没打开过的战利品箱

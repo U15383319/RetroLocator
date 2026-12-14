@@ -77,6 +77,20 @@ public final class BiomeLocator {
         return biome == null ? null : biome.biomeName;
     }
 
+    @Nullable
+    public static BiomeGenBase findById(@Nullable String id) {
+        if (id == null || id.isEmpty()) {
+            return null;
+        }
+        String normalized = id.trim().toLowerCase(Locale.ROOT);
+        for (BiomeGenBase biome : allRegisteredBiomes()) {
+            if (biomeId(biome).toLowerCase(Locale.ROOT).equals(normalized)) {
+                return biome;
+            }
+        }
+        return null;
+    }
+
     public static List<BiomeGenBase> matchingBiomes(StructureQuery query) {
         List<BiomeGenBase> matches = new ArrayList<>();
         for (BiomeGenBase biome : allRegisteredBiomes()) {

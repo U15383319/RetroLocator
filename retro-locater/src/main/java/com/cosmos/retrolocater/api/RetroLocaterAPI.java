@@ -180,11 +180,16 @@ public final class RetroLocaterAPI {
     }
 
     /**
-     * Option A loot tracking API for future loot compass integration.
+     * Option A loot tracking API for loot compass integration.
      */
     @Nullable
     public static PoiTracker.Found locateUnopenedLoot(WorldServer world, @Nullable String categoryFilter, BlockPos origin, int radius) {
         return PoiTracker.findNearest(world, PoiTracker.LOOT_CHEST, categoryFilter, origin, radius);
+    }
+
+    @Nullable
+    public static PoiTracker.Found locateUnopenedLoot(WorldServer world, @Nullable String categoryFilter, BlockPos origin, int radius, int maxVerticalDistance) {
+        return PoiTracker.findNearestLoot(world, categoryFilter, origin, radius, maxVerticalDistance);
     }
 
     public static synchronized Map<String, IStructureLocator> getLocators() {

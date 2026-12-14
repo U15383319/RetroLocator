@@ -23,3 +23,6 @@ plugins {
 rootProject.name = 'Retro-Locater-1.7.10'
 
 include 'retro-locater'
+include 'retro-structure-compass'
+include 'retro-biome-compass'
+include 'retro-loot-compass'
