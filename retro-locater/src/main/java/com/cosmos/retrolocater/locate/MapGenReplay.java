@@ -70,23 +70,62 @@ public final class MapGenReplay {
         ((MapGenBaseAccessor) structure).retrolocater$setWorld(world);
         ((MapGenStructureAccessor) structure).retrolocater$initializeStructureData(world);
 
+        if (onlyGenerated) {
+            return nearestGenerated(structure, world, origin);
+        }
         if (structure.getClass() == MapGenStronghold.class) {
-            return nearestStronghold((MapGenStronghold) structure, world, origin, findUnexplored, onlyGenerated);
+            return nearestStronghold((MapGenStronghold) structure, world, origin, findUnexplored, false);
         }
         if (structure.getClass() == MapGenVillage.class) {
             MapGenVillageAccessor village = (MapGenVillageAccessor) structure;
             return nearestByGrid(structure, world, origin, village.retrolocater$getDistance(), village.retrolocater$getMinDistance(),
-                    10387312, findUnexplored, onlyGenerated, Math.max(100, maxRing / Math.max(1, village.retrolocater$getDistance()) + 2));
+                    10387312, findUnexplored, false, Math.max(100, maxRing / Math.max(1, village.retrolocater$getDistance()) + 2));
         }
         if (structure.getClass() == MapGenScatteredFeature.class) {
             MapGenScatteredFeatureAccessor temple = (MapGenScatteredFeatureAccessor) structure;
             return nearestByGrid(structure, world, origin, temple.retrolocater$getMaxDistance(), temple.retrolocater$getMinDistance(),
-                    14357617, findUnexplored, onlyGenerated, Math.max(100, maxRing / Math.max(1, temple.retrolocater$getMaxDistance()) + 2));
+                    14357617, findUnexplored, false, Math.max(100, maxRing / Math.max(1, temple.retrolocater$getMaxDistance()) + 2));
         }
         if (structure.getClass() == MapGenNetherBridge.class) {
-            return nearestNetherFortress(structure, world, origin, findUnexplored, onlyGenerated, Math.max(64, maxRing / 16 + 2));
+            return nearestNetherFortress(structure, world, origin, findUnexplored, false, Math.max(64, maxRing / 16 + 2));
         }
-        return nearestByChunkRings(structure, world, origin, findUnexplored, onlyGenerated, maxRing);
+        return nearestByChunkRings(structure, world, origin, findUnexplored, false, maxRing);
+    }
+
+    @Nullable
+    private static BlockPos nearestGenerated(MapGenStructure structure, World world, BlockPos origin) {
+        Map structureMap = ((MapGenStructureAccessor) structure).retrolocater$getStructureMap();
+        if (structureMap == null || structureMap.isEmpty()) {
+            return null;
+        }
+        BlockPos best = null;
+        long bestDistance = Long.MAX_VALUE;
+        for (Object value : structureMap.values()) {
+            if (!(value instanceof StructureStart)) {
+                continue;
+            }
+            StructureStart start = (StructureStart) value;
+            if (!start.isSizeableStructure()) {
+                continue;
+            }
+            int chunkX = start.func_143019_e();
+            int chunkZ = start.func_143018_f();
+            if (!ChunkStatus.isChunkGenerated(world, chunkX, chunkZ)) {
+                continue;
+            }
+            BlockPos middle = new BlockPos((chunkX << 4) + 8, 64, (chunkZ << 4) + 8);
+            if (SearchPolicy.isExcluded(middle)) {
+                continue;
+            }
+            long dx = (long) middle.getX() - origin.getX();
+            long dz = (long) middle.getZ() - origin.getZ();
+            long distSq = dx * dx + dz * dz;
+            if (distSq < bestDistance) {
+                bestDistance = distSq;
+                best = middle;
+            }
+        }
+        return best;
     }
 
     @Nullable

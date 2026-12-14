@@ -151,6 +151,21 @@ public final class MapGenStructureTracker {
         }
     }
 
+    public static List<MapGenStructure> generators(WorldServer world) {
+        List<MapGenStructure> generators = new ArrayList<>();
+        if (!RetroLocaterConfig.mapGenStructures.enabled) {
+            return generators;
+        }
+        for (MapGenStructure structure : candidates(world).values()) {
+            bind(structure, world);
+            MapGenStructure unwrapped = unwrap(structure);
+            if (!generators.contains(unwrapped)) {
+                generators.add(unwrapped);
+            }
+        }
+        return generators;
+    }
+
     public static void collectIds(WorldServer world, Collection<String> ids) {
         if (RetroLocaterConfig.mapGenStructures.enabled) {
             ids.addAll(candidates(world).keySet());

@@ -1,6 +1,8 @@
 package com.cosmos.retrolocater.api;
 
 import com.cosmos.retrolocater.RetroLocaterConfig;
+import com.cosmos.retrolocater.compat.prediction.PredictionConfirmer;
+import com.cosmos.retrolocater.compat.prediction.Predictions;
 import com.cosmos.retrolocater.locate.BiomeHomes;
 import com.cosmos.retrolocater.locate.BiomeLocator;
 import com.cosmos.retrolocater.locate.SearchPolicy;
@@ -23,6 +25,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
 /**
@@ -68,7 +71,10 @@ public final class RetroLocaterAPI {
         for (Map.Entry<String, List<String>> entry : StructureLocateHandler.describeIds(world).entrySet()) {
             PredictionReliability reliability = null;
             if (entry.getValue().contains(SOURCE_PREDICTED)) {
-                reliability = rated.getOrDefault(entry.getKey(), EXACT);
+                reliability = Predictions.reliability(entry.getKey());
+                if (reliability == null) {
+                    reliability = rated.getOrDefault(entry.getKey(), EXACT);
+                }
             }
             entries.add(new StructureEntry(entry.getKey(), entry.getValue(), reliability));
         }
@@ -91,7 +97,38 @@ public final class RetroLocaterAPI {
     }
 
     public static int structureMatchRadius(String query) {
-        return DEFAULT_MATCH_RADIUS;
+        return Predictions.exclusionRadius(query);
+    }
+
+    public static boolean locateStructureConfirmed(WorldServer world, String query, BlockPos origin, Object owner,
+                                                   @Nullable ICommandSender requester, SearchMode requested, ConfirmCallback callback) {
+        return locateStructureConfirmed(world, query, origin, owner, requester, requested, null, callback);
+    }
+
+    public static boolean locateStructureConfirmed(WorldServer world, String query, BlockPos origin, Object owner,
+                                                   @Nullable ICommandSender requester, SearchMode requested,
+                                                   @Nullable Predicate<BlockPos> excluded, ConfirmCallback callback) {
+        return PredictionConfirmer.locate(world, query, origin, owner, PredictionConfirmer.effectiveMode(requester, requested), excluded, callback);
+    }
+
+    public static boolean locateStructureConfirmed(WorldServer world, String query, BlockPos origin, Object owner,
+                                                   @Nullable ICommandSender requester, SearchMode requested,
+                                                   BiConsumer<BlockPos, PredictionStatus> callback) {
+        return locateStructureConfirmed(world, query, origin, owner, requester, requested,
+                (ConfirmCallback) (position, status, ruledOut) -> callback.accept(position, status));
+    }
+
+    public static boolean isConfirming(Object owner) {
+        return PredictionConfirmer.isRunning(owner);
+    }
+
+    public static PredictionStatus predictionStatus(WorldServer world, String query, BlockPos position) {
+        return Predictions.status(world, query, position);
+    }
+
+    @Nullable
+    public static PredictionReliability predictionReliability(WorldServer world, String query, BlockPos position) {
+        return Predictions.reliabilityAt(world, query, position);
     }
 
     public static List<BiomeGenBase> listBiomes(WorldServer world) {
@@ -139,10 +176,7 @@ public final class RetroLocaterAPI {
     }
 
     public static boolean canChooseSearchMode(ICommandSender requester) {
-        if (!RetroLocaterConfig.compat.playerChoice) {
-            return false;
-        }
-        return !RetroLocaterConfig.compat.choiceOperatorsOnly || requester.canCommandSenderUseCommand(2, "locate");
+        return PredictionConfirmer.canChoose(requester);
     }
 
     /**

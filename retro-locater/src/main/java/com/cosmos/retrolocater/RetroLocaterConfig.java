@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Forge 1.7.10 Configuration wrapper mirroring the 1.12.2 RetroLocaterConfig layout.
@@ -24,6 +25,7 @@ public final class RetroLocaterConfig {
     public static final Compat compat = new Compat();
 
     private static Configuration config;
+    private static final List<String> compatDisabled = new CopyOnWriteArrayList<>();
     private static volatile GlobList disabledStructureGlobs;
     private static volatile GlobList disabledGeneratorGlobs;
     private static volatile GlobList forcedGeneratorGlobs;
@@ -83,8 +85,18 @@ public final class RetroLocaterConfig {
             poi.trackWorldGenChests = config.getBoolean("trackWorldGenChests", "poi", true,
                     "Also mark non-empty chests placed during chunk population as unopened loot chests (fallback for mods that bypass ChestGenHooks).");
 
+            compat.twilightForest = config.getBoolean("twilightForest", "compat", true,
+                    "Locate Twilight Forest major features directly from TFFeature's deterministic grid (exact, unexplored included).");
+            compat.battleTowers = config.getBoolean("battleTowers", "compat", true,
+                    "Locate Battle Towers from AtomicStryker's WorldGenHandler tower list (includes towers generated before install).");
+            compat.recurrentComplex = config.getBoolean("recurrentComplex", "compat", true,
+                    "Locate Recurrent Complex structures by name from WorldStructureGenerationData.");
+            compat.recurrentComplexDecorations = config.getBoolean("recurrentComplexDecorations", "compat", false,
+                    "Also list Recurrent Complex decorations (trees, mushrooms, saplings).");
+            compat.villagePieces = config.getBoolean("villagePieces", "compat", true,
+                    "Locate pieces other mods add to vanilla villages via VillagerRegistry (exact, unexplored included).");
             compat.predictStructures = config.getBoolean("predictStructures", "compat", true,
-                    "Predict where structures generate from seed/biomes where supported.");
+                    "Predict where structures of supported 1.7.10 mods generate from seed/biomes (Roguelike, Doomlike, Tinkers, Thaumcraft 4, Chocolate Quest, AE2 meteorites).");
             compat.disabledPredictions = config.getStringList("disabledPredictions", "compat",
                     new String[0],
                     "Predicted structures to leave out by id; '*' is a wildcard.");
@@ -92,6 +104,12 @@ public final class RetroLocaterConfig {
                     "Whether players may choose search mode (default|predict|confirm|generated) in /locate structure.");
             compat.choiceOperatorsOnly = config.getBoolean("choiceOperatorsOnly", "compat", false,
                     "With playerChoice, only operators (permission level 2) may choose search mode.");
+            compat.confirmMaxSeconds = config.getInt("confirmMaxSeconds", "compat", 20, 1, 300,
+                    "How long CONFIRM mode keeps generating chunks before giving up, in seconds.");
+            compat.confirmMaxCandidates = config.getInt("confirmMaxCandidates", "compat", 64, 1, 256,
+                    "Maximum predicted candidates CONFIRM mode checks before giving up.");
+            compat.confirmMillisPerTick = config.getInt("confirmMillisPerTick", "compat", 20, 1, 50,
+                    "Server tick budget for CONFIRM mode chunk generation, in milliseconds.");
             compat.predictionSearchRadius = config.getInt("predictionSearchRadius", "compat", 4096, 256, 32000,
                     "How far replayed/predicted structures are searched for, in blocks.");
 
@@ -126,6 +144,13 @@ public final class RetroLocaterConfig {
         }
     }
 
+    public static void disableForCompat(String pattern) {
+        if (!compatDisabled.contains(pattern)) {
+            compatDisabled.add(pattern);
+            invalidateCaches();
+        }
+    }
+
     public static void invalidateCaches() {
         disabledStructureGlobs = null;
         disabledGeneratorGlobs = null;
@@ -139,6 +164,7 @@ public final class RetroLocaterConfig {
             List<String> combined = new ArrayList<>();
             combined.addAll(Arrays.asList(general.disabledStructures));
             combined.addAll(Arrays.asList(worldGenerators.disabledGenerators));
+            combined.addAll(compatDisabled);
             list = new GlobList(combined.toArray(new String[0]));
             disabledStructureGlobs = list;
         }
@@ -148,7 +174,9 @@ public final class RetroLocaterConfig {
     public static boolean isGeneratorDisabled(String id, String className) {
         GlobList list = disabledGeneratorGlobs;
         if (list == null) {
-            list = new GlobList(worldGenerators.disabledGenerators);
+            List<String> combined = new ArrayList<>(Arrays.asList(worldGenerators.disabledGenerators));
+            combined.addAll(compatDisabled);
+            list = new GlobList(combined.toArray(new String[0]));
             disabledGeneratorGlobs = list;
         }
         return list.matches(id) || list.matches(className);
@@ -202,11 +230,19 @@ public final class RetroLocaterConfig {
     }
 
     public static class Compat {
+        public boolean twilightForest = true;
+        public boolean battleTowers = true;
+        public boolean recurrentComplex = true;
+        public boolean recurrentComplexDecorations = false;
+        public boolean villagePieces = true;
         public boolean predictStructures = true;
         public String[] disabledPredictions = {};
         public SearchByReliability searchByReliability = new SearchByReliability();
         public boolean playerChoice = true;
         public boolean choiceOperatorsOnly = false;
+        public int confirmMaxSeconds = 20;
+        public int confirmMaxCandidates = 64;
+        public int confirmMillisPerTick = 20;
         public int predictionSearchRadius = 4096;
     }
 

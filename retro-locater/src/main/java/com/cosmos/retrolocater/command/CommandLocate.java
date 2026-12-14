@@ -2,10 +2,14 @@ package com.cosmos.retrolocater.command;
 
 import com.cosmos.retrolocater.RetroLocaterConfig;
 import com.cosmos.retrolocater.api.BlockPos;
+import com.cosmos.retrolocater.api.PredictionReliability;
+import com.cosmos.retrolocater.api.PredictionStatus;
+import com.cosmos.retrolocater.api.Reliability;
 import com.cosmos.retrolocater.api.RetroLocaterAPI;
 import com.cosmos.retrolocater.api.SearchMode;
+import com.cosmos.retrolocater.compat.prediction.PredictionConfirmer;
+import com.cosmos.retrolocater.compat.prediction.Predictions;
 import com.cosmos.retrolocater.locate.BiomeLocator;
-import com.cosmos.retrolocater.locate.SearchPolicy;
 import com.cosmos.retrolocater.locate.StructureLocateHandler;
 import com.cosmos.retrolocater.locate.StructureQuery;
 import com.cosmos.retrolocater.mixin.EntityPlayerMPAccessor;
@@ -34,6 +38,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Brings /locate to Minecraft 1.7.10:
@@ -46,7 +51,7 @@ import java.util.Locale;
  */
 public class CommandLocate extends CommandBase {
 
-    public static final String USAGE = "/locate <structure> | /locate structure <structure> [default|predict|generated]"
+    public static final String USAGE = "/locate <structure> | /locate structure <structure> [default|predict|confirm|generated]"
             + " | /locate biome <biome> | /locate poi <nether_portal|spawner|loot_chest> [mob|category]";
 
     private static final String STRUCTURE = "structure";
@@ -101,26 +106,63 @@ public class CommandLocate extends CommandBase {
             throw new CommandException(chinese ? "这个命令只能在服务器上用" : "This command only works on the server");
         }
         WorldServer server = (WorldServer) world;
-        SearchMode effective = requested;
         if (requested != SearchMode.DEFAULT && !RetroLocaterAPI.canChooseSearchMode(sender)) {
-            effective = SearchMode.DEFAULT;
             IChatComponent ignored = new ChatComponentText(chinese
                     ? "（服务器没有开放选择搜索方式，已按服务器的设置搜索）"
                     : "(choosing how to search isn't enabled on this server, searching as the server is set up)");
             ignored.getChatStyle().setColor(EnumChatFormatting.GRAY);
             sender.addChatMessage(ignored);
         }
+        SearchMode mode = PredictionConfirmer.effectiveMode(sender, requested);
         BlockPos origin = BlockPos.from(sender.getPlayerCoordinates());
-        BlockPos pos = SearchPolicy.during(effective, () -> StructureLocateHandler.locate(server, name, origin, false));
+        boolean later = RetroLocaterAPI.locateStructureConfirmed(server, name, origin, sender, sender, requested,
+                (pos, status, ruledOut) -> reportStructure(sender, server, name, mode, origin, pos, status, ruledOut));
+        if (later) {
+            IChatComponent wait = new ChatComponentText(chinese
+                    ? "正在生成预测位置附近的区块来确认，请稍候……"
+                    : "Generating the area around the predicted position to see whether it is really there...");
+            wait.getChatStyle().setColor(EnumChatFormatting.GRAY);
+            sender.addChatMessage(wait);
+        }
+    }
+
+    private static void reportStructure(ICommandSender sender, WorldServer world, String name, SearchMode mode, BlockPos origin,
+                                        @Nullable BlockPos pos, PredictionStatus status, int ruledOut) {
+        boolean chinese = isChinese(sender);
         if (pos == null) {
             IChatComponent failure = new ChatComponentText(chinese
                     ? "找不到附近的 " + name + " 结构"
                     : "Could not locate any " + name + " feature");
             failure.getChatStyle().setColor(EnumChatFormatting.RED);
             sender.addChatMessage(failure);
+            Set<Reliability> leftOut = Predictions.tiersLeftOut(world, name, mode);
+            if (!leftOut.isEmpty()) {
+                List<String> tiers = new ArrayList<>();
+                for (Reliability tier : leftOut) {
+                    tiers.add(ReliabilityText.tier(tier, chinese));
+                }
+                IChatComponent hint = new ChatComponentText(chinese
+                        ? "（它的预测位置没有用上：按这次的搜索方式，可信度" + String.join("、", tiers) + "的只找已生成的）"
+                        : "(its predicted positions weren't used: searching this way, " + String.join(", ", tiers) + " reliability only finds generated ones)");
+                hint.getChatStyle().setColor(EnumChatFormatting.GRAY);
+                sender.addChatMessage(hint);
+            }
             return;
         }
-        sender.addChatMessage(located(sender, name, pos, origin, chinese));
+        IChatComponent message = located(sender, name, pos, origin, chinese);
+        if (status == PredictionStatus.UNCONFIRMED) {
+            PredictionReliability reliability = RetroLocaterAPI.predictionReliability(world, name, pos);
+            String tier = reliability == null ? "" : (chinese ? "；" : "; ") + ReliabilityText.describe(reliability, chinese);
+            String gaveUp = ruledOut == 0 ? "" : chinese ? "生成确认了 " + ruledOut + " 处预测位置都没有，这是下一个"
+                    : "none of the " + ruledOut + " predicted spots checked by generating them had it, this is the next one, ";
+            boolean exact = reliability != null && reliability.getReliability() == Reliability.EXACT;
+            IChatComponent note = new ChatComponentText(exact ? chinese ? "（那里还没生成）" : " (not generated yet)"
+                    : chinese ? "（" + gaveUp + "预测位置，那里还没生成，可能不存在" + tier + "）"
+                    : " (" + gaveUp + "predicted, not generated yet, may not exist" + tier + ")");
+            note.getChatStyle().setColor(EnumChatFormatting.GRAY);
+            message.appendSibling(note);
+        }
+        sender.addChatMessage(message);
     }
 
     private static void locateBiome(ICommandSender sender, String name) {

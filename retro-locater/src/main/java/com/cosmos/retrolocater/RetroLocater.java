@@ -2,11 +2,24 @@ package com.cosmos.retrolocater;
 
 import com.cosmos.retrolocater.command.CommandLocate;
 import com.cosmos.retrolocater.command.CommandRetroLocate;
+import com.cosmos.retrolocater.compat.BattleTowersCompat;
+import com.cosmos.retrolocater.compat.EtFuturumCompat;
+import com.cosmos.retrolocater.compat.RecurrentComplexCompat;
+import com.cosmos.retrolocater.compat.TwilightForestCompat;
+import com.cosmos.retrolocater.compat.VillageComponentSource;
+import com.cosmos.retrolocater.compat.prediction.AE2MeteoritePrediction;
+import com.cosmos.retrolocater.compat.prediction.DoomlikePrediction;
+import com.cosmos.retrolocater.compat.prediction.KnownStructures;
+import com.cosmos.retrolocater.compat.prediction.PredictionConfirmer;
+import com.cosmos.retrolocater.compat.prediction.Predictions;
+import com.cosmos.retrolocater.compat.prediction.RoguelikeDungeonPrediction;
+import com.cosmos.retrolocater.compat.prediction.TinkersIslandPrediction;
 import com.cosmos.retrolocater.locate.MapGenReplay;
 import com.cosmos.retrolocater.locate.MapGenStructureTracker;
 import com.cosmos.retrolocater.poi.PoiTracker;
 import cpw.mods.fml.client.event.ConfigChangedEvent;
 import cpw.mods.fml.common.FMLCommonHandler;
+import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
@@ -26,12 +39,32 @@ public class RetroLocater {
     public void preInit(FMLPreInitializationEvent event) {
         RetroLocaterConfig.load(event.getSuggestedConfigurationFile());
         FMLCommonHandler.instance().bus().register(this);
+        FMLCommonHandler.instance().bus().register(PredictionConfirmer.INSTANCE);
         MinecraftForge.EVENT_BUS.register(PoiTracker.INSTANCE);
     }
 
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
-        // Mod-specific compat hooks will be added here in subsequent phases
+        TwilightForestCompat.init();
+        BattleTowersCompat.init();
+        RecurrentComplexCompat.init();
+        EtFuturumCompat.init();
+        VillageComponentSource.init();
+        KnownStructures.markLoadedMods();
+        if (RetroLocaterConfig.compat.predictStructures) {
+            if (Loader.isModLoaded("TConstruct")) {
+                TinkersIslandPrediction.register();
+            }
+            if (Loader.isModLoaded("Roguelike") || Loader.isModLoaded("roguelike")) {
+                RoguelikeDungeonPrediction.register();
+            }
+            if (Loader.isModLoaded("dldungeonsjdg") || Loader.isModLoaded("dldungeonsjbg")) {
+                DoomlikePrediction.register();
+            }
+            if (Loader.isModLoaded("appliedenergistics2")) {
+                AE2MeteoritePrediction.register();
+            }
+        }
     }
 
     @Mod.EventHandler
@@ -44,6 +77,9 @@ public class RetroLocater {
     public void serverStopped(FMLServerStoppedEvent event) {
         MapGenStructureTracker.clear();
         MapGenReplay.clear();
+        VillageComponentSource.clearCaches();
+        Predictions.clearCaches();
+        PredictionConfirmer.clear();
     }
 
     @SubscribeEvent

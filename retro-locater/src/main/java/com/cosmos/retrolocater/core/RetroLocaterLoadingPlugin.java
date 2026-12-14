@@ -26,6 +26,7 @@ public class RetroLocaterLoadingPlugin implements IFMLLoadingPlugin, IEarlyMixin
     @Override
     public List<String> getMixins(Set<String> loadedCoreMods) {
         return Arrays.asList(
+                "AnvilChunkLoaderAccessor",
                 "EntityPlayerMPAccessor",
                 "InventoryLargeChestAccessor",
                 "MapGenBaseAccessor",
