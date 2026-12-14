@@ -768,3 +768,22 @@ retrostructurecompass.message.history_cleared=Cleared %2$s visited record(s) for
 retrostructurecompass.message.history_cleared_all=Cleared %s visited record(s) in this dimension
 retrostructurecompass.tooltip.visited=Visited (shift-right-click for next)
 retrostructurecompass.tooltip.exhausted=No more in range (%s visited)
+
+
+# 1.7.10 Mod Structure IDs
+structure.TConstruct:SlimeIslandGen=Slime Island
+structure.Roguelike:DungeonGenerator=Roguelike Dungeon
+structure.dldungeonsjdg:GenerationHandler=Doomlike Dungeon
+structure.etfuturum:ocean_monument=Ocean Monument
+structure.etfuturum:WorldGenGeode=Amethyst Geode
+structure.etfuturum:WorldGenFossil=Fossil
+structure.appliedenergistics2:MeteoriteWorldGen=AE2 Meteorite
+structure.Thaumcraft:WorldGenEldritchRing=Eldritch Obelisk
+structure.Thaumcraft:WorldGenHilltopStones=Hilltop Stones
+structure.Thaumcraft:WorldGenMound=Barrow Hill
+structure.Thaumcraft:WorldGenTotem=Sinister Totem
+structure.witchery:WorldGenWitchHut=Witchery Hut
+structure.witchery:WorldGenStoneCircle=Stone Circle
+structure.witchery:WorldGenShack=Wilderness Shack
+structure.witchery:WorldGenWickerMan=Wicker Man
+structure.chocolateQuest:WorldGeneratorNew=Chocolate Quest Dungeon

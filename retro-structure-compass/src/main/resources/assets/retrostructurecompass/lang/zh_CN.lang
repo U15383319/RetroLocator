@@ -768,3 +768,22 @@ retrostructurecompass.message.history_cleared=已重置%1$s的 %2$s 条探索记
 retrostructurecompass.message.history_cleared_all=已清空当前维度的 %s 条探索记录
 retrostructurecompass.tooltip.visited=已到达（潜行右键寻找下一个）
 retrostructurecompass.tooltip.exhausted=范围内没有更多新的（已跳过 %s 处）
+
+
+# 1.7.10 模组结构 ID
+structure.TConstruct:SlimeIslandGen=粘液岛
+structure.Roguelike:DungeonGenerator=Roguelike 地牢
+structure.dldungeonsjdg:GenerationHandler=Doomlike 地牢
+structure.etfuturum:ocean_monument=海底神殿
+structure.etfuturum:WorldGenGeode=紫水晶晶洞
+structure.etfuturum:WorldGenFossil=化石
+structure.appliedenergistics2:MeteoriteWorldGen=AE2 陨石
+structure.Thaumcraft:WorldGenEldritchRing=邪术祭坛
+structure.Thaumcraft:WorldGenHilltopStones=山顶巨石阵
+structure.Thaumcraft:WorldGenMound=神秘古冢
+structure.Thaumcraft:WorldGenTotem=邪恶图腾
+structure.witchery:WorldGenWitchHut=巫术小屋
+structure.witchery:WorldGenStoneCircle=石圈
+structure.witchery:WorldGenShack=荒野木屋
+structure.witchery:WorldGenWickerMan=柳条人
+structure.chocolateQuest:WorldGeneratorNew=巧克力探索地牢

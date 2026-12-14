@@ -31,6 +31,7 @@ public final class RetroStructureCompassConfig {
         public HudSide hudSide = HudSide.LEFT;
         public int hudLineOffset = 0;
         public boolean sortByMod = false;
+        public boolean mapWaypoints = true;
     }
 
     public static void load(File file) {
@@ -60,6 +61,8 @@ public final class RetroStructureCompassConfig {
                 "How many lines down from the top they start, e.g. to show below a minimap in the same corner.");
         client.sortByMod = config.getBoolean("sortByMod", "client", false,
                 "Sort the structure list by mod instead of by name; the list's sort button changes and saves it.");
+        client.mapWaypoints = config.getBoolean("mapWaypoints", "client", true,
+                "Mark the target of each compass you carry as a temporary waypoint on JourneyMap 5.x (1.7.10) when installed.");
 
         if (config.hasChanged()) {
             config.save();
