@@ -47,6 +47,8 @@ public final class AE2MeteoritePrediction implements ChunkPredictor {
             Predictions.define(ID)
                     .matchDistance(48)
                     .reliability(Reliability.HIGH)
+                    .testedWith("appliedenergistics2", "rv3-beta-1104-GTNH")
+                    .logic("e5505e288f1595bd", "appeng.worldgen.MeteoriteWorldGen#generate", "appeng.util.Platform#seedFromGrid")
                     .possibleIn(predictor::canGenerateIn)
                     .register(predictor);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
@@ -78,11 +80,13 @@ public final class AE2MeteoritePrediction implements ChunkPredictor {
             int gridZ = Math.floorDiv(chunkZ << 4, gridCellSize);
 
             ReplayRandom rng = new ReplayRandom(world.getSeed());
-            long xSeed = rng.nextLong() >> 2 + 1L;
-            long zSeed = rng.nextLong() >> 2 + 1L;
+            long xSeed = rng.nextLong() >> 3;
+            long zSeed = rng.nextLong() >> 3;
             rng.setSeed((xSeed * gridX + zSeed * gridZ) ^ world.getSeed());
 
-            // Mirror AE2's exact loop over meteoriteSpawnChance (consumes rng.nextDouble() on matching dim and dim 0!)
+            // Mirror AE2's exact loop over meteoriteSpawnChance (consumes rng.nextDouble() on matching dim and dim 0).
+            // In GTNH MeteoriteWorldGen#generate, check == 1 chooses sky-drop depth (180..199) and check == 0 chooses
+            // buried depth (128); both still schedule MeteoriteSpawn unless no config entry matched (-3124).
             String[] chances = (String[]) meteoriteSpawnChance.get(aeConfig);
             int check = -3124;
             for (String chance : chances) {
@@ -97,7 +101,7 @@ public final class AE2MeteoritePrediction implements ChunkPredictor {
                     check = rng.nextDouble() < Double.parseDouble(split[1]) ? 1 : 0;
                 }
             }
-            if (check != 1) {
+            if (check == -3124) {
                 return Prediction.NONE;
             }
             int span = gridCellSize - 2 * margin;
@@ -106,8 +110,9 @@ public final class AE2MeteoritePrediction implements ChunkPredictor {
             }
             int meteorX = gridX * gridCellSize + rng.nextInt(span) + margin;
             int meteorZ = gridZ * gridCellSize + rng.nextInt(span) + margin;
+            int y = check == 1 ? 180 + rng.nextInt(20) : 128;
             if ((meteorX >> 4) == chunkX && (meteorZ >> 4) == chunkZ) {
-                return Prediction.at(new BlockPos(meteorX, 64, meteorZ));
+                return Prediction.at(new BlockPos(meteorX, y, meteorZ));
             }
         } catch (ReflectiveOperationException | NumberFormatException ignored) {
         }

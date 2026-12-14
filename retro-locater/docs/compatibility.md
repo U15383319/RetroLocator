@@ -26,10 +26,10 @@
 
 | 模组 | 结构 ID 示例 | 未探索区域 | 原理与实测状态 |
 | --- | --- | --- | --- |
-| **The Twilight Forest** | `TwilightForest:lich_tower`、`naga_courtyard`、`hydra_lair`、`dark_tower`、`ice_tower`、`final_castle` 等全部 16 类地标 | ✅ 精确 | 直接按 16×16 区块网格调用模组自身的 `TFFeature` 方法（`getFeatureDirectlyAt` / `getNearestCenterXYZ`）。实测 `2.3.8` 维度 7 全部 16 类地标正常列出与定位；`javap` 核对 `2.3.7`、`2.4.3`、`2.7.47`（GTNH 2.9.2）签名完全一致。默认过滤重复的 `TwilightForest:TFFeature` 通用捕获项 |
+| **The Twilight Forest** | `TwilightForest:lich_tower`、`naga_courtyard`、`hydra_lair`、`dark_tower`、`ice_tower`、`final_castle` 等全部 16 类地标 | ✅ 精确 | 直接按 16×16 区块网格调用模组自身的 `TFFeature` 方法（`getFeatureDirectlyAt` / `getNearestCenterXYZ`）。实测 `2.4.3`（与 `2.3.8`）维度 7 全部 16 类地标正常列出与定位；`javap` 核对 `2.3.7`、`2.7.47`（GTNH 2.9.2）签名完全一致。默认过滤重复的 `TwilightForest:TFFeature` 通用捕获项 |
 | **Et Futurum Requiem（海底神殿）** | `etfuturum:ocean_monument` | ✅ 精确 | 在原版 1.8 的 `spacing=32, separation=5, salt=10387313` 网格上以 `O(rings²)` 扫描并调用 `OceanMonument#canSpawnAt`，遵循 `ConfigWorld.enableOceanMonuments`。实测 `2.6.2` 毫秒级定位 `[648, ~, 744]` |
 | **模组村庄组件** | `TConstruct:SmelteryStructure`、`TConstruct:ToolWorkshopStructure`、`Rc:Village*`、Forestry/Railcraft/BuildCraft/IE/Mystcraft 等 | ✅ 精确 | 复现原版 `MapGenVillage` + `VillagerRegistry` 的确定性村庄拼装布局，未探索村庄也可按组件精确查找。实测匠魂冶炼炉/工匠作坊与 ReC 村庄建筑均正确识别 |
-| **Recurrent Complex** | `reccomplex:BigClockworkSite`、`MeteorSite`、`SmallAbandonedMine`、`ShrineSmallFire` 等 | ❌（已生成） | 读取 `ivorius.reccomplex.worldgen.StructureGenerationData`（`Entry#boundingBox()`），装本模组之前生成的结构也能找到，并自动屏蔽笼统的 `reccomplex:RCForgeEventHandler`。实测 `0.9.7.1.1` 成功列出 25 种具名结构，`0.9.7.1.2` 签名一致。（注：0.9.7.1.x 自身将数据写入全局 `mapStorage`，跨维度共享） |
+| **Recurrent Complex** | `reccomplex:BigClockworkSite`、`MeteorSite`、`SmallAbandonedMine`、`ShrineSmallFire` 等 | ❌（已生成） | 读取 `ivorius.reccomplex.worldgen.StructureGenerationData`（`Entry#boundingBox()`），装本模组之前生成的结构也能找到，并自动屏蔽笼统的 `reccomplex:RCForgeEventHandler`。实测 `0.9.7.1.2`（与 `0.9.7.1.1`）均正常列出具名结构。（注：0.9.7.1.x 自身将数据写入全局 `mapStorage`，跨维度共享） |
 | **Battle Towers** | `battletowers:battle_tower` | ❌（已生成） | 反射读取 Battle Towers 自身维护的已生成塔列表（`AS_BT_WorldGen` / `WorldGenHandler`），塔的位置取决于玩家探索顺序与最小间距，不适合种子预测。（尚未实装跑服复核） |
 
 ### 按种子预测（未探索区域可查）
@@ -40,9 +40,9 @@
 | --- | --- | --- | --- |
 | **匠魂（Tinkers' Construct）** | `TConstruct:SlimeIslandGen` | 重放 `ForgeChunkRandom.nextInt(PHConstruct.islandRarity) == 0`，结合 `DimensionBlacklist.isDimInBlacklist` 与超平坦配置。1.7.10 命中后直接建岛，不进延迟等待队列 | **精确 (`EXACT`)**（`1.8.8` 实测 19/19；离线 SRG 指纹核对覆盖 `1.8.7`、`1.8.8.build991`、`1.14.124-GTNH`） |
 | **Doomlike Dungeons** | `dldungeonsjdg:GenerationHandler`（或 `dldungeonsjbg:`） | 重放 `GenerationHandler` 网格中心公式（`seed + dim + 2027*(cx/cell) + 1987*(cz/cell)`）、出生点最小距离、排除群系与 `BiomeSets.getTheme` | **精确 (`EXACT`)**（`1.11.0.1` 实测 19/19） |
-| **Et Futurum Requiem（紫水晶）** | `etfuturum:WorldGenGeode` | 重放 `EtFuturumWorldGenerator` 首段 `ForgeChunkRandom` 坐标与 `amethystRarity` 掷骰及维度黑白名单 | **高 (`HIGH`)**（`2.6.2` 实测连片 93.0%、定点 15/15；`2.6.66-GTNH` 待核对） |
-| **Roguelike Dungeons** | `Roguelike:DungeonGenerator` | 重放 `Dungeon#canSpawnInChunk` 网格 + `SPAWNCHANCE` 与 `generateNear` 50 次选址（40~100 格，排除海洋/河流/沙滩/蘑菇岛）。实际中心最大偏移实测 175 格，匹配半径校准为 180 | **高 (`HIGH`)**（`1.7.0-GTNH` 实测连片 4/4、定点 15/15、`CONFIRM` 实时确认通过；离线核对 `1.5.0b` 与 `1.6.6-GTNH` 6 方法链字节码完全一致） |
-| **Applied Energistics 2（GTNH 网格版）** | `appliedenergistics2:MeteoriteWorldGen` | 仅当检测到 GTNH/Unofficial 的 `Platform#seedFromGrid` 时启用，重放 `minMeteoriteDistance` 网格与 `meteoriteSpawnChance`；传统 rv2/rv3 自动回退到通用已生成捕获 | **待修正与实测**（已核对 `rv3-beta-1104-GTNH` 字节码，待修正 `check == 0` 地下陨石逻辑并实装跑服） |
+| **Et Futurum Requiem（紫水晶）** | `etfuturum:WorldGenGeode` | 重放 `EtFuturumWorldGenerator` 首段 `ForgeChunkRandom` 坐标与 `amethystRarity` 掷骰及维度黑白名单 | **高 (`HIGH`)**（`2.6.2` 实测连片 93.0%、定点 15/15；`2.6.66-GTNH` 紫水晶字节码段逐条一致，已通过 `sameLogicAs` 登记） |
+| **Roguelike Dungeons** | `Roguelike:DungeonGenerator` | 重放 `Dungeon#canSpawnInChunk` 网格 + `SPAWNCHANCE` 与 `generateNear` 50 次选址（40~100 格，排除海洋/河流/沙滩/蘑菇岛）。实际中心最大偏移实测 175 格，匹配半径校准为 180 | **高 (`HIGH`)**（`1.5.0b` 与 `1.7.0-GTNH` 均实测定点 15/15，`CONFIRM` 实时确认通过；6 方法调用链指纹 `b6c172c03b27804d` 覆盖 `1.5.0b`/`1.6.6-GTNH`/`1.7.0-GTNH`） |
+| **Applied Energistics 2（GTNH 网格版）** | `appliedenergistics2:MeteoriteWorldGen` | 仅当检测到 GTNH/Unofficial 的 `Platform#seedFromGrid` 时启用，重放 `minMeteoriteDistance` 网格与 `meteoriteSpawnChance`（`check == 1` 空中 `y=180..199`，`check == 0` 地下 `y=128`）；传统 rv2/rv3 自动回退到通用已生成捕获 | **高 (`HIGH`)**（已按 `rv3-beta-1104-GTNH` 字节码修正并录入 SRG 指纹 `e5505e288f1595bd`，待实装跑服复核） |
 
 ### 通用捕获白名单与默认杂项过滤
 

@@ -40,29 +40,27 @@
 
 | 模组 | 版本 → 用它的整合包 | 正式 SRG 指纹审计与结论 |
 | --- | --- | --- |
-| **匠魂（Tinkers' Construct）** | `1.8.8`（`build988`）→ FTB Infinity Evolved、PO2、Space Astronomy、Regrowth、Direwolf20、Divine Journey、Crackpack、Journey to the Core | 实测版本（`EXACT`）。**审计发现**：`SlimeIslandGen` 继承了 MC `WorldGenerator`，开发环境（`rfg.deobf`）指纹为 `5c07121017d335d5`，**正式原始 JAR（SRG）指纹实为 `1953f672fe526bd0`**，待更新代码中的指纹常量 |
-| | `1.8.8.build991`（CurseForge 最新）→ Agrarian Skies 2、SkyFactory 2.5、TolkienCraft II | 逻辑相同（SRG 指纹同为 `1953f672fe526bd0`） |
+| **匠魂（Tinkers' Construct）** | `1.8.8.build991`（CurseForge 最新）→ Agrarian Skies 2、SkyFactory 2.5、TolkienCraft II | 实测版本（`EXACT`，15/15 命中），代码已使用正式 SRG 指纹 `1953f672fe526bd0` |
+| | `1.8.8`（`build988`）→ FTB Infinity Evolved、PO2、Space Astronomy、Regrowth、Direwolf20、Divine Journey、Crackpack、Journey to the Core | 实测版本 + 逻辑相同（连片 4/4、定点 15/15，SRG 指纹同为 `1953f672fe526bd0`） |
 | | `1.8.7` → FTB Departed | 逻辑相同（SRG 指纹同为 `1953f672fe526bd0`） |
 | | `1.14.124-GTNH` → GTNH 2.9.2 | 逻辑相同（SRG 指纹同为 `1953f672fe526bd0`；`PHConstruct.islandRarity`/`genIslandsFlat` 与 `DimensionBlacklist.isDimInBlacklist(int)` 签名经 `javap` 核对全部存在） |
-| **Roguelike Dungeons** | `1.7.0-GTNH` → GTNH Maven 较新版 | 实测版本（`HIGH`）；当前 2 方法 SRG 指纹 `9904a8ef8200bde5` 与开发环境一致；**完整 6 方法调用链**（`DungeonGenerator#generate` + `Dungeon#{spawnInChunk,canSpawnInChunk,generateNear,getNearbyCoord,validLocation}`）SRG 指纹为 `b6c172c03b27804d` |
-| | `1.6.6-GTNH` → GTNH 2.9.2 | 逻辑相同（2 方法与 6 方法 SRG 指纹均与 `1.7.0-GTNH` 完全一致） |
-| | `1.5.0b`（CurseForge 最新）→ Crackpack、TolkienCraft II | 逻辑相同（2 方法与 6 方法 SRG 指纹均与 `1.7.0-GTNH` 完全一致，说明 1.7.10 原版与 GTNH 分支的选址调用链字节码完全相同；待扩充至 6 方法指纹并补测 `1.5.0b`） |
+| **Roguelike Dungeons** | `1.5.0b`（CurseForge 最新，版本串 `1.5.0`）→ Crackpack、TolkienCraft II | 实测版本（`HIGH`，定点 15/15 命中），代码已升级为**完整 6 方法调用链**正式 SRG 指纹 `b6c172c03b27804d` |
+| | `1.6.6-GTNH` → GTNH 2.9.2 | 逻辑相同（完整 6 方法 SRG 指纹同为 `b6c172c03b27804d`） |
+| | `1.7.0-GTNH` → GTNH Maven 较新版 | 实测版本 + 逻辑相同（连片 4/4、定点 15/15、`CONFIRM` 实时确认通过，6 方法 SRG 指纹同为 `b6c172c03b27804d`） |
 | **Doomlike Dungeons** | `1.11.0.1`（CurseForge 最新）→ 这 14 个包均未收录（单装/自定义包常用） | 实测版本（`EXACT`），正式 SRG 指纹 `152d2cd73516654d` 与开发环境一致 |
-| **Et Futurum Requiem** | `2.6.2`（Modrinth / 独立最新版）→ 单装/现代自组包 | 实测版本（紫水晶 `HIGH`，SRG 指纹 `db998f4432973321` 与开发环境一致；海底神殿 `EXACT`） |
-| | `2.6.66-GTNH` → GTNH 2.9.2 | **待核对与实测**：GTNH 维护分支打包在整合包 `overrides/mods` 中，尚未抽取字节码核对是否修改了 `EtFuturumWorldGenerator` / `OceanMonument` / `ConfigWorld` |
+| **Et Futurum Requiem** | `2.6.2`（Modrinth / 独立最新版）→ 单装/现代自组包 | 实测版本（紫水晶 `HIGH`，SRG 指纹 `db998f4432973321`；海底神殿 `EXACT`） |
+| | `2.6.66-GTNH` → GTNH 2.9.2 | **读代码确认相同（已登记 `sameLogicAs`）**：离线抽包对比 `EtFuturumWorldGenerator#generate` 字节码，紫水晶判定与生成段（偏移 `0..124`）与 `2.6.2` 逐条指令完全一致，差异仅在后面的新增矿石/特性；已登记等效指纹 `2df7fb4c76c615ff`，且 `OceanMonument#canSpawnAt` 与 `ConfigWorld` 全部字段签名一致 |
 | **Applied Energistics 2** | `rv3-beta-6`（CurseForge 最新）→ Infinity Evolved、AS2、PO2、SF2.5、Space Astronomy、Divine Journey；`rv2-stable-10` → Regrowth、DW20、Crackpack；`rv3-beta-5` → TolkienCraft II | 无 `Platform.seedFromGrid`，自动跳过网格预测并安全回退到通用已生成捕获（传统 AE2 陨石按探索顺序动态放点，无法预测） |
-| | `rv3-beta-1104-GTNH` → GTNH 2.9.2 | **待修正与实测**：离线 `javap -c` 核对了 `MeteoriteWorldGen#generate` + `Platform#seedFromGrid`（SRG 指纹 `e5505e288f1595bd`），发现关键逻辑差异——`meteoriteSpawnChance` 掷骰失败（`check == 0`）时**仍会生成陨石**，只是改为 `y = 128` 地下生成而非 `y = 180..199` 空中坠落（当前代码误把 `check != 1` 当作不生成），待修正并实装跑服验证 |
+| | `rv3-beta-1104-GTNH` → GTNH 2.9.2 | **代码已修正并录入指纹，待实装跑服**：已按 `MeteoriteWorldGen#generate` 字节码修正 `check == 0` 地下陨石（`y = 128`）逻辑并录入 SRG 指纹 `e5505e288f1595bd`；另发现 `MeteoriteSpawn` 在 `TickHandler` 异步落块，后续可补充读取 `IWorldSpawnData` 的记录源 |
 
 ### 精确定位和读取模组自己数据的模组
 
 | 模组 | 版本 → 用它的整合包 | 结论 |
 | --- | --- | --- |
-| **暮色森林（The Twilight Forest）** | `2.3.8` → 单装开发测试版 | 实测版本（`EXACT`，维度 7 全部 16 类地标正常定位） |
-| | `2.3.7` → Infinity Evolved、Direwolf20、Divine Journey、Crackpack | 不受版本影响：`javap` 核对 `TFFeature` 的 `featureList`、`name`、`size`、`isStructureEnabled`、`getFeatureDirectlyAt`、`getNearestFeature`、`getFeatureForRegion`、`getNearestCenterXYZ` 签名完全一致 |
-| | `2.4.3`（CurseForge 最新）→ 单装/现代自组包 | 不受版本影响：`javap` 核对上述 `TFFeature` 字段与方法签名完全一致 |
-| | `2.7.47` → GTNH 2.9.2 | 不受版本影响：`javap` 核对上述 `TFFeature` 字段与方法签名完全一致（后续可随 GTNH 组合实跑复核） |
-| **Recurrent Complex** | `0.9.7.1.1` → 单装开发测试版 | 实测版本（读取 `ivorius.reccomplex.worldgen.StructureGenerationData` + `Entry#boundingBox()`） |
-| | `0.9.7.1.2`（CurseForge 最新）→ 这 14 个包均未收录 | 不受版本影响：`javap` 核对 `StructureGenerationData.get(World)`、`entryMap`、`instanceMap`、`Entry#getStructureID()`、`Entry#boundingBox()` 与 `0.9.7.1.1` 完全一致 |
+| **暮色森林（The Twilight Forest）** | `2.4.3`（CurseForge 最新） / `2.3.8` → 实装开发测试版 | 实测版本（`EXACT`，两版均验证维度 7 全部 16 类地标正常定位） |
+| | `2.3.7` → Infinity Evolved、Direwolf20、Divine Journey、Crackpack | 不受版本影响：`javap` 核对 `TFFeature` 全部反射字段与方法签名完全一致 |
+| | `2.7.47` → GTNH 2.9.2 | 不受版本影响：`javap` 核对 `TFFeature` 全部反射字段与方法签名完全一致 |
+| **Recurrent Complex** | `0.9.7.1.2`（CurseForge 最新） / `0.9.7.1.1` → 实装开发测试版 | 实测版本（两版均实测正常读取 `ivorius.reccomplex.worldgen.StructureGenerationData` + `Entry#boundingBox()` 并屏蔽 `RCForgeEventHandler`） |
 | **模组村庄组件**（Forestry、BuildCraft、Railcraft、Immersive Engineering、TConstruct、Mystcraft 等） | Forestry `3.6`/`4.2`/`4.11-GTNH`、BuildCraft `7.1.x`、Railcraft `9.8`/`9.12`/`9.17-GTNH`、IE `0.7.7`、Mystcraft `0.12.3.x` → 几乎覆盖全部非空岛整合包 | 不受版本影响：`VillageComponentSource` 与 `MapGenReplay` 直接调用 `VillagerRegistry` 与原版 `MapGenVillage` 重放村庄布局 |
 | **Battle Towers** | 1.7.10 原版 → 这 14 个包均未收录（Hexxit 系 / 冒险自组包常用） | 代码已对接 `AS_BT_WorldGen` 塔列表，尚未挂实装 JAR 实跑 |
 
@@ -103,17 +101,16 @@
 
 ### 基于本次普查的后续优先完善清单
 
-1. **P0 — 修正生产 SRG 指纹与方法链**
-   - `TinkersIslandPrediction`：将指纹由开发环境值 `5c07121017d335d5` 修正为正式 SRG 指纹 `1953f672fe526bd0`（一次性覆盖 `1.8.7` / `1.8.8.build988` / `1.8.8.build991` / `1.14.124-GTNH` 全部 13 个整合包）；
-   - `RoguelikeDungeonPrediction`：指纹覆盖扩充至完整 6 方法调用链（SRG 指纹 `b6c172c03b27804d`，统一覆盖 CurseForge `1.5.0b`、`1.6.6-GTNH`、`1.7.0-GTNH`）；
-   - 为 `Predictions.Builder` 补齐 1.12.2 同款的 `sameLogicAs(...)` 等效指纹接口。
-2. **P1 — 补齐 GTNH 核心差异项与 AE2 陨石修正**
-   - 修正 `AE2MeteoritePrediction` 中 `check == 0` 仍会在地下 `y=128` 生成陨石的逻辑，并挂 `appliedenergistics2-rv3-beta-1104-GTNH` 实装跑服验证、定档与录入指纹 `e5505e288f1595bd`；
-   - 抽检并实测 GTNH 2.9.2 的 `etfuturum-2.6.66-GTNH`（与独立 `2.6.2` 对比）以及 `UniMixins 0.3.1` 兼容；
-   - 用 CurseForge 最新版 `TwilightForest 2.4.3`、`RecurrentComplex 0.9.7.1.2`、`Roguelike 1.5.0b`、`TConstruct 1.8.8.build991` 补跑一轮验证。
-3. **P2 — 高频传统模组实装排查与 JourneyMap 6.x 适配**
-   - 实装跑服检查 **Thaumcraft `4.2.3.5`**（11/14 包）、**Witchery `0.24.1`**（10/14 包）、**Natura**（9/14 包）和 **Galacticraft**（4/14 包）的通用捕获记录、MapGen 重放与杂项过滤名单；
-   - 适配 **JourneyMap 6.x**（`journeymap-forge-1.7.10-6.0.10.jar`）的路径点 API，与现有 5.x 反射实现并存。
+- **已完成（P0 + 部分 P1）**：
+  - ✅ `TinkersIslandPrediction` 切换为正式 SRG 指纹 `1953f672fe526bd0` 并补跑 CurseForge 最新 `1.8.8.build991`（15/15）；
+  - ✅ `RoguelikeDungeonPrediction` 扩充至 6 方法完整调用链指纹 `b6c172c03b27804d` 并补跑 CurseForge 最新 `1.5.0b`（15/15）；
+  - ✅ `EtFuturumCompat` 完成 `2.6.66-GTNH` 字节码比对并以 `sameLogicAs("2df7fb4c76c615ff")` 登记；
+  - ✅ `TwilightForest 2.4.3` 与 `RecurrentComplex 0.9.7.1.2` 均已实装跑服验证通过；
+  - ✅ `AE2MeteoritePrediction` 已按 `rv3-beta-1104-GTNH` 字节码修正 `check == 0` 地下陨石逻辑并录入指纹 `e5505e288f1595bd`。
+- **待推进（剩余 P1 + P2）**：
+  1. **AE2 已生成记录源（`IWorldSpawnData`）与 GTNH 实装测试**：为传统 AE2 rv2/rv3 与 GTNH AE2 增加读取 `WorldData.instance().spawnData()` 的记录源，并挂 `appliedenergistics2-rv3-beta-1104-GTNH` + `UniMixins 0.3.1` 实跑验证。
+  2. **高频传统模组实装排查**：实装跑服检查 **Thaumcraft `4.2.3.5`**（11/14 包）、**Witchery `0.24.1`**（10/14 包）、**Natura**（9/14 包）和 **Galacticraft**（4/14 包）的通用捕获记录、MapGen 重放与杂项过滤名单。
+  3. **JourneyMap 6.x 路径点适配**：适配 CurseForge 最新 `journeymap-forge-1.7.10-6.0.10.jar` 的路径点 API，与现有 5.x 反射实现并存。
 
 ### 怎么复查
 

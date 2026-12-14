@@ -36,8 +36,8 @@ public final class TinkersIslandPrediction implements ChunkPredictor {
             Predictions.define(ID)
                     .matchDistance(40)
                     .reliability(Reliability.EXACT)
-                    .testedWith("TConstruct", "1.7.10-1.8.8.build988")
-                    .logic("5c07121017d335d5", "tconstruct.world.gen.SlimeIslandGen#generate")
+                    .testedWith("TConstruct", "1.7.10-1.8.8.build991")
+                    .logic("1953f672fe526bd0", "tconstruct.world.gen.SlimeIslandGen#generate")
                     .possibleIn(predictor::canGenerateIn)
                     .register(predictor);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {

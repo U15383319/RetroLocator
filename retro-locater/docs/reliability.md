@@ -24,14 +24,14 @@
 
 ### 测试环境与方法
 
-- **环境**：Minecraft 1.7.10 + Forge + UniMixins `0.1.22`，默认配置加载 9 个 1.7.10 热门实装模组（共 22 个模组容器）：
-  - The Twilight Forest `2.3.8`
-  - Tinkers' Construct `1.7.10-1.8.8.build988` (+ Mantle `0.3.2b`)
-  - Roguelike Dungeons `1.7.0-GTNH`
-  - Doomlike Dungeons `1.11.0.1`
-  - Et Futurum Requiem `2.6.2`
-  - Recurrent Complex `0.9.7.1.1` (+ IvToolkit `1.2.1`)
-  - Biomes O' Plenty `2.1.0.2308`
+- **环境**：Minecraft 1.7.10 + Forge + UniMixins `0.1.22`，默认配置加载 9 个 1.7.10 热门实装模组（共 22 个模组容器，两轮实测先后覆盖了经典版与官方最新版）：
+  - The Twilight Forest `2.3.8` / **`2.4.3`**（CurseForge 最新）
+  - Tinkers' Construct `1.7.10-1.8.8.build988` / **`1.7.10-1.8.8.build991`**（CurseForge 最新，+ Mantle `0.3.2b`）
+  - Roguelike Dungeons `1.7.0-GTNH` / **`1.5.0b`**（CurseForge 最新）
+  - Doomlike Dungeons **`1.11.0.1`**（CurseForge 最新）
+  - Et Futurum Requiem **`2.6.2`**（Modrinth 最新）
+  - Recurrent Complex `0.9.7.1.1` / **`0.9.7.1.2`**（CurseForge 最新，+ IvToolkit `1.2.1`）
+  - Biomes O' Plenty **`2.1.0.2308`**（CurseForge / Modrinth 最新）
 - **种子**：`predictall`。
 - **连片生成**：使用 `/retrolocate structure gen 35 0` 预生成主世界 `71×71 = 5,041` 个区块（约 ±560 格），使用 `/retrolocate structure gen 20 -1` 预生成下界 `41×41 = 1,681` 个区块（约 ±320 格），再用 `/retrolocate structure verify` 统计命中、漏报与多报。
 - **定点生成**：使用 `/retrolocate structure spotcheck <id> 15 0`，对距原点最近的 15 个预测点分别生成触发区块（`Predictions.chunksToSettle`）及目标坐标周围 3×3 区块，统计实际命中率与最大坐标偏移（`maxOffset`）。
@@ -41,12 +41,12 @@
 
 | 结构（ID） | 实测版本 | 可信度 | 连片生成（实际 / 被预测到 / 预测了但没生成） | 定点 15 个（实锤 / 最大偏移） | 逻辑指纹 |
 | --- | --- | --- | --- | --- | --- |
-| 匠魂粘液岛（`TConstruct:SlimeIslandGen`） | `1.7.10-1.8.8.build988` | **精确** | 4 / **4** / 0 | **15/15**（`maxOffset=3` 格） | 正式 SRG `1953f672fe526bd0`（开发环境 `5c07121017d335d5`，待将代码常量切换为正式 SRG 值） |
-| Doomlike 地牢（`dldungeonsjdg:GenerationHandler`） | `1.11.0.1` | **精确** | 4 / **4** / 0 | **15/15**（`maxOffset=13` 格） | `152d2cd73516654d`（正式 SRG 与开发环境一致） |
-| Et Futurum 紫水晶母岩（`etfuturum:WorldGenGeode`） | `2.6.2` | **高** | 81 / **80**（另 1 个边界外触发） / 6（93.0%） | **15/15**（`maxOffset=12` 格） | `db998f4432973321`（正式 SRG 与开发环境一致） |
-| Roguelike 地牢（`Roguelike:DungeonGenerator`） | `1.7.0-GTNH` | **高** | 5 / **4**（另 1 个边界外触发） / 0 | **15/15**（`maxOffset=175` 格） | 当前 2 方法 `9904a8ef8200bde5`（正式 6 方法完整链 `b6c172c03b27804d`，待扩充；与 `1.5.0b`、`1.6.6-GTNH` 一致） |
+| 匠魂粘液岛（`TConstruct:SlimeIslandGen`） | `1.7.10-1.8.8.build991`（同 `build988`） | **精确** | 4 / **4** / 0 | **15/15**（`maxOffset=3` 格） | `1953f672fe526bd0`（正式 SRG；覆盖 `1.8.7`/`build988`/`build991`/`1.14.124-GTNH`） |
+| Doomlike 地牢（`dldungeonsjdg:GenerationHandler`） | `1.11.0.1` | **精确** | 4 / **4** / 0 | **15/15**（`maxOffset=14` 格） | `152d2cd73516654d`（正式 SRG） |
+| Et Futurum 紫水晶母岩（`etfuturum:WorldGenGeode`） | `2.6.2` | **高** | 81 / **80**（另 1 个边界外触发） / 6（93.0%） | **15/15**（`maxOffset=12` 格） | `db998f4432973321`（另以 `sameLogicAs` 登记 `2.6.66-GTNH`: `2df7fb4c76c615ff`） |
+| Roguelike 地牢（`Roguelike:DungeonGenerator`） | `1.5.0b`（同 `1.7.0-GTNH`） | **高** | 5 / **4**（另 1 个边界外触发） / 0 | **15/15**（`maxOffset=175` 格） | `b6c172c03b27804d`（6 方法完整链；覆盖 `1.5.0b`/`1.6.6-GTNH`/`1.7.0-GTNH`） |
 | Et Futurum 海底神殿（`etfuturum:ocean_monument`） | `2.6.2` | **精确** | 确定性网格扫描（`/locate` 毫秒级返回 `[648, ~, 744]`） | — | 确定性调用 `OceanMonument#canSpawnAt` |
-| 暮色森林 16 类地标（`TwilightForest:*`） | `2.3.8` | **精确** | 维度 7 全部 16 类地标正常列出并按 `TFFeature` 16×16 网格定位 | — | 确定性调用 `TFFeature` |
+| 暮色森林 16 类地标（`TwilightForest:*`） | `2.4.3`（同 `2.3.8`） | **精确** | 维度 7 全部 16 类地标正常列出并按 `TFFeature` 16×16 网格定位 | — | 确定性调用 `TFFeature` |
 | 模组村庄组件（`TConstruct:*`、`Rc:Village*` 等） | 同上 | **精确** | 与原版村庄一并由 `MapGenReplay` + `VillagerRegistry` 重放 | — | 确定性村庄布局重放 |
 
 ### 实测细节与校准说明
@@ -69,7 +69,7 @@
 
 以下兼容项已完成代码核对与单元测试，但**未纳入本次 9 模组实装跑服统计**：
 
-- **AE2 陨石（GTNH / Unofficial 1.7.10，`appliedenergistics2:MeteoriteWorldGen`）**：依据 GTNH `Platform.seedFromGrid` 与 `MeteoriteWorldGen` 网格逻辑实现（仅在检测到 `seedFromGrid` 方法时启用；传统 rv2/rv3 自动回退到通用已生成捕获）。当前暂定为 **高**，尚未录入实测版本号与逻辑指纹。
+- **AE2 陨石（GTNH / Unofficial 1.7.10，`appliedenergistics2:MeteoriteWorldGen`）**：已离线反汇编 `appliedenergistics2-rv3-beta-1104-GTNH` 修正地下陨石逻辑（`check == 0` 仍于 `y=128` 调度 `MeteoriteSpawn`）并录入正式 SRG 指纹 `e5505e288f1595bd`（仅在检测到 `Platform#seedFromGrid` 时启用；传统 rv2/rv3 自动回退到通用已生成捕获）。目前暂定为 **高**，尚未挂 GTNH AE2 实装跑服统计命中率。
 - **Battle Towers**：直接读取模组自身世界数据中的已生成列表（无种子预测，无误报风险）。
 - **Thaumcraft 4 / Witchery / Chocolate Quest**：通过 `WorldGenCapture` 白名单记录已生成结构（无种子预测，无误报风险）。
 

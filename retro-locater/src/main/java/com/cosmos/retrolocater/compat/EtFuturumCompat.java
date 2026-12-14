@@ -141,6 +141,8 @@ public final class EtFuturumCompat {
                     .matchDistance(24)
                     .testedWith(MOD_ID, "2.6.2")
                     .logic("db998f4432973321", "ganymedes01.etfuturum.world.EtFuturumWorldGenerator#generate")
+                    // 2.6.66-GTNH (GTNH 2.9.2): amethyst geode block (bytecode offsets 0..124) is identical to 2.6.2; only later ore/worldgen features changed
+                    .sameLogicAs("2df7fb4c76c615ff")
                     .possibleIn(world -> canGenerateGeodeIn(configWorld, world))
                     .register((world, chunkX, chunkZ) -> {
                         if (!canGenerateGeodeIn(configWorld, world)) {
