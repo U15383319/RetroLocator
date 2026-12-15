@@ -80,8 +80,9 @@ public final class RecurrentComplexCompat implements IStructureSource {
             return;
         }
         RetroLocaterAPI.registerSource(instance);
-        // Replaced by the per-structure ids, including records from before the compat existed
+        // Replaced by the per-structure ids, including records from before the compat existed (and RLTweaker's wrapper)
         RetroLocaterConfig.disableForCompat(MOD_ID + ":RC*EventHandler");
+        RetroLocaterConfig.disableForCompat("rltweaker:RecurrentHandler*");
         RetroLocater.LOGGER.info("Recurrent Complex structures can be located by name");
     }
 

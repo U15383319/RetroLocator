@@ -5,6 +5,8 @@
 ### Changed
 - Lowered Mixin requirement to `0.8` and replaced the single MixinExtras `@WrapOperation` in `MixinGameRegistry` with standard Mixin `@Redirect`, removing the hard dependency on MixinExtras and Mixin 0.8.5+
 - Removed the hard `zone.rong.mixinbooter.IEarlyMixinLoader` interface dependency from `RetroLocaterLoadingPlugin`; early mixin registration now auto-detects FermiumBooter (`FermiumRegistryAPI`), MixinBooter (4.2–12.x), and MixinBootstrap + MixinCompat so older modpacks (such as MC Eternal, RLCraft, and RLCraft Dregora) work with their stock Mixin loaders without upgrading MixinBooter or breaking unpatched Phosphor
+- Added default `worldGenerators.disabledGenerators` filters for non-structure worldgen noise found in RLCraft, RLCraft Dregora, MC Eternal, and Enigmatica 2: Expert (Dynamic Trees, YUNG's Law, TAIGA ores, Quark nether obsidian spikes, CoralReef reefs/rocks, Biomes O' Plenty decorators, Snow! Real Magic! snow layers, Charm village decorations, Chisel stone veins, Forestry tree decorator, Ghost's Explosives ores, BetterNether biome event features) as well as catch-all generators superseded by their template names (Mystical World, Dungeon Tactics, Illagers+, Bewitchment)
+- Hid RLTweaker's wrappers (`rltweaker:RecurrentHandler*`, `rltweaker:BattleTowersHandler*`) when Recurrent Complex / Battle Towers compat is active, and hid the duplicate `iceandfire:gorgon_temple` template under Ice and Fire 1.9.1 (where `WorldGenGorgonTemple` is used)
 
 ## [1.2.0]
 

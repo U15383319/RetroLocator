@@ -80,17 +80,21 @@ public class RetroLocaterConfig {
         public int largeStructureBlocks = 2000;
 
         @Config.Comment({"Generators to ignore, by structure id (modid:ClassName) or fully qualified class name.", "'*' is a wildcard. Example: \"somemod:*\", \"com.example.gen.*\"",
-                "The defaults are decorations that were mistaken for structures in testing: Quark stalactites, the boulders around Ice and Fire dragon",
-                "roosts, Aether clouds, Atum's dead trees and springs, Betweenlands trees, mushrooms, logs and ores, AbyssalCraft's Abyssal lakes,",
-                "Thaumcraft's trees, Erebus trees, mushrooms, logs, rocks, lakes, amber and gems, the Midnight's ores and its tree and mushroom",
-                "templates, the Aurorian's willows (and its ruin templates, recorded by their generator already), BetterEnd's terrain features,",
-                "Advent of Ascension's trees, plants, candy, crystals, corals, rocks and wreckage (and the further pieces of its structures",
-                "built in parts), Lands of Icaria's pillars, NetherEx's biome features (its shrines and villages are recorded by their templates,",
-                "its arches and mushrooms not), Deeper Depths' geodes, Oceanic Expanse's icebergs and coquina outcrops (and its shipwreck",
-                "templates, recorded by their generator already), and Into The Maelstrom's ore veins, bare cliff ledges and the Crimson Kingdom",
-                "(a whole dimension built from tiles) (and its generators, as its structures are recorded by their templates), and Fish's Undead",
-                "Rising's structure generator (its desert tombs are recorded by their template)."})
-        public String[] disabledGenerators = {"quark:SpeleothemGenerator", "iceandfire:WorldGenRoostBoulder", "aether_legacy:AetherGenClouds",
+                "The defaults are decorations that were mistaken for structures in testing: Quark stalactites and nether obsidian spikes, the boulders",
+                "around Ice and Fire dragon roosts, Aether clouds, Atum's dead trees and springs, Betweenlands trees, mushrooms, logs and ores,",
+                "AbyssalCraft's Abyssal lakes, Thaumcraft's trees, Erebus trees, mushrooms, logs, rocks, lakes, amber and gems, the Midnight's ores",
+                "and its tree and mushroom templates, the Aurorian's willows (and its ruin templates, recorded by their generator already), BetterEnd's",
+                "terrain features, Advent of Ascension's trees, plants, candy, crystals, corals, rocks and wreckage (and the further pieces of its",
+                "structures built in parts), Lands of Icaria's pillars, NetherEx's biome features (its shrines and villages are recorded by their",
+                "templates, its arches and mushrooms not), Deeper Depths' geodes, Oceanic Expanse's icebergs and coquina outcrops (and its shipwreck",
+                "templates, recorded by their generator already), Into The Maelstrom's ore veins, bare cliff ledges and the Crimson Kingdom (a whole",
+                "dimension built from tiles) (and its generators, as its structures are recorded by their templates), Fish's Undead Rising's structure",
+                "generator (its desert tombs are recorded by their template), Dynamic Trees, YUNG's Law's underground block replacement, TAIGA's ores,",
+                "CoralReef's reefs and rocks, Biomes O' Plenty's terrain and tree decorators, Snow! Real Magic!'s snow layers, Charm's village",
+                "decorations, Chisel's stone veins, Forestry's tree decorator, Ghost's Explosives' ores, BetterNether's biome event features, and the",
+                "catch-all structure generators of Mystical World, Dungeon Tactics, Illagers+ and Bewitchment (whose structures are recorded by their",
+                "own templates or per-structure generators)."})
+        public String[] disabledGenerators = {"quark:SpeleothemGenerator", "quark:ObsidianSpikeGenerator", "iceandfire:WorldGenRoostBoulder", "aether_legacy:AetherGenClouds",
                 "atum:WorldGenDeadwood", "atum:WorldGenSpring", "thebetweenlands:WorldGenWeedwoodTree", "thebetweenlands:WorldGenRottenWeedwoodTree",
                 "thebetweenlands:WorldGenHearthgroveTree", "thebetweenlands:WorldGenNibbletwigTree", "thebetweenlands:WorldGenSapTree",
                 "thebetweenlands:WorldGenRubberTree", "thebetweenlands:WorldGenBigBulbCappedMushroom", "thebetweenlands:WorldGenRottenLogs",
@@ -121,7 +125,13 @@ public class RetroLocaterConfig {
                 "oe:GeneratorFrozenOcean", "oe:GeneratorCoquinaOutcrop", "oe:coquina_outcrop*", "oe:shipwreck_*",
                 "mm:crimson_kingdom/*", "mm:WorldGenCrimsonKingdomChunk", "mm:WorldGenLongVein", "mm:WorldGenOre", "mm:WorldGenCliffLedge",
                 "mm:WorldGenSmallLedge", "mm:WorldGenCliffStructureLedge", "mm:WorldGenMaelstromCave", "mm:WorldGenStructure",
-                "mm:WorldGenCustomStructures*", "mod_lavacow:StructureGenerator"};
+                "mm:WorldGenCustomStructures*", "mod_lavacow:StructureGenerator",
+                "dynamictrees:WorldGeneratorTrees", "yungslaw:BlockGenerator", "taiga:WorldGen",
+                "coralreef:GeneratorReef", "coralreef:WorldGenRock", "biomesoplenty:*",
+                "snowrealmagic:SnowGenerator", "charm:VillageDecorations", "chisel:GenerationHandler",
+                "forestry:TreeDecorator", "ghostsexplosives:WorldGeneratorOres", "betternether:EventsHandler",
+                "mysticalworld:StructureGenerator", "dungeontactics:DTWorldGen",
+                "illagers_plus:WorldGenCustomStructures", "bewitchment:ModWorldGen"};
 
         @Config.Comment({"Generators whose every non-air block counts, including terrain-like blocks (dirt, grass, leaves...) that are normally ignored.",
                 "For structures made of natural blocks, e.g. \"tconstruct:SlimeIslandGenerator\". Same id/class/wildcard format as disabledGenerators."})

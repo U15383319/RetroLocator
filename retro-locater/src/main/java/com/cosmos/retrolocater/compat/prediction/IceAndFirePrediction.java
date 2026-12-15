@@ -1,5 +1,6 @@
 package com.cosmos.retrolocater.compat.prediction;
 
+import com.cosmos.retrolocater.RetroLocaterConfig;
 import com.cosmos.retrolocater.api.Reliability;
 import com.cosmos.retrolocater.util.ChunkCache;
 import net.minecraft.entity.passive.EntitySheep;
@@ -129,6 +130,8 @@ public final class IceAndFirePrediction {
                 builder.register((world, x, z) -> prediction.predict(world, x, z, kind));
             }
             Predictions.onClearCaches(prediction::clearCache);
+            // Ice and Fire 1.9.1 records gorgon temples under WorldGenGorgonTemple; hide the duplicate template id
+            RetroLocaterConfig.disableForCompat(MOD_ID + ":gorgon_temple");
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
             Predictions.warnUnsupported("Ice and Fire", e);
         }

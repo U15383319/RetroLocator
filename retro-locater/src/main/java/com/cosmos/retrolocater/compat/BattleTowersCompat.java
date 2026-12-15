@@ -61,6 +61,7 @@ public final class BattleTowersCompat extends ModRecordSource {
             return;
         }
         RetroLocaterConfig.disableForCompat(MOD_ID + ":WorldGenHandler");
+        RetroLocaterConfig.disableForCompat("rltweaker:BattleTowersHandler*");
     }
 
     @Override
