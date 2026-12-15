@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.1]
+
+### Changed
+- Lowered Mixin requirement to `0.8` and replaced the single MixinExtras `@WrapOperation` in `MixinGameRegistry` with standard Mixin `@Redirect`, removing the hard dependency on MixinExtras and Mixin 0.8.5+
+- Removed the hard `zone.rong.mixinbooter.IEarlyMixinLoader` interface dependency from `RetroLocaterLoadingPlugin`; early mixin registration now auto-detects FermiumBooter (`FermiumRegistryAPI`), MixinBooter (4.2–12.x), and MixinBootstrap + MixinCompat so older modpacks (such as MC Eternal, RLCraft, and RLCraft Dregora) work with their stock Mixin loaders without upgrading MixinBooter or breaking unpatched Phosphor
+
 ## [1.2.0]
 
 ### Added
