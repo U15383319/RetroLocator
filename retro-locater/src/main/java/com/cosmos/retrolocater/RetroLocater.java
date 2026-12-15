@@ -3,10 +3,12 @@ package com.cosmos.retrolocater;
 import com.cosmos.retrolocater.command.CommandLocate;
 import com.cosmos.retrolocater.command.CommandRetroLocate;
 import com.cosmos.retrolocater.compat.AE2MeteoriteCompat;
+import com.cosmos.retrolocater.compat.AncientWarfareCompat;
 import com.cosmos.retrolocater.compat.BattleTowersCompat;
 import com.cosmos.retrolocater.compat.EtFuturumCompat;
 import com.cosmos.retrolocater.compat.GalacticraftCompat;
 import com.cosmos.retrolocater.compat.RecurrentComplexCompat;
+import com.cosmos.retrolocater.compat.RuinsCompat;
 import com.cosmos.retrolocater.compat.TwilightForestCompat;
 import com.cosmos.retrolocater.compat.VillageComponentSource;
 import com.cosmos.retrolocater.compat.prediction.AE2MeteoritePrediction;
@@ -49,6 +51,8 @@ public class RetroLocater {
     public void postInit(FMLPostInitializationEvent event) {
         TwilightForestCompat.init();
         BattleTowersCompat.init();
+        RuinsCompat.init();
+        AncientWarfareCompat.init();
         RecurrentComplexCompat.init();
         AE2MeteoriteCompat.init();
         EtFuturumCompat.init();

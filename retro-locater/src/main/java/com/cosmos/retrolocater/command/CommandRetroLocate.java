@@ -277,6 +277,15 @@ public class CommandRetroLocate extends CommandBase {
             BlockPos pos = item.getPosition();
             List<net.minecraft.world.ChunkCoordIntPair> toSettle = Predictions.chunksToSettle(world, id, pos);
             java.util.LinkedHashSet<Long> chunks = new java.util.LinkedHashSet<>();
+            // Load the predicted target neighborhood before the trigger chunks so anti-cascading generators
+            // (e.g. Roguelike Dungeons Continuation's WorldEditor.isChunkLoaded check) can populate at pos.
+            int baseCx = pos.getX() >> 4;
+            int baseCz = pos.getZ() >> 4;
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    chunks.add(com.cosmos.retrolocater.util.ChunkKey.asLong(baseCx + dx, baseCz + dz));
+                }
+            }
             if (toSettle != null) {
                 for (net.minecraft.world.ChunkCoordIntPair c : toSettle) {
                     for (int dx = -1; dx <= 1; dx++) {
@@ -284,13 +293,6 @@ public class CommandRetroLocate extends CommandBase {
                             chunks.add(com.cosmos.retrolocater.util.ChunkKey.asLong(c.chunkXPos + dx, c.chunkZPos + dz));
                         }
                     }
-                }
-            }
-            int baseCx = pos.getX() >> 4;
-            int baseCz = pos.getZ() >> 4;
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    chunks.add(com.cosmos.retrolocater.util.ChunkKey.asLong(baseCx + dx, baseCz + dz));
                 }
             }
             List<long[]> loadedByUs = new ArrayList<>();

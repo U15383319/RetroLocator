@@ -47,6 +47,7 @@
 | **Roguelike Dungeons** | `1.5.0b`（CurseForge 最新，版本串 `1.5.0`）→ Crackpack、TolkienCraft II | 实测版本（`HIGH`，定点 15/15 命中），代码已升级为**完整 6 方法调用链**正式 SRG 指纹 `b6c172c03b27804d` |
 | | `1.6.6-GTNH` → GTNH 2.9.2 | 逻辑相同（完整 6 方法 SRG 指纹同为 `b6c172c03b27804d`） |
 | | `1.7.0-GTNH` → GTNH Maven 较新版 | 实测版本 + 逻辑相同（连片 4/4、定点 15/15、`CONFIRM` 实时确认通过，6 方法 SRG 指纹同为 `b6c172c03b27804d`） |
+| | `Continuation 1.5.5`（CurseForge 社区分支 `947270:5023671`） | **实测版本（`HIGH`，已登记 `sameLogicAs("d8212466c8cffc80")`）**：`validLocation` 删去了未使用的 `Random` 参数，且 `WorldEditor` 新增防级联 `chunkExists` 守卫；优化 `chunksToSettle` 先加载落点区块后实测 **定点 15/15**（`maxOffset=35`），连片 2,832 区块 `12/13`（92.3%） |
 | **Doomlike Dungeons** | `1.11.0.1`（CurseForge 最新）→ 这 14 个包均未收录（单装/自定义包常用） | 实测版本（`EXACT`），正式 SRG 指纹 `152d2cd73516654d` 与开发环境一致 |
 | **Et Futurum Requiem** | `2.6.2`（Modrinth / 独立最新版）→ 单装/现代自组包 | 实测版本（紫水晶 `HIGH`，SRG 指纹 `db998f4432973321`；海底神殿 `EXACT`） |
 | | `2.6.66-GTNH` → GTNH 2.9.2 | **读代码确认相同（已登记 `sameLogicAs`）**：离线抽包对比 `EtFuturumWorldGenerator#generate` 字节码，紫水晶判定与生成段（偏移 `0..124`）与 `2.6.2` 逐条指令完全一致，差异仅在后面的新增矿石/特性；已登记等效指纹 `2df7fb4c76c615ff`，且 `OceanMonument#canSpawnAt` 与 `ConfigWorld` 全部字段签名一致 |
@@ -63,6 +64,9 @@
 | **Recurrent Complex** | `0.9.7.1.2`（CurseForge 最新） / `0.9.7.1.1` → 实装开发测试版 | 实测版本（两版均实测正常读取 `ivorius.reccomplex.worldgen.StructureGenerationData` + `Entry#boundingBox()` 并屏蔽 `RCForgeEventHandler`） |
 | **模组村庄组件**（Forestry、BuildCraft、Railcraft、Immersive Engineering、TConstruct、Mystcraft 等） | Forestry `3.6`/`4.2`/`4.11-GTNH`、BuildCraft `7.1.x`、Railcraft `9.8`/`9.12`/`9.17-GTNH`、IE `0.7.7`、Mystcraft `0.12.3.x` → 几乎覆盖全部非空岛整合包 | 不受版本影响：`VillageComponentSource` 与 `MapGenReplay` 直接调用 `VillagerRegistry` 与原版 `MapGenVillage` 重放村庄布局 |
 | **Battle Towers** | `BattleTowers-1.7.10.jar`（CurseForge 最终版）→ 单装/冒险包常用 | **实测版本**：实装生成 37 座高塔并重启重载存档验证，`BattleTowersCompat` 正常定位 `[0, ~, 160]` 并屏蔽重复 `WorldGenHandler` |
+| **Ruins** | `15.4`（`Ruins-1.7.10.zip`）→ Mage Quest、Regrowth、TolkienCraft II | **实测版本（`RuinsCompat`）**：直接读取 `RuinsMod.generatorMap` → `RuinGenerator.registeredRuins` 与 `RuinsPositionsFile.txt`，按模板名拆分为 `AS_Ruins:<TemplateName>`（实测主世界列出 22 种具名遗迹，自动过滤 `SpawnPointBlock` 哨兵并屏蔽笼统 `RuinsWorldGenerator`） |
+| **Ancient Warfare 2** | `2.4.115`（`2.4.114-beta`）→ TolkienCraft II | **实测版本（`AncientWarfareCompat`）**：直接读取 `AWGameData` 中的 `StructureMap`，按模板名拆分为 `AncientWarfareStructure:<TemplateName>`（实测列出 `big_fortress`、`large_village`、`pirate_fortress`、`trading_post`、`lava_trap_new` 等并屏蔽笼统 `WorldStructureGenerator`） |
+| **Hardcore Ender Expansion** | `1.8.6` → Journey to the Core；`1.8.4` → Departed；`1.12.32-GTNH` → GTNH 2.9.2 | **实测版本（`1.8.6`）**：`MapGenIsland` 与 `MapGenTower` 继承 `MapGenScatteredFeatureCustom`（`MapGenScatteredFeature`）且不重写 `MapGenBase.generate`，由 `MapGenReplay` 自动精确重放未探索末地结构（`hardcoreenderdragon_EndIsland`、`hardcoreenderdragon_EndTower`）；已默认过滤 `WorldGenBlob`/`WorldGenEndPowderOre`/`WorldGenEndiumOre`/`WorldGenObsidianSpike`/`WorldGenEnergyCluster`/`WorldGenMeteoroid` |
 
 ### 按记录查找的模组（高频出现在 1.7.10 整合包中）
 
@@ -72,12 +76,14 @@
 | --- | --- | --- |
 | **Thaumcraft 4** | `4.2.3.5` → **11 / 14 包**（含 GTNH 2.9.2，全 1.7.10 事实唯一版本） | **已实装跑服验证**：正常识别村庄组件 `TCVillageBanker`、`TCVillageTower`（精确预测），通用捕获 `WorldGenEldritchRing`、`WorldGenHilltopStones`、`WorldGenMound`，群系 `magical_forest` / `tainted_land` 正常定位；已将实测捕捉的巨树杂项 `WorldGenBigMagicTree`（x157）加入默认过滤 |
 | **Witchery** | `0.24.1` → **10 / 14 包**（含 GTNH 2.9.2，全 1.7.10 事实唯一版本） | **已实装跑服验证**：自动识别 6 种村落组件（`Apothecary`、`bookshop`、`villagekeep`、`villagewall`、`villagewatchtower`、`witchhut`，精确预测），通用捕获 `WitcheryWorldGenerator`（石阵/女巫建筑） |
-| **Ruins** | `1.7.10` → Mage Quest、Regrowth、TolkienCraft II | 通用捕获可记录笼统生成器；按地表动态放置，无法按种子预测 |
 | **Galacticraft** | `3.0.12.375/498/504` → PO2、Space Astronomy、Crackpack；`3.4.39-GTNH` → GTNH 2.9.2 | **已完成字节码审计并接入 `GalacticraftCompat`**：`MapGenVillageMoon` 继承 `MapGenStructure`（不重写 `generate`），由 `MapGenReplay` 自动精确定位；`MapGenDungeon` 在经典版与 GTNH `3.4.39-GTNH` 中字节码完全一致，已接入 `44×44` 确定性网格精确定位器（`GalacticraftCore:dungeon`）并通过对照单元测试（涵盖月球、火星及附属行星） |
-| **Hardcore Ender Expansion** | `1.8.6` → Journey to the Core；`1.8.4` → Departed；`1.12.32-GTNH` → GTNH 2.9.2 | 末地岛屿与建筑，待实装检查通用捕获与杂项过滤 |
+| **The Erebus** | `0.4.7` → PO2 | **已实装跑服验证（维度 66）**：已将全部 8 类真实地标结构（`WorldGenAntlionLair`、`WorldGenAntlionMaze`、`WorldGenDragonflyDungeon`、`WorldGenPyramid`、`WorldGenSpiderDungeons`、`WorldGenSwampHut`、`WorldGenUmbergolemHut`、`WorldGenWaspDungeon`）加入 `KnownStructures` 并补充中英文名称，默认过滤全部树木/植物/装饰杂项；实测干净捕获 `WorldGenSpiderDungeons`（x28）、`WorldGenWaspDungeon`（x6），零杂项 |
+| **The Aether II** | `1.6`（+ Gilded Games Util `1.9`）→ PO2 | **已实装跑服验证（维度 3）**：默认过滤云层、树、花、湖等装饰，实测干净捕获 `aether:SliderLabyrinthEntrance`（x1），零杂项 |
+| **Chocolate Quest（Better Dungeons）** | `1.1d` → 单装/冒险包常用 | **已实装跑服验证**：干净捕获 `chocolateQuest:WorldGeneratorNew`（x2），零杂项 |
+| **DivineRPG** | `1.4.2`（`1.4.1.3` → Divine Journey） | **已实装跑服验证（主世界 + 冰界维度 57）**：主世界干净捕获 `divinerpg:WorldGenHut`，冰界干净捕获 `WorldGenArcherDungeon`、`WorldGenRollumDungeon`、`WorldGenHouse1..5`、`WorldGenLibrary`、`WorldGenWorkShop` 共 9 类建筑；已默认过滤 `WorldGenGiantTree`、`WorldGenLights*`、`WorldGenOres` 及暮色/维西亚树木植物等杂项 |
+| **Advent of Ascension 2** | `2.4.B` → FTB Departed | 已完成离线类表审计（467 个 `net.nevermine.structures.*` / `dimension.*` 类），由 `WorldGenCapture` 通用自动记录 |
 | **Runic Dungeons** | `1.1.7b` → Infinity Evolved、Crackpack；`1.1.6a` → Divine Journey | 独立符文地牢维度，结构固定网格，通常无需室外定位 |
 | **Natura** | `2.2.0.1` / `2.2.1a2` / `2.8.25-GTNH` → 9 / 14 包 | **已实装跑服排查（`2.2.1a2`）**：主世界与下界产生 307 条非结构云层/大树/巨蘑菇记录，已默认过滤 `Natura:CloudGen`、`Natura:*Tree*`、`Natura:*Glowshroom*` |
-| **其他单包冒险/维度模组** | The Erebus `0.4.7`（PO2）、The Aether II `1.6`（PO2）、Ancient Warfare 2 `2.4.115`（TolkienCraft II）、Advent of Ascension `2.4.B`（Departed）、DivineRPG `1.4.1.3`（Divine Journey） | 通用捕获 + `MapGenStructure` 追踪自动兜底 |
 
 ### 群系与地图整合
 
@@ -109,7 +115,8 @@
   - ✅ 新增 `AE2MeteoriteCompat` + `Predictions.Builder#confirmedBy`，已在 `rv3-beta-6` 与 **`rv3-beta-1104-GTNH` + `UniMixins 0.3.1`** 实装跑服验证（GTNH 陨石 0 格偏移命中，50% 地形通过率，定档 `MEDIUM`，SRG 指纹 `e5505e288f1595bd`）；
   - ✅ 完成 **Thaumcraft `4.2.3.5`**、**Witchery `0.24.1`**、**Natura `2.2.1a2`** 与 **BOP 下界** 14 模组实装跑服排查，补充全部非结构杂项默认过滤；
   - ✅ 完成 **Galacticraft `3.0.12.504` / `3.4.39-GTNH`** 字节码核对并新增 `GalacticraftCompat`（`GalacticraftCore:dungeon` `44×44` 确定性网格精确定位器 + 单元测试，月球村庄由 `MapGenReplay` 自动支持）；
-  - ✅ `JourneyMapWaypoints` 新增 **JourneyMap 6.x**（`6.0.10`）反射后端，全部 11 个反射类与方法签名已对照正式 JAR 核验通过。
+  - ✅ `JourneyMapWaypoints` 新增 **JourneyMap 6.x**（`6.0.10`）反射后端，全部 11 个反射类与方法签名已对照正式 JAR 核验通过；
+  - ✅ 补齐低频/单包与社区分支 8 款实装跑服验证：**Roguelike Dungeons Continuation `1.5.5`**（`sameLogicAs("d8212466c8cffc80")` + 防级联 `chunksToSettle` 顺序优化，实测 15/15）、**Ruins `15.4`**（新增 `RuinsCompat`）、**Ancient Warfare 2 `2.4.115`**（新增 `AncientWarfareCompat`）、**Hardcore Ender Expansion `1.8.6`**（末地岛/塔自动精确重放 + 杂项过滤）、**The Erebus `0.4.7`**、**The Aether II `1.6`**、**Chocolate Quest `1.1d`**、**DivineRPG `1.4.2`**（+ AoA `2.4.B` 离线审计）。
 - **可选增强（后续按需）**：
   1. 在有图形环境的客户端上肉眼复核 JourneyMap `6.0.10` 路径点渲染。
 

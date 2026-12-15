@@ -78,7 +78,49 @@ public final class RetroLocaterConfig {
                             "BiomesOPlenty:*Tree*",
                             "BiomesOPlenty:*Plant*",
                             "BiomesOPlenty:*Flower*",
-                            "BiomesOPlenty:*Grass*"
+                            "BiomesOPlenty:*Grass*",
+                            "erebus:WorldGen*Tree*",
+                            "erebus:WorldGenAmber*",
+                            "erebus:WorldGenErebusMinable",
+                            "erebus:WorldGenGasVents",
+                            "erebus:WorldGenMire",
+                            "erebus:WorldGenPonds",
+                            "erebus:WorldGenQuickSand",
+                            "erebus:WorldGenRedGem",
+                            "erebus:WorldGenRotten*",
+                            "erebus:WorldGenSavannahRock",
+                            "erebus:WorldGenScorchedWood",
+                            "erebus:WorldGenSwampWater",
+                            "erebus:WorldGenAlgae",
+                            "erebus:WorldGenBamboo",
+                            "erebus:WorldGen*Mushroom*",
+                            "erebus:WorldGenGiantFlowers",
+                            "erebus:WorldGenMelon",
+                            "erebus:WorldGen*Patch",
+                            "erebus:WorldGenSwampBush",
+                            "erebus:WorldGenTurnips",
+                            "erebus:WorldGenVinesErebus",
+                            "aether:AetherGen*Tree*",
+                            "aether:AetherGenClouds",
+                            "aether:AetherGenFlowers",
+                            "aether:AetherGenLakes",
+                            "aether:AetherGenLiquids",
+                            "HardcoreEnderExpansion:WorldGenBlob",
+                            "HardcoreEnderExpansion:WorldGenEndPowderOre",
+                            "HardcoreEnderExpansion:WorldGenEndiumOre",
+                            "HardcoreEnderExpansion:WorldGenObsidianSpike",
+                            "HardcoreEnderExpansion:WorldGenEnergyCluster",
+                            "HardcoreEnderExpansion:WorldGenMeteoroid",
+                            "divinerpg:*Tree*",
+                            "divinerpg:Tree*",
+                            "divinerpg:WorldGenLights*",
+                            "divinerpg:WorldGenOres",
+                            "divinerpg:WorldGenModDoublePlant",
+                            "divinerpg:WorldGenVetheanFlower",
+                            "divinerpg:WorldGenWildwoodWater",
+                            "divinerpg:WorldGenMortumStone",
+                            "divinerpg:WorldGenLayer*",
+                            "divinerpg:WorldGenCone*"
                     },
                     "Generators to ignore by structure id (modid:ClassName) or class name. '*' is a wildcard.");
             worldGenerators.forcedGenerators = config.getStringList("forcedGenerators", "worldGenerators",
@@ -103,6 +145,10 @@ public final class RetroLocaterConfig {
                     "Locate Twilight Forest major features directly from TFFeature's deterministic grid (exact, unexplored included).");
             compat.battleTowers = config.getBoolean("battleTowers", "compat", true,
                     "Locate Battle Towers from AtomicStryker's WorldGenHandler tower list (includes towers generated before install).");
+            compat.ruins = config.getBoolean("ruins", "compat", true,
+                    "Locate AtomicStryker's Ruins by template name from RuinGenerator / RuinsPositionsFile.txt (includes ruins generated before install).");
+            compat.ancientWarfare = config.getBoolean("ancientWarfare", "compat", true,
+                    "Locate Ancient Warfare 2 structures by template name from AWGameData StructureMap (includes structures generated before install).");
             compat.recurrentComplex = config.getBoolean("recurrentComplex", "compat", true,
                     "Locate Recurrent Complex structures by name from WorldStructureGenerationData.");
             compat.recurrentComplexDecorations = config.getBoolean("recurrentComplexDecorations", "compat", false,
@@ -250,6 +296,8 @@ public final class RetroLocaterConfig {
     public static class Compat {
         public boolean twilightForest = true;
         public boolean battleTowers = true;
+        public boolean ruins = true;
+        public boolean ancientWarfare = true;
         public boolean recurrentComplex = true;
         public boolean recurrentComplexDecorations = false;
         public boolean ae2Meteorites = true;

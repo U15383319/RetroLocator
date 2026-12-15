@@ -249,11 +249,26 @@ public final class Predictions {
             last.add(new ChunkCoordIntPair(anchorX + offset[0], anchorZ + offset[1]));
         }
         List<ChunkCoordIntPair> chunks = new ArrayList<>();
+        BlockPos predictedPos = match.prediction.getPosition();
+        if (predictedPos != null) {
+            int posX = predictedPos.getX() >> 4;
+            int posZ = predictedPos.getZ() >> 4;
+            if (posX != anchorX || posZ != anchorZ) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dz = -1; dz <= 1; dz++) {
+                        ChunkCoordIntPair chunk = new ChunkCoordIntPair(posX + dx, posZ + dz);
+                        if (!last.contains(chunk) && !chunks.contains(chunk)) {
+                            chunks.add(chunk);
+                        }
+                    }
+                }
+            }
+        }
         int radius = match.registration.settleRadius;
         for (int dx = -radius; dx <= radius + 1; dx++) {
             for (int dz = -radius; dz <= radius + 1; dz++) {
                 ChunkCoordIntPair chunk = new ChunkCoordIntPair(anchorX + dx, anchorZ + dz);
-                if (radius > 0 && !last.contains(chunk) && dx <= radius && dz <= radius) {
+                if (radius > 0 && !last.contains(chunk) && !chunks.contains(chunk) && dx <= radius && dz <= radius) {
                     chunks.add(chunk);
                 }
             }

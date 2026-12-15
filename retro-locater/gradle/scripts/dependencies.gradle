@@ -37,7 +37,7 @@ dependencies {
         runtimeOnly rfg.deobf('curse.maven:the-twilight-forest-227639:4629338') // 2.4.3
         runtimeOnly rfg.deobf('curse.maven:tinkers-construct-74072:2277012')   // 1.8.8.build991
         runtimeOnly rfg.deobf('maven.modrinth:mantle:0.3.2b')
-        runtimeOnly rfg.deobf('curse.maven:roguelike-dungeons-221585:2294894') // 1.5.0b
+        runtimeOnly rfg.deobf('curse.maven:roguelike-dungeons-221585:2294894') // 1.5.0b (or continuation-947270:5023671 for 1.5.5)
         runtimeOnly rfg.deobf('curse.maven:doomlike-dungeons-74246:2615918')   // 1.11.0.1
         runtimeOnly rfg.deobf('maven.modrinth:etfuturum:2.6.2')                // 2.6.2
         runtimeOnly rfg.deobf('curse.maven:recurrent-complex-223150:8563477')  // 0.9.7.1.2
@@ -49,6 +49,10 @@ dependencies {
         runtimeOnly rfg.deobf('curse.maven:natura-74120:2257670')              // 2.2.1a2
         runtimeOnly rfg.deobf('curse.maven:atomicstrykers-battle-towers-227877:2231443') // BattleTowers-1.7.10.jar
         runtimeOnly rfg.deobf('curse.maven:applied-energistics-2-223794:2296430') // rv3-beta-6 (swap with GTNewHorizons:Applied-Energistics-2-Unofficial:rv3-beta-1104-GTNH + GTNHLib:0.11.48 to test GTNH grid predictor)
+        // Secondary modpack batch (tested separately to avoid 1.7.10 biome ID conflicts):
+        //   ancient-warfare-2-224602:2285132, the-erebus-220698:2305035, hardcore-ender-expansion-228015:2316923,
+        //   better-dungeons-60265:2254978, the-aether-ii-223796:2273367 + gilded-games-util-228114:2273362,
+        //   official-divinerpg-363543:5919189, and Ruins-1.7.10.jar extracted from ruins-structure-spawning-system-227873:2367311
     }
 }
 

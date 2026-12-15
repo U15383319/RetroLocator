@@ -1,11 +1,11 @@
 ## Retro Locator Almanac and its compasses (Minecraft 1.7.10)
 
-Structure, biome, and unopened loot locating for **Minecraft 1.7.10**, built with **RetroFuturaGradle 2.0.3** and **UniMixins 0.1.22**.
+Structure, biome, and unopened loot locating for **Minecraft 1.7.10**, built with **RetroFuturaGradle 2.0.3** and **UniMixins 0.3.1**.
 
 | Mod | Folder | What it does |
 | --- | --- | --- |
 | **Retro Locator Almanac** | [retro-locater](retro-locater) | Brings `/locate structure`, `/locate biome` (modded biomes included), and `/locate poi` (nether portals, mob spawners, unopened loot chests/minecarts) to 1.7.10, with modded structure recording and seed prediction. Requires **UniMixins**. Can be installed on the server only. |
-| **Retro Weathered Structure Compass** | [retro-structure-compass](retro-structure-compass) | Choose a structure and the needle points to the nearest one, with visited history and optional JourneyMap 5.x waypoints. Requires Retro Locator Almanac; install on both client and server. |
+| **Retro Weathered Structure Compass** | [retro-structure-compass](retro-structure-compass) | Choose a structure and the needle points to the nearest one, with visited history and optional JourneyMap 5.x/6.x waypoints. Requires Retro Locator Almanac; install on both client and server. |
 | **Retro Verdant Biome Compass** | [retro-biome-compass](retro-biome-compass) | Choose a biome and the needle points to the nearest patch (unexplored areas included), with connected-region visited history. Requires Retro Locator Almanac; install on both client and server. |
 | **Retro Gilded Loot Compass** | [retro-loot-compass](retro-loot-compass) | Points to the nearest unopened loot chest or minecart tracked by Retro Locator Almanac, with through-wall gold highlighting. Requires Retro Locator Almanac; install on both client and server. |
 

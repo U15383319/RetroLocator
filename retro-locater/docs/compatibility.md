@@ -33,6 +33,9 @@
 | **Recurrent Complex** | `reccomplex:BigClockworkSite`、`MeteorSite`、`SmallAbandonedMine`、`ShrineSmallFire` 等 | ❌（已生成） | 读取 `ivorius.reccomplex.worldgen.StructureGenerationData`（`Entry#boundingBox()`），装本模组之前生成的结构也能找到，并自动屏蔽笼统的 `reccomplex:RCForgeEventHandler`。实测 `0.9.7.1.2`（与 `0.9.7.1.1`）均正常列出具名结构。（注：0.9.7.1.x 自身将数据写入全局 `mapStorage`，跨维度共享） |
 | **Applied Energistics 2（已生成陨石）** | `appliedenergistics2:MeteoriteWorldGen` | ❌（传统版）/ ✅ 结合预测（GTNH） | 通过 `AE2MeteoriteCompat` 反射读取 AE2 自身的 `IWorldSpawnData`（`AE2/spawndata/<dim>_*.dat` 及 GTNH 内存 `cache`），涵盖装本模组前已生成的陨石与 `TickHandler` 异步落块。实测 `rv3-beta-6` 成功定位 `[-160, ~, 64]` |
 | **Battle Towers** | `battletowers:battle_tower` | ❌（已生成） | 反射读取 Battle Towers 自身维护的已生成塔列表（`WorldGenHandler` / `BattletowerPositionsFile.txt`），塔的位置取决于玩家探索顺序与最小间距，不适合种子预测。已实装 `BattleTowers-1.7.10.jar` 验证生成与重启重载定位 |
+| **Ruins** | `AS_Ruins:CastleModified`、`Mausoleum`、`AlchemistsDungeon`、`ZombieHut` 等 | ❌（已生成） | 通过 `RuinsCompat` 反射读取 `RuinsMod.generatorMap` → `RuinGenerator.registeredRuins`（并回退解析维度目录下的 `RuinsPositionsFile.txt`），暴露实际模板名、过滤 `SpawnPointBlock` 哨兵并自动屏蔽笼统的 `RuinsMod$RuinsWorldGenerator`；装本模组前生成的遗迹也可查。已实装 `Ruins 15.4` 验证 22 种具名模板 |
+| **Ancient Warfare 2** | `AncientWarfareStructure:big_fortress`、`large_village`、`pirate_fortress`、`trading_post` 等 | ❌（已生成） | 通过 `AncientWarfareCompat` 反射读取 `AWGameData.INSTANCE.getData(world, StructureMap.class)`，按实际模板名定位已生成建筑（含装本模组前生成的），并自动屏蔽笼统的 `WorldStructureGenerator`。已实装 `2.4.115` 验证 |
+| **Hardcore Ender Expansion** | `HardcoreEnderExpansion:hardcoreenderdragon_EndIsland`、`hardcoreenderdragon_EndTower` | ✅ 精确 | 模组自身的 `MapGenIsland` 与 `MapGenTower` 继承原版 `MapGenScatteredFeature` 且不重写 `MapGenBase.generate`，由本模组 `MapGenReplay` 自动精确重放未探索末地结构。已实装 `1.8.6` 验证 |
 
 ### 按种子预测（未探索区域可查）
 
@@ -43,13 +46,13 @@
 | **匠魂（Tinkers' Construct）** | `TConstruct:SlimeIslandGen` | 重放 `ForgeChunkRandom.nextInt(PHConstruct.islandRarity) == 0`，结合 `DimensionBlacklist.isDimInBlacklist` 与超平坦配置。1.7.10 命中后直接建岛，不进延迟等待队列 | **精确 (`EXACT`)**（`1.8.8` 实测 19/19；离线 SRG 指纹核对覆盖 `1.8.7`、`1.8.8.build991`、`1.14.124-GTNH`） |
 | **Doomlike Dungeons** | `dldungeonsjdg:GenerationHandler`（或 `dldungeonsjbg:`） | 重放 `GenerationHandler` 网格中心公式（`seed + dim + 2027*(cx/cell) + 1987*(cz/cell)`）、出生点最小距离、排除群系与 `BiomeSets.getTheme` | **精确 (`EXACT`)**（`1.11.0.1` 实测 19/19） |
 | **Et Futurum Requiem（紫水晶）** | `etfuturum:WorldGenGeode` | 重放 `EtFuturumWorldGenerator` 首段 `ForgeChunkRandom` 坐标与 `amethystRarity` 掷骰及维度黑白名单 | **高 (`HIGH`)**（`2.6.2` 实测连片 93.0%、定点 15/15；`2.6.66-GTNH` 紫水晶字节码段逐条一致，已通过 `sameLogicAs` 登记） |
-| **Roguelike Dungeons** | `Roguelike:DungeonGenerator` | 重放 `Dungeon#canSpawnInChunk` 网格 + `SPAWNCHANCE` 与 `generateNear` 50 次选址（40~100 格，排除海洋/河流/沙滩/蘑菇岛）。实际中心最大偏移实测 175 格，匹配半径校准为 180 | **高 (`HIGH`)**（`1.5.0b` 与 `1.7.0-GTNH` 均实测定点 15/15，`CONFIRM` 实时确认通过；6 方法调用链指纹 `b6c172c03b27804d` 覆盖 `1.5.0b`/`1.6.6-GTNH`/`1.7.0-GTNH`） |
+| **Roguelike Dungeons** | `Roguelike:DungeonGenerator` | 重放 `Dungeon#canSpawnInChunk` 网格 + `SPAWNCHANCE` 与 `generateNear` 50 次选址（40~100 格，排除海洋/河流/沙滩/蘑菇岛）。实际中心最大偏移实测 175 格，匹配半径校准为 180；`chunksToSettle` 会先加载目标落点周边区块以兼容 Continuation 防级联 `chunkExists` 守卫 | **高 (`HIGH`)**（`1.5.0b`、`1.7.0-GTNH` 与 `Continuation 1.5.5` 均实测定点 15/15，`CONFIRM` 实时确认通过；覆盖指纹 `b6c172c03b27804d` 与 `d8212466c8cffc80`） |
 | **Applied Energistics 2（GTNH 网格版）** | `appliedenergistics2:MeteoriteWorldGen` | 仅当检测到 GTNH/Unofficial 的 `Platform#seedFromGrid` 时启用，重放 `minMeteoriteDistance` 网格与 `meteoriteSpawnChance`（`check == 1` 空中 `y=180..199`，`check == 0` 地下 `y=128`），并由 `AE2MeteoriteCompat` 提供 `confirmedBy` 实锤；传统 rv2/rv3 自动回退到已生成记录 | **中 (`MEDIUM`)**（`rv3-beta-1104-GTNH` 实测 2/2 真实陨石 0 格水平偏移命中，2/4 被地形否决；正式 SRG 指纹 `e5505e288f1595bd`） |
 
 ### 通用捕获白名单与默认杂项过滤
 
-- **内置已知结构白名单（不限体积记录）**：Thaumcraft 4（`thaumcraft:*` 相关结构生成器）、Witchery（`witchery:*`）、Et Futurum、Chocolate Quest、AE2 陨石等。
-- **内置默认排除的非结构杂项**：`thaumcraft:WorldGenBigMagicTree` / `WorldGenGreatwoodTrees` / `WorldGenSilverwoodTrees`、`etfuturum:WorldGenDeepslateLayerBlob` / `EtFuturumWorldGenerator`、`Natura:CloudGen` / `*Tree*` / `*Glowshroom*`、`BiomesOPlenty:SpringForcedGenerator` / `WorldGenBoneSpine` / `WorldGenBOPBigMushroom` / `WorldGenLakes*` / 植物树花、`TwilightForest:TFFeature`（由暮色专门兼容接管），均可在 `config/retrolocater.cfg` 中自定义调整。
+- **内置已知结构白名单（不限体积记录）**：Thaumcraft 4（`thaumcraft:*` 相关结构生成器）、Witchery（`witchery:*`）、The Erebus（8 类地标结构生成器）、Et Futurum、Chocolate Quest、AE2 陨石等。
+- **内置默认排除的非结构杂项**：`thaumcraft:WorldGenBigMagicTree` / `WorldGenGreatwoodTrees` / `WorldGenSilverwoodTrees`、`etfuturum:WorldGenDeepslateLayerBlob` / `EtFuturumWorldGenerator`、`Natura:CloudGen` / `*Tree*` / `*Glowshroom*`、`BiomesOPlenty:SpringForcedGenerator` / `WorldGenBoneSpine` / `WorldGenBOPBigMushroom` / `WorldGenLakes*` / 植物树花、`erebus:*` 树木/植物/水坑装饰、`aether:AetherGen*Tree*` / 云 / 花 / 湖、`HardcoreEnderExpansion:WorldGenBlob` / 矿物 / 黑曜石尖刺 / 陨星、`divinerpg:*Tree*` / `WorldGenLights*` / 矿物 / 植物、`TwilightForest:TFFeature`（由暮色专门兼容接管），均可在 `config/retrolocater.cfg` 中自定义调整。
 
 ### 地图模组集成（指南针系列）
 

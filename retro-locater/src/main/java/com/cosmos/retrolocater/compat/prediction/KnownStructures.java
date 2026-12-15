@@ -35,6 +35,16 @@ public final class KnownStructures {
         if (Loader.isModLoaded("appliedenergistics2")) {
             WorldGenCapture.markKnownStructure("appliedenergistics2:MeteoriteWorldGen");
         }
+        if (Loader.isModLoaded("erebus")) {
+            WorldGenCapture.markKnownStructure("erebus:WorldGenAntlionLair");
+            WorldGenCapture.markKnownStructure("erebus:WorldGenAntlionMaze");
+            WorldGenCapture.markKnownStructure("erebus:WorldGenDragonflyDungeon");
+            WorldGenCapture.markKnownStructure("erebus:WorldGenPyramid");
+            WorldGenCapture.markKnownStructure("erebus:WorldGenSpiderDungeons");
+            WorldGenCapture.markKnownStructure("erebus:WorldGenSwampHut");
+            WorldGenCapture.markKnownStructure("erebus:WorldGenUmbergolemHut");
+            WorldGenCapture.markKnownStructure("erebus:WorldGenWaspDungeon");
+        }
     }
 
 }

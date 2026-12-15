@@ -79,6 +79,8 @@ public final class RoguelikeDungeonPrediction implements ChunkPredictor {
                     .reliability(Reliability.HIGH)
                     .testedWith("Roguelike", "1.5.0")
                     .logic(TESTED_LOGIC, TESTED_METHODS)
+                    // Roguelike Dungeons Continuation 1.5.5: same grid/attempts/RNG, only validLocation dropped unused Random param
+                    .sameLogicAs("d8212466c8cffc80")
                     .possibleIn(dungeons::canGenerateIn)
                     .register(dungeons);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
