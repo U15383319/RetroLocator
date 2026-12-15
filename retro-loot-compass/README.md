@@ -2,7 +2,7 @@
 
 A loot compass for **Minecraft 1.7.10**: points to the nearest unopened loot chest or chest minecart tracked by **Retro Locator Almanac**, and highlights it through walls on right-click.
 
-**Requires** [Retro Locator Almanac](../retro-locater) and UniMixins. Install on both client and server.
+**Requires** [Retro Locator Almanac](../retro-locater) and UniMixins. Install on both client and server. *(Unlike the standalone 1.12.2 edition, 1.7.10 has no vanilla loot table field on chests, so unopened loot tracking is provided by Retro Locator Almanac's shared worldgen index.)*
 
 ### Usage
 
