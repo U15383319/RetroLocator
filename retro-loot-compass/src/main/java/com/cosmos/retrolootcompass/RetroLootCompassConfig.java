@@ -17,6 +17,10 @@ public final class RetroLootCompassConfig {
     private RetroLootCompassConfig() {
     }
 
+    public static Configuration getConfig() {
+        return config;
+    }
+
     public static void load(File file) {
         config = new Configuration(file);
         sync();

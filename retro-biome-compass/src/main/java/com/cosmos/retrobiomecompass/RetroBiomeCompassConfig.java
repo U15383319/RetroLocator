@@ -36,6 +36,10 @@ public final class RetroBiomeCompassConfig {
         public boolean sortByMod = false;
     }
 
+    public static Configuration getConfig() {
+        return config;
+    }
+
     public static void load(File file) {
         config = new Configuration(file);
         sync();

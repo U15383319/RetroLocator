@@ -39,25 +39,55 @@ public final class BiomeLocator {
         void markMatches(int cellX0, int cellZ0, boolean[] matches);
     }
 
+    private static volatile BiomeIndex biomeIndex;
+
     private BiomeLocator() {
+    }
+
+    private static BiomeIndex getBiomeIndex() {
+        BiomeGenBase[] array = BiomeGenBase.getBiomeGenArray();
+        BiomeIndex current = biomeIndex;
+        if (current != null && current.sourceArray == array) {
+            return current;
+        }
+        List<BiomeGenBase> list = new ArrayList<>();
+        Map<BiomeGenBase, String> idByBiome = new IdentityHashMap<>();
+        Map<String, BiomeGenBase> biomeById = new HashMap<>();
+        if (array != null) {
+            Set<BiomeGenBase> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+            for (BiomeGenBase biome : array) {
+                if (biome != null && seen.add(biome)) {
+                    list.add(biome);
+                    String id = computeBiomeId(biome);
+                    idByBiome.put(biome, id);
+                    biomeById.putIfAbsent(id.toLowerCase(Locale.ROOT), biome);
+                }
+            }
+        }
+        BiomeIndex built = new BiomeIndex(array, Collections.unmodifiableList(list), idByBiome, biomeById);
+        biomeIndex = built;
+        return built;
+    }
+
+    private static final class BiomeIndex {
+        final BiomeGenBase[] sourceArray;
+        final List<BiomeGenBase> all;
+        final Map<BiomeGenBase, String> idByBiome;
+        final Map<String, BiomeGenBase> biomeById;
+
+        BiomeIndex(BiomeGenBase[] sourceArray, List<BiomeGenBase> all, Map<BiomeGenBase, String> idByBiome, Map<String, BiomeGenBase> biomeById) {
+            this.sourceArray = sourceArray;
+            this.all = all;
+            this.idByBiome = idByBiome;
+            this.biomeById = biomeById;
+        }
     }
 
     /**
      * All non-null biomes in BiomeGenBase.getBiomeGenArray() (respects EndlessIDs/NotEnoughIDs expanded arrays).
      */
     public static List<BiomeGenBase> allRegisteredBiomes() {
-        BiomeGenBase[] array = BiomeGenBase.getBiomeGenArray();
-        List<BiomeGenBase> result = new ArrayList<>();
-        if (array == null) {
-            return result;
-        }
-        Set<BiomeGenBase> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (BiomeGenBase biome : array) {
-            if (biome != null && seen.add(biome)) {
-                result.add(biome);
-            }
-        }
-        return result;
+        return getBiomeIndex().all;
     }
 
     /**
@@ -65,6 +95,11 @@ public final class BiomeLocator {
      * Preserves the "minecraft" namespace for vanilla biome IDs even when mods like Biomes O' Plenty replace their classes.
      */
     public static String biomeId(BiomeGenBase biome) {
+        String cached = getBiomeIndex().idByBiome.get(biome);
+        return cached != null ? cached : computeBiomeId(biome);
+    }
+
+    private static String computeBiomeId(BiomeGenBase biome) {
         String owner = isVanillaBiomeId(biome.biomeID) ? "minecraft" : ModOwnerLookup.ownerOf(biome.getClass());
         String rawName = displayName(biome);
         String path = rawName == null || rawName.trim().isEmpty()
@@ -91,13 +126,7 @@ public final class BiomeLocator {
         if (id == null || id.isEmpty()) {
             return null;
         }
-        String normalized = id.trim().toLowerCase(Locale.ROOT);
-        for (BiomeGenBase biome : allRegisteredBiomes()) {
-            if (biomeId(biome).toLowerCase(Locale.ROOT).equals(normalized)) {
-                return biome;
-            }
-        }
-        return null;
+        return getBiomeIndex().biomeById.get(id.trim().toLowerCase(Locale.ROOT));
     }
 
     public static List<BiomeGenBase> matchingBiomes(StructureQuery query) {

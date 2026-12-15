@@ -17,20 +17,26 @@ public class MessageOpenCompass implements IMessage {
     private static final BiomeStatus[] STATUSES = BiomeStatus.values();
 
     private List<Entry> entries;
+    private boolean canTeleport;
     private boolean historyEnabled;
     private int totalVisited;
 
     public MessageOpenCompass() {
     }
 
-    public MessageOpenCompass(List<Entry> entries, boolean historyEnabled, int totalVisited) {
+    public MessageOpenCompass(List<Entry> entries, boolean canTeleport, boolean historyEnabled, int totalVisited) {
         this.entries = entries;
+        this.canTeleport = canTeleport;
         this.historyEnabled = historyEnabled;
         this.totalVisited = totalVisited;
     }
 
     public List<Entry> getEntries() {
         return Collections.unmodifiableList(entries);
+    }
+
+    public boolean canTeleport() {
+        return canTeleport;
     }
 
     public boolean isHistoryEnabled() {
@@ -43,6 +49,7 @@ public class MessageOpenCompass implements IMessage {
 
     @Override
     public void fromBytes(ByteBuf buf) {
+        canTeleport = buf.readBoolean();
         historyEnabled = buf.readBoolean();
         totalVisited = buf.readInt();
         int size = buf.readInt();
@@ -58,6 +65,7 @@ public class MessageOpenCompass implements IMessage {
 
     @Override
     public void toBytes(ByteBuf buf) {
+        buf.writeBoolean(canTeleport);
         buf.writeBoolean(historyEnabled);
         buf.writeInt(totalVisited);
         buf.writeInt(entries.size());

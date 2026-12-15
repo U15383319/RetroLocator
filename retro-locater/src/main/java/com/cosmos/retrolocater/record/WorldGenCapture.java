@@ -125,9 +125,11 @@ public final class WorldGenCapture {
     }
 
     private static Frame newFrame(World world, String id, Class<?> source) {
-        if (world == null || world.isRemote || !RetroLocaterConfig.worldGenerators.enabled
-                || RetroLocaterConfig.isGeneratorDisabled(id, source.getName())) {
+        if (world == null || world.isRemote || !RetroLocaterConfig.worldGenerators.enabled) {
             return Frame.SKIP;
+        }
+        if (RetroLocaterConfig.isGeneratorDisabled(id, source.getName())) {
+            return Frame.DISABLED;
         }
         Frame frame = new Frame(world, id);
         frame.known = KNOWN_STRUCTURES.contains(id);
@@ -232,6 +234,7 @@ public final class WorldGenCapture {
     private static final class Frame {
 
         static final Frame SKIP = new Frame(null, "");
+        static final Frame DISABLED = new Frame(null, "");
         static final Frame MAPGEN = new Frame(null, "");
 
         final World world;

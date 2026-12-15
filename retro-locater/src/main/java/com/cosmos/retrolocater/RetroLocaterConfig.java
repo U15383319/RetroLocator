@@ -34,6 +34,10 @@ public final class RetroLocaterConfig {
     private RetroLocaterConfig() {
     }
 
+    public static Configuration getConfig() {
+        return config;
+    }
+
     public static void load(File file) {
         config = new Configuration(file);
         sync();
@@ -79,6 +83,20 @@ public final class RetroLocaterConfig {
                             "BiomesOPlenty:*Plant*",
                             "BiomesOPlenty:*Flower*",
                             "BiomesOPlenty:*Grass*",
+                            "BiomesOPlenty:WorldGenBOPTaiga*",
+                            "BiomesOPlenty:WorldGenRedwood*",
+                            "BiomesOPlenty:WorldGenRainforest*",
+                            "BiomesOPlenty:WorldGenSacredOak*",
+                            "BiomesOPlenty:WorldGenCypress*",
+                            "BiomesOPlenty:WorldGenJacaranda*",
+                            "BiomesOPlenty:WorldGenFir*",
+                            "BiomesOPlenty:WorldGenPalm*",
+                            "BiomesOPlenty:WorldGenWillow*",
+                            "BiomesOPlenty:WorldGenMangrove*",
+                            "BiomesOPlenty:WorldGenEucalyptus*",
+                            "BiomesOPlenty:WorldGenPine*",
+                            "BiomesOPlenty:WorldGenBrush*",
+                            "BiomesOPlenty:WorldGenDead*",
                             "erebus:WorldGen*Tree*",
                             "erebus:WorldGenAmber*",
                             "erebus:WorldGenErebusMinable",
@@ -177,18 +195,20 @@ public final class RetroLocaterConfig {
             compat.predictionSearchRadius = config.getInt("predictionSearchRadius", "compat", 4096, 256, 32000,
                     "How far replayed/predicted structures are searched for, in blocks.");
 
+            String[] exactModes = {"PREDICT", "GENERATED"};
+            String[] predModes = {"PREDICT", "CONFIRM", "GENERATED"};
             compat.searchByReliability.exact = parseMode(config.getString("exact", "compat.searchByReliability", "PREDICT",
-                    "Search mode for exact structures: PREDICT or GENERATED."), SearchMode.PREDICT);
+                    "Search mode for exact structures: PREDICT or GENERATED.", exactModes), SearchMode.PREDICT);
             compat.searchByReliability.high = parseMode(config.getString("high", "compat.searchByReliability", "PREDICT",
-                    "Search mode for high-reliability predictions: PREDICT, CONFIRM or GENERATED."), SearchMode.PREDICT);
+                    "Search mode for high-reliability predictions: PREDICT, CONFIRM or GENERATED.", predModes), SearchMode.PREDICT);
             compat.searchByReliability.medium = parseMode(config.getString("medium", "compat.searchByReliability", "PREDICT",
-                    "Search mode for medium-reliability predictions: PREDICT, CONFIRM or GENERATED."), SearchMode.PREDICT);
+                    "Search mode for medium-reliability predictions: PREDICT, CONFIRM or GENERATED.", predModes), SearchMode.PREDICT);
             compat.searchByReliability.low = parseMode(config.getString("low", "compat.searchByReliability", "GENERATED",
-                    "Search mode for low-reliability predictions: PREDICT, CONFIRM or GENERATED."), SearchMode.GENERATED);
+                    "Search mode for low-reliability predictions: PREDICT, CONFIRM or GENERATED.", predModes), SearchMode.GENERATED);
             compat.searchByReliability.veryLow = parseMode(config.getString("very_low", "compat.searchByReliability", "GENERATED",
-                    "Search mode for very_low-reliability predictions: PREDICT, CONFIRM or GENERATED."), SearchMode.GENERATED);
+                    "Search mode for very_low-reliability predictions: PREDICT, CONFIRM or GENERATED.", predModes), SearchMode.GENERATED);
             compat.searchByReliability.unknown = parseMode(config.getString("unknown", "compat.searchByReliability", "GENERATED",
-                    "Search mode for unknown-reliability predictions: PREDICT, CONFIRM or GENERATED."), SearchMode.GENERATED);
+                    "Search mode for unknown-reliability predictions: PREDICT, CONFIRM or GENERATED.", predModes), SearchMode.GENERATED);
         } finally {
             if (config.hasChanged()) {
                 config.save();

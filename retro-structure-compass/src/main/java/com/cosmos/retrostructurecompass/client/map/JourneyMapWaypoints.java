@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import java.awt.Color;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -106,12 +107,18 @@ final class JourneyMapWaypoints implements MapWaypoints.WaypointMap {
         @Nullable
         private final Method setOrigin;
         @Nullable
+        private final Object originValue;
+        @Nullable
         private final Method setPersistent;
+        @Nullable
+        private final Method setDirty;
         private final Method storeInstance;
         private final Method storeAdd;
         private final Method storeRemove;
         @Nullable
         private final Method storeGet;
+        @Nullable
+        private final Method storeGetAll;
         @Nullable
         private final Method waypointGetId;
 
@@ -120,9 +127,39 @@ final class JourneyMapWaypoints implements MapWaypoints.WaypointMap {
             Class<?> waypointClass = Class.forName("journeymap.client.model.Waypoint");
             Class<? extends Enum> typeClass = (Class<? extends Enum>) Class.forName("journeymap.client.model.Waypoint$Type");
             typeNormal = Enum.valueOf((Class) typeClass, "Normal");
-            waypointCtor = waypointClass.getConstructor(String.class, int.class, int.class, int.class, Color.class, typeClass, int.class);
-            setOrigin = optionalMethod(waypointClass, "setOrigin", String.class);
+            // JourneyMap 5.1.x / 5.2.x (GTNH) takes boxed Integer for dimension; fall back to primitive int if needed
+            Constructor<?> ctor;
+            try {
+                ctor = waypointClass.getConstructor(String.class, int.class, int.class, int.class, Color.class, typeClass, Integer.class);
+            } catch (NoSuchMethodException e) {
+                ctor = waypointClass.getConstructor(String.class, int.class, int.class, int.class, Color.class, typeClass, int.class);
+            }
+            waypointCtor = ctor;
+            Method originMethod = optionalMethod(waypointClass, "setOrigin", String.class);
+            Object originVal = originMethod != null ? Tags.MOD_ID : null;
+            if (originMethod == null) {
+                try {
+                    Class<? extends Enum> originEnum = (Class<? extends Enum>) Class.forName("journeymap.client.model.Waypoint$Origin");
+                    originMethod = optionalMethod(waypointClass, "setOrigin", originEnum);
+                    if (originMethod != null) {
+                        for (String name : new String[]{"External", "TEMP", "Temp"}) {
+                            try {
+                                originVal = Enum.valueOf((Class) originEnum, name);
+                                break;
+                            } catch (IllegalArgumentException ignored) {
+                            }
+                        }
+                        if (originVal == null) {
+                            originMethod = null;
+                        }
+                    }
+                } catch (ClassNotFoundException ignored) {
+                }
+            }
+            setOrigin = originMethod;
+            originValue = originVal;
             setPersistent = optionalMethod(waypointClass, "setPersistent", boolean.class);
+            setDirty = optionalMethod(waypointClass, "setDirty", boolean.class);
             waypointGetId = optionalMethod(waypointClass, "getId");
 
             Class<?> storeClass = Class.forName("journeymap.client.waypoint.WaypointStore");
@@ -130,6 +167,7 @@ final class JourneyMapWaypoints implements MapWaypoints.WaypointMap {
             storeAdd = storeClass.getMethod("add", waypointClass);
             storeRemove = storeClass.getMethod("remove", waypointClass);
             storeGet = optionalMethod(storeClass, "get", String.class);
+            storeGetAll = optionalMethod(storeClass, "getAll");
         }
 
         @Nullable
@@ -141,12 +179,15 @@ final class JourneyMapWaypoints implements MapWaypoints.WaypointMap {
         @Override
         public Object create(MapWaypoints.Mark mark, int y) throws ReflectiveOperationException {
             Object wp = waypointCtor.newInstance(mark.name, mark.x, y, mark.z,
-                    mark.predicted ? PREDICTED_COLOR : COLOR, typeNormal, mark.dimension);
-            if (setOrigin != null) {
-                setOrigin.invoke(wp, Tags.MOD_ID);
+                    mark.predicted ? PREDICTED_COLOR : COLOR, typeNormal, Integer.valueOf(mark.dimension));
+            if (setOrigin != null && originValue != null) {
+                setOrigin.invoke(wp, originValue);
             }
             if (setPersistent != null) {
                 setPersistent.invoke(wp, false);
+            }
+            if (setDirty != null) {
+                setDirty.invoke(wp, false);
             }
             return wp;
         }
@@ -163,11 +204,28 @@ final class JourneyMapWaypoints implements MapWaypoints.WaypointMap {
 
         @Override
         public boolean exists(Object store, Object waypoint) throws ReflectiveOperationException {
-            if (storeGet == null || waypointGetId == null) {
+            if (waypointGetId == null) {
                 return true;
             }
             Object id = waypointGetId.invoke(waypoint);
-            return id != null && storeGet.invoke(store, id) != null;
+            if (id == null) {
+                return false;
+            }
+            if (storeGet != null) {
+                return storeGet.invoke(store, id) != null;
+            }
+            if (storeGetAll != null) {
+                Object all = storeGetAll.invoke(store);
+                if (all instanceof Collection) {
+                    for (Object existing : (Collection<?>) all) {
+                        if (id.equals(waypointGetId.invoke(existing))) {
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+            }
+            return true;
         }
     }
 

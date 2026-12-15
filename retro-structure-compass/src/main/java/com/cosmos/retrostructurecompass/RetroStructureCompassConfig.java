@@ -34,6 +34,10 @@ public final class RetroStructureCompassConfig {
         public boolean mapWaypoints = true;
     }
 
+    public static Configuration getConfig() {
+        return config;
+    }
+
     public static void load(File file) {
         config = new Configuration(file);
         sync();

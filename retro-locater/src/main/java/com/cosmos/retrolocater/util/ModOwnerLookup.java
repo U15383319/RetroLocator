@@ -9,17 +9,24 @@ import java.io.IOException;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.security.CodeSource;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Figures out which mod a class belongs to, so structures and biomes can be namespaced with a mod id.
+ * Caches each active mod's canonical source path once so lookups never repeat filesystem syscalls on large modpacks.
  */
 public final class ModOwnerLookup {
 
     public static final String UNKNOWN = "unknown";
 
     private static final Map<Class<?>, String> CACHE = new ConcurrentHashMap<>();
+    private static final Map<File, File> CANONICAL_CACHE = new ConcurrentHashMap<>();
+    private static volatile ModIndex modIndex;
 
     private ModOwnerLookup() {
     }
@@ -36,50 +43,127 @@ public final class ModOwnerLookup {
         if (className.startsWith("net.minecraftforge.") || className.startsWith("cpw.mods.fml.")) {
             return "forge";
         }
+        ModIndex index = getModIndex();
         File source = sourceOf(clazz);
         String best = null;
         int bestScore = -1;
-        for (ModContainer mod : Loader.instance().getActiveModList()) {
-            int packageScore = packageMatch(mod, className);
-            int score;
-            if (source != null && isFromSource(source, mod.getSource())) {
-                score = 10000 + packageScore;
-            } else if (packageScore > 0) {
-                score = packageScore;
-            } else {
-                continue;
+        if (source != null) {
+            List<ModEntry> exact = index.byCanonicalSource.get(source);
+            if (exact != null) {
+                for (ModEntry mod : exact) {
+                    int score = 10000 + mod.packageMatch(className);
+                    if (score > bestScore) {
+                        bestScore = score;
+                        best = mod.modId;
+                    }
+                }
             }
-            if (score > bestScore) {
+            if (best == null && !index.dirMods.isEmpty()) {
+                String classPath = source.getPath();
+                for (ModEntry mod : index.dirMods) {
+                    if (classPath.startsWith(mod.dirPrefix)) {
+                        int score = 10000 + mod.packageMatch(className);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            best = mod.modId;
+                        }
+                    }
+                }
+            }
+            if (best != null) {
+                return best;
+            }
+        }
+        for (ModEntry mod : index.allMods) {
+            int score = mod.packageMatch(className);
+            if (score > bestScore && score > 0) {
                 bestScore = score;
-                best = mod.getModId();
+                best = mod.modId;
             }
         }
         return best == null ? UNKNOWN : best;
     }
 
-    private static int packageMatch(ModContainer mod, String className) {
+    private static ModIndex getModIndex() {
+        List<ModContainer> active = Loader.instance().getActiveModList();
+        ModIndex current = modIndex;
+        if (current != null && current.modCount == active.size()) {
+            return current;
+        }
+        ModIndex built = buildIndex(active);
+        modIndex = built;
+        return built;
+    }
+
+    private static ModIndex buildIndex(List<ModContainer> active) {
+        Map<File, List<ModEntry>> bySource = new HashMap<>();
+        List<ModEntry> dirMods = new ArrayList<>();
+        List<ModEntry> allMods = new ArrayList<>(active.size());
+        Map<File, File> canonicalCache = new HashMap<>();
+        for (ModContainer mod : active) {
+            String modPackage = extractPackage(mod);
+            File rawSource = mod.getSource();
+            File canon = null;
+            String dirPrefix = null;
+            if (rawSource != null) {
+                canon = canonicalCache.computeIfAbsent(rawSource, ModOwnerLookup::canonical);
+                if (canon.isDirectory()) {
+                    dirPrefix = canon.getPath() + File.separator;
+                }
+            }
+            ModEntry entry = new ModEntry(mod.getModId(), modPackage, dirPrefix);
+            allMods.add(entry);
+            if (canon != null) {
+                bySource.computeIfAbsent(canon, k -> new ArrayList<>(2)).add(entry);
+                if (dirPrefix != null) {
+                    dirMods.add(entry);
+                }
+            }
+        }
+        return new ModIndex(active.size(), bySource, dirMods, allMods);
+    }
+
+    @Nullable
+    private static String extractPackage(ModContainer mod) {
         Object instance = mod.getMod();
         if (instance == null) {
-            return 0;
+            return null;
         }
         String modClass = instance.getClass().getName();
         int lastDot = modClass.lastIndexOf('.');
-        if (lastDot <= 0) {
-            return 0;
-        }
-        String modPackage = modClass.substring(0, lastDot + 1);
-        return className.startsWith(modPackage) ? modPackage.length() : 0;
+        return lastDot <= 0 ? null : modClass.substring(0, lastDot + 1);
     }
 
-    private static boolean isFromSource(File classSource, @Nullable File modSource) {
-        if (modSource == null) {
-            return false;
+    private static final class ModIndex {
+        final int modCount;
+        final Map<File, List<ModEntry>> byCanonicalSource;
+        final List<ModEntry> dirMods;
+        final List<ModEntry> allMods;
+
+        ModIndex(int modCount, Map<File, List<ModEntry>> byCanonicalSource, List<ModEntry> dirMods, List<ModEntry> allMods) {
+            this.modCount = modCount;
+            this.byCanonicalSource = byCanonicalSource;
+            this.dirMods = dirMods;
+            this.allMods = allMods;
         }
-        modSource = canonical(modSource);
-        if (classSource.equals(modSource)) {
-            return true;
+    }
+
+    private static final class ModEntry {
+        final String modId;
+        @Nullable
+        final String modPackage;
+        @Nullable
+        final String dirPrefix;
+
+        ModEntry(String modId, @Nullable String modPackage, @Nullable String dirPrefix) {
+            this.modId = modId;
+            this.modPackage = modPackage;
+            this.dirPrefix = dirPrefix;
         }
-        return modSource.isDirectory() && classSource.getPath().startsWith(modSource.getPath() + File.separator);
+
+        int packageMatch(String className) {
+            return modPackage != null && className.startsWith(modPackage) ? modPackage.length() : 0;
+        }
     }
 
     @Nullable
@@ -105,11 +189,13 @@ public final class ModOwnerLookup {
     }
 
     private static File canonical(File file) {
-        try {
-            return file.getCanonicalFile();
-        } catch (IOException e) {
-            return file.getAbsoluteFile();
-        }
+        return CANONICAL_CACHE.computeIfAbsent(file, f -> {
+            try {
+                return f.getCanonicalFile();
+            } catch (IOException e) {
+                return f.getAbsoluteFile();
+            }
+        });
     }
 
 }

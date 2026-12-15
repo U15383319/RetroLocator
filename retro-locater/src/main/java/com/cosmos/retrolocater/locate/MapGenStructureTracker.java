@@ -37,6 +37,7 @@ public final class MapGenStructureTracker {
     private static final Set<MapGenStructure> ALL = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Map<Integer, Set<MapGenStructure>> BY_DIMENSION = new HashMap<>();
     private static final Map<Class<?>, List<Field>> WRAPPER_FIELDS = new ConcurrentHashMap<>();
+    private static final Map<IChunkProvider, List<MapGenStructure>> PROVIDER_SCAN_CACHE = new WeakHashMap<>();
 
     private MapGenStructureTracker() {
     }
@@ -63,6 +64,9 @@ public final class MapGenStructureTracker {
     public static void clear() {
         synchronized (BY_DIMENSION) {
             BY_DIMENSION.clear();
+        }
+        synchronized (PROVIDER_SCAN_CACHE) {
+            PROVIDER_SCAN_CACHE.clear();
         }
     }
 
@@ -221,14 +225,25 @@ public final class MapGenStructureTracker {
     }
 
     private static List<MapGenStructure> scanChunkProvider(WorldServer world) {
-        List<MapGenStructure> found = new ArrayList<>();
         ChunkProviderServer serverProvider = world.theChunkProviderServer;
         if (serverProvider == null || serverProvider.currentChunkProvider == null) {
-            return found;
+            return Collections.emptyList();
         }
+        IChunkProvider provider = serverProvider.currentChunkProvider;
+        synchronized (PROVIDER_SCAN_CACHE) {
+            List<MapGenStructure> cached = PROVIDER_SCAN_CACHE.get(provider);
+            if (cached != null) {
+                return cached;
+            }
+        }
+        List<MapGenStructure> found = new ArrayList<>();
         Set<Object> visited = Collections.newSetFromMap(new IdentityHashMap<>());
-        collectFromObject(serverProvider.currentChunkProvider, found, visited, 0);
-        return found;
+        collectFromObject(provider, found, visited, 0);
+        List<MapGenStructure> immutable = Collections.unmodifiableList(found);
+        synchronized (PROVIDER_SCAN_CACHE) {
+            PROVIDER_SCAN_CACHE.put(provider, immutable);
+        }
+        return immutable;
     }
 
     private static void collectFromObject(@Nullable Object target, List<MapGenStructure> found, Set<Object> visited, int depth) {
@@ -240,19 +255,31 @@ public final class MapGenStructureTracker {
             return;
         }
         if (target instanceof Collection) {
-            for (Object item : (Collection<?>) target) {
+            Collection<?> coll = (Collection<?>) target;
+            if (coll.size() > 256) {
+                return;
+            }
+            for (Object item : coll) {
                 collectFromObject(item, found, visited, depth + 1);
             }
             return;
         }
         if (target instanceof Map) {
-            for (Object item : ((Map<?, ?>) target).values()) {
+            Map<?, ?> map = (Map<?, ?>) target;
+            if (map.size() > 256) {
+                return;
+            }
+            for (Object item : map.values()) {
                 collectFromObject(item, found, visited, depth + 1);
             }
             return;
         }
         if (target instanceof Object[]) {
-            for (Object item : (Object[]) target) {
+            Object[] arr = (Object[]) target;
+            if (arr.length > 256) {
+                return;
+            }
+            for (Object item : arr) {
                 collectFromObject(item, found, visited, depth + 1);
             }
             return;

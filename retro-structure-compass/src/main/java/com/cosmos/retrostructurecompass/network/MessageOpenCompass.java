@@ -24,6 +24,7 @@ public class MessageOpenCompass implements IMessage {
 
     private List<Entry> entries;
     private boolean canChooseMode;
+    private boolean canTeleport;
     private boolean historyEnabled;
     private int totalVisited;
     private SearchMode[] serverModes;
@@ -31,9 +32,10 @@ public class MessageOpenCompass implements IMessage {
     public MessageOpenCompass() {
     }
 
-    public MessageOpenCompass(List<Entry> entries, boolean canChooseMode, boolean historyEnabled, int totalVisited) {
+    public MessageOpenCompass(List<Entry> entries, boolean canChooseMode, boolean canTeleport, boolean historyEnabled, int totalVisited) {
         this.entries = entries;
         this.canChooseMode = canChooseMode;
+        this.canTeleport = canTeleport;
         this.historyEnabled = historyEnabled;
         this.totalVisited = totalVisited;
         serverModes = new SearchMode[TIERS.length];
@@ -44,6 +46,10 @@ public class MessageOpenCompass implements IMessage {
 
     public boolean canChooseMode() {
         return canChooseMode;
+    }
+
+    public boolean canTeleport() {
+        return canTeleport;
     }
 
     public boolean isHistoryEnabled() {
@@ -65,6 +71,7 @@ public class MessageOpenCompass implements IMessage {
     @Override
     public void fromBytes(ByteBuf buf) {
         canChooseMode = buf.readBoolean();
+        canTeleport = buf.readBoolean();
         historyEnabled = buf.readBoolean();
         totalVisited = buf.readInt();
         serverModes = new SearchMode[TIERS.length];
@@ -82,6 +89,7 @@ public class MessageOpenCompass implements IMessage {
     @Override
     public void toBytes(ByteBuf buf) {
         buf.writeBoolean(canChooseMode);
+        buf.writeBoolean(canTeleport);
         buf.writeBoolean(historyEnabled);
         buf.writeInt(totalVisited);
         for (SearchMode mode : serverModes) {

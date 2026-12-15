@@ -11,6 +11,7 @@ import com.cosmos.retrobiomecompass.item.ItemBiomeCompass;
 import com.cosmos.retrobiomecompass.network.MessageClearHistory;
 import com.cosmos.retrobiomecompass.network.MessageLocate;
 import com.cosmos.retrobiomecompass.network.MessageOpenCompass;
+import com.cosmos.retrobiomecompass.network.MessageSetOptions;
 import com.cosmos.retrobiomecompass.network.MessageTeleport;
 import com.cosmos.retrolocater.api.BiomeStatus;
 import com.cosmos.retrolocater.locate.BiomeLocator;
@@ -53,6 +54,7 @@ public class GuiBiomeCompass extends GuiScreen {
     private static int lastDimension = Integer.MIN_VALUE;
     private static WeakReference<World> lastWorld = new WeakReference<>(null);
 
+    private final boolean canTeleport;
     private final boolean historyEnabled;
     private int totalVisited;
     private boolean skipVisited;
@@ -76,6 +78,7 @@ public class GuiBiomeCompass extends GuiScreen {
     private GuiButton clearHistoryButton;
 
     public GuiBiomeCompass(MessageOpenCompass message) {
+        canTeleport = message.canTeleport();
         historyEnabled = message.isHistoryEnabled();
         totalVisited = message.getTotalVisited();
         skipVisited = CompassSkipVisited.isEnabled(Minecraft.getMinecraft().thePlayer.getHeldItem());
@@ -117,7 +120,7 @@ public class GuiBiomeCompass extends GuiScreen {
         buttonList.clear();
         locateButton = addBtn(new GuiButton(LOCATE, 0, height - 28, 0, 20, I18n.format(Tags.MOD_ID + ".gui.locate")));
         teleportButton = null;
-        if (ItemBiomeCompass.canTeleport(mc.thePlayer)) {
+        if (canTeleport) {
             teleportButton = addBtn(new GuiButton(TELEPORT, 0, height - 28, 0, 20, I18n.format(Tags.MOD_ID + ".gui.teleport")));
         }
         sortButton = addBtn(new GuiButton(SORT, 0, height - 28, 0, 20, ""));
@@ -243,6 +246,7 @@ public class GuiBiomeCompass extends GuiScreen {
             if (skipVisitedButton != null) {
                 skipVisitedButton.displayString = skipVisitedLabel();
             }
+            RetroBiomeCompass.NETWORK.sendToServer(new MessageSetOptions(skipVisited));
             updateButtons();
         } else if (button.id == CLEAR_HISTORY) {
             Row chosen = selected >= 0 && selected < shown.size() ? shown.get(selected) : null;

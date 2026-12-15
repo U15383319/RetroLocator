@@ -14,7 +14,8 @@ import cpw.mods.fml.relauncher.Side;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Mod(modid = Tags.MOD_ID, name = Tags.MOD_NAME, version = Tags.VERSION, dependencies = "required-after:retrolocater@[1.0.0,)")
+@Mod(modid = Tags.MOD_ID, name = Tags.MOD_NAME, version = Tags.VERSION, dependencies = "required-after:retrolocater@[1.0.0,)",
+        guiFactory = "com.cosmos.retrolootcompass.client.RetroLootCompassGuiFactory")
 public class RetroLootCompass {
 
     public static final Logger LOGGER = LogManager.getLogger(Tags.MOD_NAME);

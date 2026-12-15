@@ -119,7 +119,14 @@ public class ItemBiomeCompass extends Item {
                 entries.add(new MessageOpenCompass.Entry(biomeId, status, visited));
             }
         }
-        RetroBiomeCompass.NETWORK.sendTo(new MessageOpenCompass(entries, historyEnabled, totalVisited), player);
+        RetroBiomeCompass.NETWORK.sendTo(new MessageOpenCompass(entries, canTeleport(player), historyEnabled, totalVisited), player);
+    }
+
+    public static void setOptions(EntityPlayerMP player, boolean skipVisited) {
+        ItemStack stack = player.getHeldItem();
+        if (stack != null && stack.getItem() instanceof ItemBiomeCompass && RetroBiomeCompassConfig.history.enabled) {
+            CompassSkipVisited.set(stack, skipVisited);
+        }
     }
 
     private static boolean tryQuickNext(EntityPlayerMP player) {
@@ -299,7 +306,7 @@ public class ItemBiomeCompass extends Item {
         WorldServer world = player.getServerForPlayer();
         int x = position.getX();
         int z = position.getZ();
-        String command = String.format(Locale.ROOT, "%s %.1f %d %.1f", TELEPORT_COMMAND, x + 0.5, safeY(world, x, z), z + 0.5);
+        String command = String.format(Locale.ROOT, "%s %s %.1f %d %.1f", TELEPORT_COMMAND, player.getCommandSenderName(), x + 0.5, safeY(world, x, z), z + 0.5);
         MinecraftServer.getServer().getCommandManager().executeCommand(player, command);
         if (RetroBiomeCompassConfig.history.enabled) {
             CompassTarget target = CompassTarget.read(stack);

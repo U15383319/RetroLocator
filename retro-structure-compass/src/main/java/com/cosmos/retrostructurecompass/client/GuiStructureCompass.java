@@ -15,6 +15,7 @@ import com.cosmos.retrostructurecompass.item.ItemStructureCompass;
 import com.cosmos.retrostructurecompass.network.MessageClearHistory;
 import com.cosmos.retrostructurecompass.network.MessageLocate;
 import com.cosmos.retrostructurecompass.network.MessageOpenCompass;
+import com.cosmos.retrostructurecompass.network.MessageSetOptions;
 import com.cosmos.retrostructurecompass.network.MessageTeleport;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.ModContainer;
@@ -128,7 +129,7 @@ public class GuiStructureCompass extends GuiScreen {
         buttonList.clear();
         locateButton = addBtn(new GuiButton(LOCATE, 0, height - 28, 0, 20, I18n.format(Tags.MOD_ID + ".gui.locate")));
         teleportButton = null;
-        if (ItemStructureCompass.canTeleport(mc.thePlayer)) {
+        if (server.canTeleport()) {
             teleportButton = addBtn(new GuiButton(TELEPORT, 0, height - 28, 0, 20, I18n.format(Tags.MOD_ID + ".gui.teleport")));
         }
         sortButton = addBtn(new GuiButton(SORT, 0, height - 28, 0, 20, ""));
@@ -255,11 +256,14 @@ public class GuiStructureCompass extends GuiScreen {
         } else if (button.id == MODE) {
             mode = CompassSearchMode.next(mode);
             modeButton.displayString = modeLabel();
+            RetroStructureCompass.NETWORK.sendToServer(new MessageSetOptions(mode, skipVisited));
+            updateButtons();
         } else if (button.id == SKIP_VISITED) {
             skipVisited = !skipVisited;
             if (skipVisitedButton != null) {
                 skipVisitedButton.displayString = skipVisitedLabel();
             }
+            RetroStructureCompass.NETWORK.sendToServer(new MessageSetOptions(mode, skipVisited));
             updateButtons();
         } else if (button.id == CLEAR_HISTORY) {
             Row chosen = selected >= 0 && selected < shown.size() ? shown.get(selected) : null;

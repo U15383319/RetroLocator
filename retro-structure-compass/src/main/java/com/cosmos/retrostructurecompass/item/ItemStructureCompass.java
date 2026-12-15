@@ -38,9 +38,11 @@ import net.minecraft.world.WorldServer;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.function.Predicate;
 
 /**
@@ -54,6 +56,12 @@ public class ItemStructureCompass extends Item {
     private static final int TELEPORT_PERMISSION = 2;
     private static final int RECHECK_TICKS = 40;
     private static final int CONFIRMED_DISTANCE = 256;
+
+    /**
+     * Ephemeral per-player skip list for unconfirmed predictions that the player manually skipped ("Next"),
+     * so skipping an unverified prediction advances without falsely incrementing persistent visited counts.
+     */
+    private static final Map<UUID, Map<String, List<BlockPos>>> SKIPPED_PREDICTIONS = new HashMap<>();
 
     @SideOnly(Side.CLIENT)
     private IIcon[] frames;
@@ -119,8 +127,74 @@ public class ItemStructureCompass extends Item {
             int visited = counts.getOrDefault(StructureHistoryData.normalize(structure.getId()), 0);
             entries.add(new MessageOpenCompass.Entry(structure.getId(), structure.canFindUnexplored(), structure.getReliability(), visited));
         }
-        RetroStructureCompass.NETWORK.sendTo(new MessageOpenCompass(entries, RetroLocaterAPI.canChooseSearchMode(player), historyEnabled, totalVisited),
-                player);
+        RetroStructureCompass.NETWORK.sendTo(new MessageOpenCompass(entries, RetroLocaterAPI.canChooseSearchMode(player),
+                canTeleport(player), historyEnabled, totalVisited), player);
+    }
+
+    public static void setOptions(EntityPlayerMP player, SearchMode mode, boolean skipVisited) {
+        ItemStack stack = player.getHeldItem();
+        if (stack == null || !(stack.getItem() instanceof ItemStructureCompass)) {
+            return;
+        }
+        if (RetroLocaterAPI.canChooseSearchMode(player)) {
+            CompassSearchMode.set(stack, mode);
+        }
+        if (RetroStructureCompassConfig.history.enabled) {
+            CompassSkipVisited.set(stack, skipVisited);
+        }
+    }
+
+    public static void clearSkippedPredictions(UUID playerId) {
+        synchronized (SKIPPED_PREDICTIONS) {
+            SKIPPED_PREDICTIONS.remove(playerId);
+        }
+    }
+
+    public static void clearAllSkippedPredictions() {
+        synchronized (SKIPPED_PREDICTIONS) {
+            SKIPPED_PREDICTIONS.clear();
+        }
+    }
+
+    private static String skipKey(int dimension, String structure) {
+        return dimension + "|" + StructureHistoryData.normalize(structure);
+    }
+
+    private static void skipUnconfirmed(UUID playerId, int dimension, String structure, BlockPos pos) {
+        synchronized (SKIPPED_PREDICTIONS) {
+            List<BlockPos> list = SKIPPED_PREDICTIONS
+                    .computeIfAbsent(playerId, k -> new HashMap<>())
+                    .computeIfAbsent(skipKey(dimension, structure), k -> new ArrayList<>());
+            if (!list.contains(pos)) {
+                list.add(pos);
+            }
+        }
+    }
+
+    private static List<BlockPos> skippedUnconfirmed(UUID playerId, int dimension, String structure) {
+        synchronized (SKIPPED_PREDICTIONS) {
+            Map<String, List<BlockPos>> byStructure = SKIPPED_PREDICTIONS.get(playerId);
+            if (byStructure == null) {
+                return Collections.emptyList();
+            }
+            List<BlockPos> list = byStructure.get(skipKey(dimension, structure));
+            return list == null ? Collections.emptyList() : new ArrayList<>(list);
+        }
+    }
+
+    private static void clearSkipped(UUID playerId, int dimension, String structure) {
+        synchronized (SKIPPED_PREDICTIONS) {
+            Map<String, List<BlockPos>> byStructure = SKIPPED_PREDICTIONS.get(playerId);
+            if (byStructure == null) {
+                return;
+            }
+            if (structure.isEmpty()) {
+                String prefix = dimension + "|";
+                byStructure.keySet().removeIf(k -> k.startsWith(prefix));
+            } else {
+                byStructure.remove(skipKey(dimension, structure));
+            }
+        }
     }
 
     private static boolean tryQuickNext(EntityPlayerMP player) {
@@ -139,8 +213,12 @@ public class ItemStructureCompass extends Item {
         }
         CompassSkipVisited.set(stack, true);
         if (target.getPosition() != null) {
-            int matchRadius = RetroLocaterAPI.structureMatchRadius(target.getStructure());
-            StructureHistoryData.get(world).record(player.getUniqueID(), target.getStructure(), target.getPosition(), matchRadius);
+            if (!target.isPredicted() || target.isExactUnexplored()) {
+                int matchRadius = RetroLocaterAPI.structureMatchRadius(target.getStructure());
+                StructureHistoryData.get(world).record(player.getUniqueID(), target.getStructure(), target.getPosition(), matchRadius);
+            } else if (RetroLocaterAPI.predictionStatus(world, target.getStructure(), target.getPosition()) == PredictionStatus.UNCONFIRMED) {
+                skipUnconfirmed(player.getUniqueID(), dimension, target.getStructure(), target.getPosition());
+            }
         }
         point(player, stack, target.getStructure(), ".message.next", ".message.next_predicted", ".message.next_unexplored", true, false, false);
         return true;
@@ -169,8 +247,12 @@ public class ItemStructureCompass extends Item {
                     teleportTo(player, stack, current.getPosition());
                     return;
                 }
-                int matchRadius = RetroLocaterAPI.structureMatchRadius(structure);
-                StructureHistoryData.get(world).record(player.getUniqueID(), structure, current.getPosition(), matchRadius);
+                if (!current.isPredicted() || current.isExactUnexplored()) {
+                    int matchRadius = RetroLocaterAPI.structureMatchRadius(structure);
+                    StructureHistoryData.get(world).record(player.getUniqueID(), structure, current.getPosition(), matchRadius);
+                } else if (RetroLocaterAPI.predictionStatus(world, structure, current.getPosition()) == PredictionStatus.UNCONFIRMED) {
+                    skipUnconfirmed(player.getUniqueID(), world.provider.dimensionId, structure, current.getPosition());
+                }
                 advancing = true;
             }
         }
@@ -189,6 +271,7 @@ public class ItemStructureCompass extends Item {
         StructureHistoryData history = StructureHistoryData.get(world);
         int dimension = world.provider.dimensionId;
         if (structure.isEmpty()) {
+            clearSkipped(player.getUniqueID(), dimension, "");
             int cleared = history.clearAll(player.getUniqueID());
             if (cleared > 0) {
                 player.addChatComponentMessage(new ChatComponentTranslation(Tags.MOD_ID + ".message.history_cleared_all", cleared));
@@ -198,6 +281,7 @@ public class ItemStructureCompass extends Item {
                 CompassTarget.write(stack, current.getStructure(), dimension, null, false, null);
             }
         } else if (structure.length() <= MAX_ID_LENGTH) {
+            clearSkipped(player.getUniqueID(), dimension, structure);
             int cleared = history.clear(player.getUniqueID(), structure);
             if (cleared > 0) {
                 player.addChatComponentMessage(new ChatComponentTranslation(Tags.MOD_ID + ".message.history_cleared", StructureNames.component(structure), cleared));
@@ -217,12 +301,27 @@ public class ItemStructureCompass extends Item {
         int dimension = world.provider.dimensionId;
         Predicate<BlockPos> excluded = null;
         int visitedCount = 0;
+        int matchRadius = RetroLocaterAPI.structureMatchRadius(structure);
         if (skipVisited && RetroStructureCompassConfig.history.enabled) {
             StructureHistoryData history = StructureHistoryData.get(world);
             visitedCount = history.count(player.getUniqueID(), structure);
             if (visitedCount > 0) {
-                int matchRadius = RetroLocaterAPI.structureMatchRadius(structure);
                 excluded = history.exclusionPredicate(player.getUniqueID(), structure, matchRadius);
+            }
+            List<BlockPos> ephemeral = skippedUnconfirmed(player.getUniqueID(), dimension, structure);
+            if (!ephemeral.isEmpty()) {
+                long radiusSq = (long) matchRadius * matchRadius;
+                Predicate<BlockPos> ephemeralPred = pos -> {
+                    for (BlockPos skipped : ephemeral) {
+                        long dx = (long) pos.getX() - skipped.getX();
+                        long dz = (long) pos.getZ() - skipped.getZ();
+                        if (dx * dx + dz * dz <= radiusSq) {
+                            return true;
+                        }
+                    }
+                    return false;
+                };
+                excluded = excluded == null ? ephemeralPred : excluded.or(ephemeralPred);
             }
         }
         final int skippedCount = visitedCount;
@@ -352,7 +451,7 @@ public class ItemStructureCompass extends Item {
         }
         int x = position.getX();
         int z = position.getZ();
-        String command = String.format(Locale.ROOT, "%s %.1f %d %.1f", TELEPORT_COMMAND, x + 0.5, safeY(world, x, z), z + 0.5);
+        String command = String.format(Locale.ROOT, "%s %s %.1f %d %.1f", TELEPORT_COMMAND, player.getCommandSenderName(), x + 0.5, safeY(world, x, z), z + 0.5);
         MinecraftServer.getServer().getCommandManager().executeCommand(player, command);
         CompassTarget target = CompassTarget.read(stack);
         if (RetroStructureCompassConfig.history.enabled && target != null && target.getPosition() != null && !target.isVisited()
