@@ -1,4 +1,4 @@
-# Retro Weathered Structure Compass
+# Retro Structure Compass: Weathered
 
 **A compass that points to the nearest structure of your choice, modded structures included.**
 

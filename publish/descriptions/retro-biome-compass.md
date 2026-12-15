@@ -1,4 +1,4 @@
-# Retro Verdant Biome Compass
+# Retro Biome Compass: Verdant
 
 **A compass that points to the nearest biome of your choice, modded biomes and unexplored areas included.**
 

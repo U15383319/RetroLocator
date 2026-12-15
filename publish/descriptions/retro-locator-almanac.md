@@ -75,9 +75,9 @@ The main options in `config/retrolocater.cfg`:
 
 ## Companion mods
 
-- **Retro Weathered Structure Compass**: point a compass at any structure found by this mod.
-- **Retro Verdant Biome Compass**: point a compass at any biome.
-- **Retro Gilded Loot Compass** (standalone): point at the nearest loot chest you haven't opened.
+- **Retro Structure Compass: Weathered**: point a compass at any structure found by this mod.
+- **Retro Biome Compass: Verdant**: point a compass at any biome.
+- **Retro Loot Compass: Gilded** (standalone): point at the nearest loot chest you haven't opened.
 
 ## Requirements
 

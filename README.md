@@ -5,9 +5,9 @@ Structure and biome finding for Minecraft 1.12.2, built on the [CleanroomMC/Forg
 | Mod | Folder | What it does |
 | --- | --- | --- |
 | **Retro Locator Almanac** | [retro-locater](retro-locater) | Lets `/locate` find structures added by other mods, and adds `/locate structure`, `/locate biome` (modded biomes included) and `/locate poi`. Can be installed on the server only. |
-| **Retro Weathered Structure Compass** | [retro-structure-compass](retro-structure-compass) | Choose a structure and the needle points to the nearest one. Requires Retro Locator Almanac; install on both client and server. |
-| **Retro Verdant Biome Compass** | [retro-biome-compass](retro-biome-compass) | Choose a biome and the needle points to the nearest place with it, unexplored areas included. Requires Retro Locator Almanac; install on both client and server. |
-| **Retro Gilded Loot Compass** | [retro-loot-compass](retro-loot-compass) | Points to the nearest loot chest you haven't opened yet, with Lootr support. Needs neither of the others; install on both client and server. |
+| **Retro Structure Compass: Weathered** | [retro-structure-compass](retro-structure-compass) | Choose a structure and the needle points to the nearest one. Requires Retro Locator Almanac; install on both client and server. |
+| **Retro Biome Compass: Verdant** | [retro-biome-compass](retro-biome-compass) | Choose a biome and the needle points to the nearest place with it, unexplored areas included. Requires Retro Locator Almanac; install on both client and server. |
+| **Retro Loot Compass: Gilded** | [retro-loot-compass](retro-loot-compass) | Points to the nearest loot chest you haven't opened yet, with Lootr support. Needs neither of the others; install on both client and server. |
 
 ### Building
 

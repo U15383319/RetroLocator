@@ -52,4 +52,4 @@ PredictionReliability reliability = RetroLocaterAPI.predictionReliability(worldS
 - `IStructureSource` 能找到未探索区域（`findsUnexplored()`）时，可以覆盖 `reliability(world)` 说明它规划的结构有多确定，默认 `EXACT`；搜索方式按这个档位决定用不用。
 - 可信度档位 `Reliability`：`EXACT`、`HIGH`、`MEDIUM`、`LOW`、`VERY_LOW`、`UNKNOWN`；搜索方式 `SearchMode`：`PREDICT`、`DEFAULT`、`CONFIRM`、`GENERATED`。
 
-[Retro Weathered Structure Compass](../../retro-structure-compass) 就是只通过这些查询方法使用本模组的。
+[Retro Structure Compass: Weathered](../../retro-structure-compass) 就是只通过这些查询方法使用本模组的。

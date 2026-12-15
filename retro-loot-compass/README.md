@@ -1,4 +1,4 @@
-## Retro Gilded Loot Compass
+## Retro Loot Compass: Gilded
 
 A loot compass for Minecraft 1.12.2: the needle points to the nearest loot chest **you haven't opened yet**, with [Lootr](https://modrinth.com/mod/lootr) support. Inspired by [Looter's Compass](https://www.curseforge.com/minecraft/mc-mods/looters-compass) for 1.20.1.
 
