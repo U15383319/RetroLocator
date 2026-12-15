@@ -138,7 +138,11 @@ public final class RetroLocaterConfig {
                             "divinerpg:WorldGenWildwoodWater",
                             "divinerpg:WorldGenMortumStone",
                             "divinerpg:WorldGenLayer*",
-                            "divinerpg:WorldGenCone*"
+                            "divinerpg:WorldGenCone*",
+                            "GalacticraftCore:WorldGenMinableMeta",
+                            "chisel:GeneratorChisel",
+                            "Magneticraft:WorldGenManagerMg",
+                            "MrTJPCoreMod:WorldGenCaveReformer"
                     },
                     "Generators to ignore by structure id (modid:ClassName) or class name. '*' is a wildcard.");
             worldGenerators.forcedGenerators = config.getStringList("forcedGenerators", "worldGenerators",

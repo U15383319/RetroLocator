@@ -108,7 +108,7 @@ public class CommandLocate extends CommandBase {
         WorldServer server = (WorldServer) world;
         if (requested != SearchMode.DEFAULT && !RetroLocaterAPI.canChooseSearchMode(sender)) {
             IChatComponent ignored = new ChatComponentText(chinese
-                    ? "（服务器没有开放选择搜索方式，已按服务器的设置搜索）"
+                    ? "(服务器没有开放选择搜索方式，已按服务器的设置搜索)"
                     : "(choosing how to search isn't enabled on this server, searching as the server is set up)");
             ignored.getChatStyle().setColor(EnumChatFormatting.GRAY);
             sender.addChatMessage(ignored);
@@ -142,7 +142,7 @@ public class CommandLocate extends CommandBase {
                     tiers.add(ReliabilityText.tier(tier, chinese));
                 }
                 IChatComponent hint = new ChatComponentText(chinese
-                        ? "（它的预测位置没有用上：按这次的搜索方式，可信度" + String.join("、", tiers) + "的只找已生成的）"
+                        ? "(它的预测位置没有用上：按这次的搜索方式，可信度" + String.join("、", tiers) + "的只找已生成的)"
                         : "(its predicted positions weren't used: searching this way, " + String.join(", ", tiers) + " reliability only finds generated ones)");
                 hint.getChatStyle().setColor(EnumChatFormatting.GRAY);
                 sender.addChatMessage(hint);
@@ -156,8 +156,8 @@ public class CommandLocate extends CommandBase {
             String gaveUp = ruledOut == 0 ? "" : chinese ? "生成确认了 " + ruledOut + " 处预测位置都没有，这是下一个"
                     : "none of the " + ruledOut + " predicted spots checked by generating them had it, this is the next one, ";
             boolean exact = reliability != null && reliability.getReliability() == Reliability.EXACT;
-            IChatComponent note = new ChatComponentText(exact ? chinese ? "（那里还没生成）" : " (not generated yet)"
-                    : chinese ? "（" + gaveUp + "预测位置，那里还没生成，可能不存在" + tier + "）"
+            IChatComponent note = new ChatComponentText(exact ? chinese ? " (那里还没生成)" : " (not generated yet)"
+                    : chinese ? " (" + gaveUp + "预测位置，那里还没生成，可能不存在" + tier + ")"
                     : " (" + gaveUp + "predicted, not generated yet, may not exist" + tier + ")");
             note.getChatStyle().setColor(EnumChatFormatting.GRAY);
             message.appendSibling(note);
@@ -212,8 +212,8 @@ public class CommandLocate extends CommandBase {
         IChatComponent name = poiName(type, found != null ? found.detail : filter, found != null && found.minecart, chinese);
         if (found == null) {
             String note = PoiTracker.LOOT_CHEST.equals(type)
-                    ? (chinese ? "（战利品箱只追踪装了本模组之后新生成的区块）" : " (loot chests are only tracked in chunks generated since Retro Locator Almanac was installed)")
-                    : (chinese ? "（只知道装了本模组之后加载过的区域）" : " (only areas loaded since Retro Locator Almanac was installed are known)");
+                    ? (chinese ? " (战利品箱只追踪装了本模组之后新生成的区块)" : " (loot chests are only tracked in chunks generated since Retro Locator Almanac was installed)")
+                    : (chinese ? " (只知道装了本模组之后加载过的区域)" : " (only areas loaded since Retro Locator Almanac was installed are known)");
             IChatComponent failure = new ChatComponentText(chinese ? radius + " 格内没有找到" : "No ");
             failure.appendSibling(name).appendText(chinese ? note : " within " + radius + " blocks" + note);
             failure.getChatStyle().setColor(EnumChatFormatting.RED);
@@ -223,7 +223,7 @@ public class CommandLocate extends CommandBase {
         BlockPos pos = found.pos;
         String where = pos.getX() + ", " + pos.getY() + ", " + pos.getZ();
         IChatComponent message = new ChatComponentText(chinese ? "最近的" : "The nearest ");
-        message.appendSibling(name).appendText(chinese ? "在 " + where + "（" + found.distance() + " 格远）"
+        message.appendSibling(name).appendText(chinese ? "在 " + where + " (" + found.distance() + " 格远)"
                 : " is at " + where + " (" + found.distance() + " blocks away)");
         String teleport = teleportCommand(sender, pos.getX(), String.valueOf(pos.getY()), pos.getZ());
         message.getChatStyle()
@@ -240,16 +240,16 @@ public class CommandLocate extends CommandBase {
             String name = minecart
                     ? (chinese ? "未开过的运输矿车" : "unopened chest minecart")
                     : (chinese ? "未开过的战利品箱" : "unopened loot chest");
-            return new ChatComponentText(detail == null ? name : chinese ? name + "（" + detail + "）" : name + " (" + detail + ")");
+            return new ChatComponentText(detail == null ? name : name + " (" + detail + ")");
         }
         IChatComponent name = new ChatComponentText(chinese ? "刷怪笼" : "spawner");
         if (detail != null && !detail.isEmpty()) {
             if (EntityList.stringToClassMapping.containsKey(detail)) {
-                name.appendText(chinese ? "（" : " (")
+                name.appendText(" (")
                         .appendSibling(new ChatComponentTranslation("entity." + detail + ".name"))
-                        .appendText(chinese ? "）" : ")");
+                        .appendText(")");
             } else {
-                name.appendText(chinese ? "（" + detail + "）" : " (" + detail + ")");
+                name.appendText(" (" + detail + ")");
             }
         }
         return name;
@@ -261,7 +261,7 @@ public class CommandLocate extends CommandBase {
         int distance = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
         String teleport = teleportCommand(sender, pos.getX(), "~", pos.getZ());
         IChatComponent message = new ChatComponentText(chinese
-                ? "最近的 " + name + " 位于 [" + pos.getX() + ", ~, " + pos.getZ() + "]（" + distance + " 格远）"
+                ? "最近的 " + name + " 位于 [" + pos.getX() + ", ~, " + pos.getZ() + "] (" + distance + " 格远)"
                 : "The nearest " + name + " is at [" + pos.getX() + ", ~, " + pos.getZ() + "] (" + distance + " blocks away)");
         message.getChatStyle()
                 .setChatClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, teleport))

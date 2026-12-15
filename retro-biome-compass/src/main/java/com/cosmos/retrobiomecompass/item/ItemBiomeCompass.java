@@ -15,6 +15,7 @@ import com.cosmos.retrolocater.api.RetroLocaterAPI;
 import com.cosmos.retrolocater.locate.BiomeLocator;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import net.minecraft.block.Block;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.creativetab.CreativeTabs;
@@ -31,6 +32,7 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.BiomeGenBase;
+import net.minecraft.world.chunk.Chunk;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -318,9 +320,21 @@ public class ItemBiomeCompass extends Item {
     }
 
     private static int safeY(WorldServer world, int x, int z) {
-        world.getChunkFromBlockCoords(x, z);
+        Chunk chunk = world.theChunkProviderServer.provideChunk(x >> 4, z >> 4);
         if (!world.provider.hasNoSky) {
-            return Math.max(1, world.getHeightValue(x, z));
+            int height = world.getHeightValue(x, z);
+            if (height > 1) {
+                return height;
+            }
+            int top = Math.min(world.getActualHeight() - 2, chunk.getTopFilledSegment() + 15);
+            for (int y = top; y > 1; y--) {
+                Block block = world.getBlock(x, y - 1, z);
+                if (!block.isAir(world, x, y - 1, z)
+                        && (block.getMaterial().blocksMovement() || block.getMaterial().isLiquid())) {
+                    return y;
+                }
+            }
+            return Math.max(64, world.provider.getAverageGroundLevel());
         }
         for (int y = world.getActualHeight() - 2; y > 1; y--) {
             if (world.isAirBlock(x, y, z) && world.isAirBlock(x, y + 1, z)

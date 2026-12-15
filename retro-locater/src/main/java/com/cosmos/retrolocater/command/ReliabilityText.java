@@ -17,7 +17,7 @@ final class ReliabilityText {
         }
         if (reliability.versionDiffers() && !reliability.hasSameLogic()) {
             return chinese
-                    ? String.format("可信度未知：%s 的版本与实测不同（实测于 %s，当前 %s）", reliability.getModName(), reliability.getTestedVersion(), reliability.getLoadedVersion())
+                    ? String.format("可信度未知：%s 的版本与实测不同 (实测于 %s，当前 %s)", reliability.getModName(), reliability.getTestedVersion(), reliability.getLoadedVersion())
                     : String.format("reliability unknown: %s %s differs from the tested %s", reliability.getModName(), reliability.getLoadedVersion(), reliability.getTestedVersion());
         }
         String text = chinese ? "可信度：" + tier(reliability.getReliability(), true) : "reliability: " + tier(reliability.getReliability(), false);
@@ -26,7 +26,7 @@ final class ReliabilityText {
         }
         if (reliability.hasSameLogic()) {
             text += chinese
-                    ? String.format("；版本与实测不同（实测于 %s，当前 %s），但逻辑相同", reliability.getTestedVersion(), reliability.getLoadedVersion())
+                    ? String.format("；版本与实测不同 (实测于 %s，当前 %s)，但逻辑相同", reliability.getTestedVersion(), reliability.getLoadedVersion())
                     : String.format("; version differs (tested %s, now %s) but same logic", reliability.getTestedVersion(), reliability.getLoadedVersion());
         }
         return text;
