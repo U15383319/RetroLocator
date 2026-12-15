@@ -142,7 +142,10 @@ public final class RetroLocaterConfig {
                             "GalacticraftCore:WorldGenMinableMeta",
                             "chisel:GeneratorChisel",
                             "Magneticraft:WorldGenManagerMg",
-                            "MrTJPCoreMod:WorldGenCaveReformer"
+                            "MrTJPCoreMod:WorldGenCaveReformer",
+                            "CoFHCore:WorldGenMinableCluster",
+                            "CoFHCore:WorldHandler",
+                            "Thaumcraft:ThaumcraftWorldGenerator"
                     },
                     "Generators to ignore by structure id (modid:ClassName) or class name. '*' is a wildcard.");
             worldGenerators.forcedGenerators = config.getStringList("forcedGenerators", "worldGenerators",
