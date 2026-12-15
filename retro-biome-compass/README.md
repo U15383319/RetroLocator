@@ -1,4 +1,4 @@
-## Retro Verdant Biome Compass (1.7.10)
+## Retro Biome Compass: Verdant (1.7.10)
 
 A biome compass for **Minecraft 1.7.10**: pick any vanilla or modded biome and the needle points to the nearest patch, including unexplored chunks.
 

@@ -10,7 +10,7 @@ if (propertyBool('publish_to_maven')) {
     publishing {
         repositories {
             maven {
-                name propertyString('maven_name').replaceAll("\\s", "")
+                name propertyString('maven_name').replaceAll("[^A-Za-z0-9]", "")
                 url propertyString('maven_url')
                 credentials(PasswordCredentials)
             }
@@ -50,7 +50,7 @@ if (propertyBool('publish_to_curseforge')) {
         debugMode = propertyBool('curseforge_debug')
         dependsOn tasks.reobfJar
         def mainFile = upload(propertyString('curseforge_project_id'), tasks.reobfJar)
-        mainFile.displayName = "${propertyString('mod_name')} ${propertyString('mod_version')}"
+        mainFile.displayName = "[1.7.10] ${propertyString('mod_name')} ${propertyString('mod_version')}"
         mainFile.releaseType = propertyString('release_type')
         mainFile.addJavaVersion 'Java 8'
         mainFile.addModLoader 'Forge'
@@ -84,7 +84,7 @@ if (propertyBool('publish_to_modrinth')) {
     modrinth {
         token = System.getenv('MODRINTH_TOKEN') == null ? "" : System.getenv('MODRINTH_TOKEN')
         projectId = propertyString('modrinth_project_id')
-        versionNumber = propertyString('mod_version')
+        versionNumber = "${propertyString('mod_version')}+1.7.10"
         versionType = propertyString('release_type')
         uploadFile = tasks.reobfJar
         gameVersions = ['1.7.10']

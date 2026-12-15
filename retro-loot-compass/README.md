@@ -1,4 +1,4 @@
-## Retro Gilded Loot Compass (1.7.10)
+## Retro Loot Compass: Gilded (1.7.10)
 
 A loot compass for **Minecraft 1.7.10**: points to the nearest unopened loot chest or chest minecart tracked by **Retro Locator Almanac**, and highlights it through walls on right-click.
 

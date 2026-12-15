@@ -1,4 +1,4 @@
-## Retro Weathered Structure Compass (1.7.10)
+## Retro Structure Compass: Weathered (1.7.10)
 
 A structure compass for **Minecraft 1.7.10**: choose any vanilla or modded structure and the 32-frame animated needle points to the nearest one.
 
