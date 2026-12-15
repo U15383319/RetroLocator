@@ -50,8 +50,8 @@
 | **Doomlike Dungeons** | `1.11.0.1`（CurseForge 最新）→ 这 14 个包均未收录（单装/自定义包常用） | 实测版本（`EXACT`），正式 SRG 指纹 `152d2cd73516654d` 与开发环境一致 |
 | **Et Futurum Requiem** | `2.6.2`（Modrinth / 独立最新版）→ 单装/现代自组包 | 实测版本（紫水晶 `HIGH`，SRG 指纹 `db998f4432973321`；海底神殿 `EXACT`） |
 | | `2.6.66-GTNH` → GTNH 2.9.2 | **读代码确认相同（已登记 `sameLogicAs`）**：离线抽包对比 `EtFuturumWorldGenerator#generate` 字节码，紫水晶判定与生成段（偏移 `0..124`）与 `2.6.2` 逐条指令完全一致，差异仅在后面的新增矿石/特性；已登记等效指纹 `2df7fb4c76c615ff`，且 `OceanMonument#canSpawnAt` 与 `ConfigWorld` 全部字段签名一致 |
-| **Applied Energistics 2** | `rv3-beta-6`（CurseForge 最新）→ Infinity Evolved、AS2、PO2、SF2.5、Space Astronomy、Divine Journey；`rv2-stable-10` → Regrowth、DW20、Crackpack；`rv3-beta-5` → TolkienCraft II | 无 `Platform.seedFromGrid`，自动跳过网格预测并安全回退到通用已生成捕获（传统 AE2 陨石按探索顺序动态放点，无法预测） |
-| | `rv3-beta-1104-GTNH` → GTNH 2.9.2 | **代码已修正并录入指纹，待实装跑服**：已按 `MeteoriteWorldGen#generate` 字节码修正 `check == 0` 地下陨石（`y = 128`）逻辑并录入 SRG 指纹 `e5505e288f1595bd`；另发现 `MeteoriteSpawn` 在 `TickHandler` 异步落块，后续可补充读取 `IWorldSpawnData` 的记录源 |
+| **Applied Energistics 2** | `rv3-beta-6`（CurseForge 最新）→ Infinity Evolved、AS2、PO2、SF2.5、Space Astronomy、Divine Journey；`rv2-stable-10` → Regrowth、DW20、Crackpack；`rv3-beta-5` → TolkienCraft II | **已接入 `AE2MeteoriteCompat` 并实测通过**：无 `Platform.seedFromGrid` 时自动跳过网格预测，并通过 `AE2MeteoriteCompat` 直接读取 AE2 自身的 `IWorldSpawnData`（`AE2/spawndata/<dim>_*.dat`）定位已生成陨石（装本模组前生成的也可查）。`rv3-beta-6` 实测 `/locate appliedenergistics2:MeteoriteWorldGen` 返回 `[-160, ~, 64]` |
+| | `rv3-beta-1104-GTNH` → GTNH 2.9.2 | **已接入 `AE2MeteoriteCompat`（含内存 `cache` 读取）+ 修正预测器与指纹**：按 `MeteoriteWorldGen#generate` 字节码修正 `check == 0` 地下陨石（`y = 128`）逻辑并录入 SRG 指纹 `e5505e288f1595bd`（待挂 GTNH AE2 实装跑服验证预测命中率） |
 
 ### 精确定位和读取模组自己数据的模组
 
@@ -70,13 +70,13 @@
 
 | 模组 | 版本 → 用它的整合包 | 说明与后续建议 |
 | --- | --- | --- |
-| **Thaumcraft 4** | `4.2.3.5` → **11 / 14 包**（含 GTNH 2.9.2，全 1.7.10 事实唯一版本） | 已列入 `WorldGenCapture` 白名单；待实装跑服确认神秘遗迹、邪教祭坛、古冢等生成器类名及过滤杂项（矿/树） |
-| **Witchery** | `0.24.1` → **10 / 14 包**（含 GTNH 2.9.2，全 1.7.10 事实唯一版本） | 已列入 `WorldGenCapture` 白名单；待实装跑服确认石阵、哥布林小屋、女巫建筑与村落组件（`Witchery` 也有 `MapGen` / 村庄扩展） |
+| **Thaumcraft 4** | `4.2.3.5` → **11 / 14 包**（含 GTNH 2.9.2，全 1.7.10 事实唯一版本） | **已实装跑服验证**：正常识别村庄组件 `TCVillageBanker`、`TCVillageTower`（精确预测），通用捕获 `WorldGenEldritchRing`、`WorldGenHilltopStones`、`WorldGenMound`，群系 `magical_forest` / `tainted_land` 正常定位；已将实测捕捉的巨树杂项 `WorldGenBigMagicTree`（x157）加入默认过滤 |
+| **Witchery** | `0.24.1` → **10 / 14 包**（含 GTNH 2.9.2，全 1.7.10 事实唯一版本） | **已实装跑服验证**：自动识别 6 种村落组件（`Apothecary`、`bookshop`、`villagekeep`、`villagewall`、`villagewatchtower`、`witchhut`，精确预测），通用捕获 `WitcheryWorldGenerator`（石阵/女巫建筑） |
 | **Ruins** | `1.7.10` → Mage Quest、Regrowth、TolkienCraft II | 通用捕获可记录笼统生成器；按地表动态放置，无法按种子预测 |
 | **Galacticraft** | `3.0.12.375/498/504` → PO2、Space Astronomy、Crackpack；`3.4.39-GTNH` → GTNH 2.9.2 | 月球/火星地牢与村庄走 `MapGenStructure`（`MapGenDungeon`、`MapGenMoonVillage`），理论上 `MapGenReplay` 可直接精确定位，待实装验证 |
 | **Hardcore Ender Expansion** | `1.8.6` → Journey to the Core；`1.8.4` → Departed；`1.12.32-GTNH` → GTNH 2.9.2 | 末地岛屿与建筑，待实装检查通用捕获与杂项过滤 |
 | **Runic Dungeons** | `1.1.7b` → Infinity Evolved、Crackpack；`1.1.6a` → Divine Journey | 独立符文地牢维度，结构固定网格，通常无需室外定位 |
-| **Natura** | `2.2.0.1` / `2.2.1a2` / `2.8.25-GTNH` → 9 / 14 包 | 下界云层、红木等可能触发大体积生成器记录，待实装检查是否需默认过滤 |
+| **Natura** | `2.2.0.1` / `2.2.1a2` / `2.8.25-GTNH` → 9 / 14 包 | **已实装跑服排查（`2.2.1a2`）**：主世界与下界产生 307 条非结构云层/大树/巨蘑菇记录，已默认过滤 `Natura:CloudGen`、`Natura:*Tree*`、`Natura:*Glowshroom*` |
 | **其他单包冒险/维度模组** | The Erebus `0.4.7`（PO2）、The Aether II `1.6`（PO2）、Ancient Warfare 2 `2.4.115`（TolkienCraft II）、Advent of Ascension `2.4.B`（Departed）、DivineRPG `1.4.1.3`（Divine Journey） | 通用捕获 + `MapGenStructure` 追踪自动兜底 |
 
 ### 群系与地图整合
@@ -86,8 +86,8 @@
 | **Biomes O' Plenty** | `2.1.0.2308`（CurseForge 最新）→ GTNH 2.9.2、Space Astronomy、Journey to the Core | 实测版本：已修复原版群系被归入 `BiomesOPlenty:` 的问题，并默认过滤 `SpringForcedGenerator` |
 | | `2.1.0.1889` → Infinity Evolved、TolkienCraft II；`2.1.0.1067` → Direwolf20 | `BiomeLocator` 按原版群系 ID 与 `BiomeGenBase` 注册类判断，不依赖具体 BOP 内部方法，版本无关 |
 | **ExtrabiomesXL / RWG / RWG2** | ExtrabiomesXL `3.16.4`（Regrowth）；RWG `alpha-1.5.3` + RWG2 `2.0.9`（GTNH 2.9.2） | 走原版 `WorldChunkManager` 采样；待在 RWG/RWG2 下实测 `/locate biome` 采样准确性与性能 |
-| **JourneyMap** | `5.1.4p2`（7 包）、`5.1.4p1`/`5.1.4`/`5.1.0`（3 包）、`5.2.x`（GTNH 2.9.2，共 **13 / 14 包**） | 均属 JourneyMap 5.x API（`journeymap.client.waypoint.WaypointStore` / `Waypoint`），与当前 `JourneyMapWaypoints` 兼容 |
-| | `6.0.10`（CurseForge 1.7.10 最新，fileId `10140751`） | **待适配**：已检查 `journeymap-forge-1.7.10-6.0.10.jar` 类列表，5.x 的 `WaypointStore` 已被重构移除，当前路径点集成在 JM 6.x 下会静默跳过（不影响崩溃） |
+| **JourneyMap** | `5.1.4p2`（7 包）、`5.1.4p1`/`5.1.4`/`5.1.0`（3 包）、`5.2.x`（GTNH 2.9.2，共 **13 / 14 包**） | 均属 JourneyMap 5.x API（`journeymap.client.waypoint.WaypointStore` / `Waypoint`），与 `JourneyMapWaypoints` 的 V5 后端兼容 |
+| | `6.0.10`（CurseForge 1.7.10 最新，fileId `10140751`） | **已完成反射适配（待实装客户端 UI 复核）**：已核对 `6.0.10` 字节码，在 `JourneyMapWaypoints` 中新增 V6 后端（`WaypointFactory.createWaypoint` + `journeymap.common.waypoint.WaypointStore.getInstance()` + `WaypointScope.self()`），与 5.x 自动共存 |
 
 ### Mixin 与 Forge 加载环境
 
@@ -101,16 +101,17 @@
 
 ### 基于本次普查的后续优先完善清单
 
-- **已完成（P0 + 部分 P1）**：
+- **已完成（P0 + P1 + 大部分 P2）**：
   - ✅ `TinkersIslandPrediction` 切换为正式 SRG 指纹 `1953f672fe526bd0` 并补跑 CurseForge 最新 `1.8.8.build991`（15/15）；
   - ✅ `RoguelikeDungeonPrediction` 扩充至 6 方法完整调用链指纹 `b6c172c03b27804d` 并补跑 CurseForge 最新 `1.5.0b`（15/15）；
-  - ✅ `EtFuturumCompat` 完成 `2.6.66-GTNH` 字节码比对并以 `sameLogicAs("2df7fb4c76c615ff")` 登记；
+  - ✅ `EtFuturumCompat` 完成 `2.6.66-GTNH` 字节码比对并以 `sameLogicAs("2df7fb4c76c615ff")` 登记，同时过滤下界 `etfuturum:EtFuturumWorldGenerator` 杂项；
   - ✅ `TwilightForest 2.4.3` 与 `RecurrentComplex 0.9.7.1.2` 均已实装跑服验证通过；
-  - ✅ `AE2MeteoritePrediction` 已按 `rv3-beta-1104-GTNH` 字节码修正 `check == 0` 地下陨石逻辑并录入指纹 `e5505e288f1595bd`。
-- **待推进（剩余 P1 + P2）**：
-  1. **AE2 已生成记录源（`IWorldSpawnData`）与 GTNH 实装测试**：为传统 AE2 rv2/rv3 与 GTNH AE2 增加读取 `WorldData.instance().spawnData()` 的记录源，并挂 `appliedenergistics2-rv3-beta-1104-GTNH` + `UniMixins 0.3.1` 实跑验证。
-  2. **高频传统模组实装排查**：实装跑服检查 **Thaumcraft `4.2.3.5`**（11/14 包）、**Witchery `0.24.1`**（10/14 包）、**Natura**（9/14 包）和 **Galacticraft**（4/14 包）的通用捕获记录、MapGen 重放与杂项过滤名单。
-  3. **JourneyMap 6.x 路径点适配**：适配 CurseForge 最新 `journeymap-forge-1.7.10-6.0.10.jar` 的路径点 API，与现有 5.x 反射实现并存。
+  - ✅ 新增 `AE2MeteoriteCompat`（读取 `IWorldSpawnData` 磁盘 + GTNH 内存 `cache`），已在 `rv3-beta-6` 实测定位陨石；`AE2MeteoritePrediction` 已按 `rv3-beta-1104-GTNH` 字节码修正并录入 SRG 指纹 `e5505e288f1595bd`；
+  - ✅ 完成 **Thaumcraft `4.2.3.5`**、**Witchery `0.24.1`**、**Natura `2.2.1a2`** 与 **BOP 下界** 14 模组实装跑服排查，补充全部非结构杂项默认过滤；
+  - ✅ `JourneyMapWaypoints` 新增 **JourneyMap 6.x**（`6.0.10`）反射后端，与 5.x 自动共存。
+- **待推进（尾项）**：
+  1. 挂 `appliedenergistics2-rv3-beta-1104-GTNH` + `UniMixins 0.3.1` 实跑验证 GTNH AE2 陨石预测命中率；
+  2. 实装验证 Galacticraft（月球/火星 `MapGenStructure`）与客户端 JourneyMap 6.0.10 路径点渲染。
 
 ### 怎么复查
 

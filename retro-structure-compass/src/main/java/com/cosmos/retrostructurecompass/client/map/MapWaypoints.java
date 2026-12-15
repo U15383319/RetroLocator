@@ -63,7 +63,7 @@ public final class MapWaypoints {
                 addMap(new JourneyMapWaypoints());
                 RetroStructureCompass.LOGGER.info("JourneyMap waypoint integration enabled for Structure Compass");
             } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
-                RetroStructureCompass.LOGGER.debug("JourneyMap 5.x waypoint integration skipped", e);
+                RetroStructureCompass.LOGGER.debug("JourneyMap 5.x/6.x waypoint integration skipped", e);
             }
         }
     }

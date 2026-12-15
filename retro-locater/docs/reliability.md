@@ -69,9 +69,9 @@
 
 以下兼容项已完成代码核对与单元测试，但**未纳入本次 9 模组实装跑服统计**：
 
-- **AE2 陨石（GTNH / Unofficial 1.7.10，`appliedenergistics2:MeteoriteWorldGen`）**：已离线反汇编 `appliedenergistics2-rv3-beta-1104-GTNH` 修正地下陨石逻辑（`check == 0` 仍于 `y=128` 调度 `MeteoriteSpawn`）并录入正式 SRG 指纹 `e5505e288f1595bd`（仅在检测到 `Platform#seedFromGrid` 时启用；传统 rv2/rv3 自动回退到通用已生成捕获）。目前暂定为 **高**，尚未挂 GTNH AE2 实装跑服统计命中率。
+- **AE2 陨石（`appliedenergistics2:MeteoriteWorldGen`）**：已新增 `AE2MeteoriteCompat` 读取 `IWorldSpawnData` 并在传统 `rv3-beta-6` 上实测定位成功（`[-160, ~, 64]`）；GTNH 网格预测已离线反汇编 `rv3-beta-1104-GTNH` 修正地下陨石逻辑（`check == 0` 仍于 `y=128` 调度 `MeteoriteSpawn`）并录入正式 SRG 指纹 `e5505e288f1595bd`，暂定为 **高**（待挂 GTNH AE2 实装跑服复核命中率）。
 - **Battle Towers**：直接读取模组自身世界数据中的已生成列表（无种子预测，无误报风险）。
-- **Thaumcraft 4 / Witchery / Chocolate Quest**：通过 `WorldGenCapture` 白名单记录已生成结构（无种子预测，无误报风险）。
+- **Thaumcraft `4.2.3.5` / Witchery `0.24.1` / Natura `2.2.1a2`**：已完成 14 模组实装跑服验证（Thaumcraft 古冢/山顶石阵/邪教环与村庄组件、Witchery 6 类村庄组件与世界结构均正常捕获，并默认过滤 `WorldGenBigMagicTree`、Natura 云层/大树/巨蘑菇与 BOP 下界骨刺/熔岩湖等杂项）。
 
 ### 开发与复现
 

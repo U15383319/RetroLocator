@@ -2,6 +2,7 @@ package com.cosmos.retrolocater;
 
 import com.cosmos.retrolocater.command.CommandLocate;
 import com.cosmos.retrolocater.command.CommandRetroLocate;
+import com.cosmos.retrolocater.compat.AE2MeteoriteCompat;
 import com.cosmos.retrolocater.compat.BattleTowersCompat;
 import com.cosmos.retrolocater.compat.EtFuturumCompat;
 import com.cosmos.retrolocater.compat.RecurrentComplexCompat;
@@ -48,6 +49,7 @@ public class RetroLocater {
         TwilightForestCompat.init();
         BattleTowersCompat.init();
         RecurrentComplexCompat.init();
+        AE2MeteoriteCompat.init();
         EtFuturumCompat.init();
         VillageComponentSource.init();
         KnownStructures.markLoadedMods();

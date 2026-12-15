@@ -64,9 +64,17 @@ public final class RetroLocaterConfig {
                     new String[]{
                             "thaumcraft:WorldGenGreatwoodTrees",
                             "thaumcraft:WorldGenSilverwoodTrees",
+                            "thaumcraft:WorldGenBigMagicTree",
                             "twilightforest:TFGen*",
                             "etfuturum:WorldGenDeepslateLayerBlob",
+                            "etfuturum:EtFuturumWorldGenerator",
+                            "Natura:CloudGen",
+                            "Natura:*Tree*",
+                            "Natura:*Glowshroom*",
                             "BiomesOPlenty:SpringForcedGenerator",
+                            "BiomesOPlenty:WorldGenBoneSpine",
+                            "BiomesOPlenty:WorldGenBOPBigMushroom",
+                            "BiomesOPlenty:WorldGenLakes*",
                             "BiomesOPlenty:*Tree*",
                             "BiomesOPlenty:*Plant*",
                             "BiomesOPlenty:*Flower*",
@@ -99,6 +107,8 @@ public final class RetroLocaterConfig {
                     "Locate Recurrent Complex structures by name from WorldStructureGenerationData.");
             compat.recurrentComplexDecorations = config.getBoolean("recurrentComplexDecorations", "compat", false,
                     "Also list Recurrent Complex decorations (trees, mushrooms, saplings).");
+            compat.ae2Meteorites = config.getBoolean("ae2Meteorites", "compat", true,
+                    "Locate generated Applied Energistics 2 meteorites from AE2's own SpawnData (includes meteorites generated before install).");
             compat.villagePieces = config.getBoolean("villagePieces", "compat", true,
                     "Locate pieces other mods add to vanilla villages via VillagerRegistry (exact, unexplored included).");
             compat.predictStructures = config.getBoolean("predictStructures", "compat", true,
@@ -240,6 +250,7 @@ public final class RetroLocaterConfig {
         public boolean battleTowers = true;
         public boolean recurrentComplex = true;
         public boolean recurrentComplexDecorations = false;
+        public boolean ae2Meteorites = true;
         public boolean villagePieces = true;
         public boolean predictStructures = true;
         public String[] disabledPredictions = {};

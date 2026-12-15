@@ -30,6 +30,7 @@
 | **Et Futurum Requiem（海底神殿）** | `etfuturum:ocean_monument` | ✅ 精确 | 在原版 1.8 的 `spacing=32, separation=5, salt=10387313` 网格上以 `O(rings²)` 扫描并调用 `OceanMonument#canSpawnAt`，遵循 `ConfigWorld.enableOceanMonuments`。实测 `2.6.2` 毫秒级定位 `[648, ~, 744]` |
 | **模组村庄组件** | `TConstruct:SmelteryStructure`、`TConstruct:ToolWorkshopStructure`、`Rc:Village*`、Forestry/Railcraft/BuildCraft/IE/Mystcraft 等 | ✅ 精确 | 复现原版 `MapGenVillage` + `VillagerRegistry` 的确定性村庄拼装布局，未探索村庄也可按组件精确查找。实测匠魂冶炼炉/工匠作坊与 ReC 村庄建筑均正确识别 |
 | **Recurrent Complex** | `reccomplex:BigClockworkSite`、`MeteorSite`、`SmallAbandonedMine`、`ShrineSmallFire` 等 | ❌（已生成） | 读取 `ivorius.reccomplex.worldgen.StructureGenerationData`（`Entry#boundingBox()`），装本模组之前生成的结构也能找到，并自动屏蔽笼统的 `reccomplex:RCForgeEventHandler`。实测 `0.9.7.1.2`（与 `0.9.7.1.1`）均正常列出具名结构。（注：0.9.7.1.x 自身将数据写入全局 `mapStorage`，跨维度共享） |
+| **Applied Energistics 2（已生成陨石）** | `appliedenergistics2:MeteoriteWorldGen` | ❌（传统版）/ ✅ 结合预测（GTNH） | 通过 `AE2MeteoriteCompat` 反射读取 AE2 自身的 `IWorldSpawnData`（`AE2/spawndata/<dim>_*.dat` 及 GTNH 内存 `cache`），涵盖装本模组前已生成的陨石与 `TickHandler` 异步落块。实测 `rv3-beta-6` 成功定位 `[-160, ~, 64]` |
 | **Battle Towers** | `battletowers:battle_tower` | ❌（已生成） | 反射读取 Battle Towers 自身维护的已生成塔列表（`AS_BT_WorldGen` / `WorldGenHandler`），塔的位置取决于玩家探索顺序与最小间距，不适合种子预测。（尚未实装跑服复核） |
 
 ### 按种子预测（未探索区域可查）
@@ -47,11 +48,11 @@
 ### 通用捕获白名单与默认杂项过滤
 
 - **内置已知结构白名单（不限体积记录）**：Thaumcraft 4（`thaumcraft:*` 相关结构生成器）、Witchery（`witchery:*`）、Et Futurum、Chocolate Quest、AE2 陨石等。
-- **内置默认排除的非结构杂项**：`etfuturum:WorldGenDeepslateLayerBlob`（深板岩矿团）、`BiomesOPlenty:SpringForcedGenerator`（泉眼）、`TwilightForest:TFFeature`（由暮色专门兼容接管），以及常见树/矿/花草生成器模式，均可在 `config/retrolocater.cfg` 中自定义调整。
+- **内置默认排除的非结构杂项**：`thaumcraft:WorldGenBigMagicTree` / `WorldGenGreatwoodTrees` / `WorldGenSilverwoodTrees`、`etfuturum:WorldGenDeepslateLayerBlob` / `EtFuturumWorldGenerator`、`Natura:CloudGen` / `*Tree*` / `*Glowshroom*`、`BiomesOPlenty:SpringForcedGenerator` / `WorldGenBoneSpine` / `WorldGenBOPBigMushroom` / `WorldGenLakes*` / 植物树花、`TwilightForest:TFFeature`（由暮色专门兼容接管），均可在 `config/retrolocater.cfg` 中自定义调整。
 
 ### 地图模组集成（指南针系列）
 
-三个指南针附属模组（`retro-structure-compass`、`retro-biome-compass`、`retro-loot-compass`）的自动路径点通过反射接入 **JourneyMap 5.x**（`journeymap.client.waypoint.WaypointStore`），支持传统整合包普遍使用的 `5.1.x` 与 GTNH 2.9.2 使用的 `5.2.x`；JourneyMap 1.7.10 最新的 `6.0.10` 重构了路径点类，目前会安全降级跳过，计划在后续阶段补充兼容。
+结构指南针（`retro-structure-compass`）的自动路径点通过反射同时支持 **JourneyMap 5.x**（`5.1.x` / `5.2.x`，`journeymap.client.waypoint.WaypointStore`）与 **JourneyMap 6.x**（`6.0.x`，`WaypointFactory` + `journeymap.common.waypoint.WaypointStore` + `WaypointScope.self()`），按已安装版本自动选择后端。
 
 ### 不做预测的结构
 
