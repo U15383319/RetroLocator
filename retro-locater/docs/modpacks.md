@@ -51,7 +51,7 @@
 | **Et Futurum Requiem** | `2.6.2`（Modrinth / 独立最新版）→ 单装/现代自组包 | 实测版本（紫水晶 `HIGH`，SRG 指纹 `db998f4432973321`；海底神殿 `EXACT`） |
 | | `2.6.66-GTNH` → GTNH 2.9.2 | **读代码确认相同（已登记 `sameLogicAs`）**：离线抽包对比 `EtFuturumWorldGenerator#generate` 字节码，紫水晶判定与生成段（偏移 `0..124`）与 `2.6.2` 逐条指令完全一致，差异仅在后面的新增矿石/特性；已登记等效指纹 `2df7fb4c76c615ff`，且 `OceanMonument#canSpawnAt` 与 `ConfigWorld` 全部字段签名一致 |
 | **Applied Energistics 2** | `rv3-beta-6`（CurseForge 最新）→ Infinity Evolved、AS2、PO2、SF2.5、Space Astronomy、Divine Journey；`rv2-stable-10` → Regrowth、DW20、Crackpack；`rv3-beta-5` → TolkienCraft II | **已接入 `AE2MeteoriteCompat` 并实测通过**：无 `Platform.seedFromGrid` 时自动跳过网格预测，并通过 `AE2MeteoriteCompat` 直接读取 AE2 自身的 `IWorldSpawnData`（`AE2/spawndata/<dim>_*.dat`）定位已生成陨石（装本模组前生成的也可查）。`rv3-beta-6` 实测 `/locate appliedenergistics2:MeteoriteWorldGen` 返回 `[-160, ~, 64]` |
-| | `rv3-beta-1104-GTNH` → GTNH 2.9.2 | **已接入 `AE2MeteoriteCompat`（含内存 `cache` 读取）+ 修正预测器与指纹**：按 `MeteoriteWorldGen#generate` 字节码修正 `check == 0` 地下陨石（`y = 128`）逻辑并录入 SRG 指纹 `e5505e288f1595bd`（待挂 GTNH AE2 实装跑服验证预测命中率） |
+| | `rv3-beta-1104-GTNH` → GTNH 2.9.2 | **实测版本（`MEDIUM`）**：连片 5,041 区块实测 2/2 真实陨石全部以 **0 格水平偏移**命中（`(-340, 66, -139)`、`(252, 47, 489)`），另 2/4 被 `MeteoritePlacer` 地形/海洋否决（50% 命中率）；正式 SRG 指纹 `e5505e288f1595bd` 与 `confirmedBy(AE2MeteoriteCompat)` 实锤通过 |
 
 ### 精确定位和读取模组自己数据的模组
 
@@ -62,7 +62,7 @@
 | | `2.7.47` → GTNH 2.9.2 | 不受版本影响：`javap` 核对 `TFFeature` 全部反射字段与方法签名完全一致 |
 | **Recurrent Complex** | `0.9.7.1.2`（CurseForge 最新） / `0.9.7.1.1` → 实装开发测试版 | 实测版本（两版均实测正常读取 `ivorius.reccomplex.worldgen.StructureGenerationData` + `Entry#boundingBox()` 并屏蔽 `RCForgeEventHandler`） |
 | **模组村庄组件**（Forestry、BuildCraft、Railcraft、Immersive Engineering、TConstruct、Mystcraft 等） | Forestry `3.6`/`4.2`/`4.11-GTNH`、BuildCraft `7.1.x`、Railcraft `9.8`/`9.12`/`9.17-GTNH`、IE `0.7.7`、Mystcraft `0.12.3.x` → 几乎覆盖全部非空岛整合包 | 不受版本影响：`VillageComponentSource` 与 `MapGenReplay` 直接调用 `VillagerRegistry` 与原版 `MapGenVillage` 重放村庄布局 |
-| **Battle Towers** | 1.7.10 原版 → 这 14 个包均未收录（Hexxit 系 / 冒险自组包常用） | 代码已对接 `AS_BT_WorldGen` 塔列表，尚未挂实装 JAR 实跑 |
+| **Battle Towers** | `BattleTowers-1.7.10.jar`（CurseForge 最终版）→ 单装/冒险包常用 | **实测版本**：实装生成 37 座高塔并重启重载存档验证，`BattleTowersCompat` 正常定位 `[0, ~, 160]` 并屏蔽重复 `WorldGenHandler` |
 
 ### 按记录查找的模组（高频出现在 1.7.10 整合包中）
 
@@ -73,7 +73,7 @@
 | **Thaumcraft 4** | `4.2.3.5` → **11 / 14 包**（含 GTNH 2.9.2，全 1.7.10 事实唯一版本） | **已实装跑服验证**：正常识别村庄组件 `TCVillageBanker`、`TCVillageTower`（精确预测），通用捕获 `WorldGenEldritchRing`、`WorldGenHilltopStones`、`WorldGenMound`，群系 `magical_forest` / `tainted_land` 正常定位；已将实测捕捉的巨树杂项 `WorldGenBigMagicTree`（x157）加入默认过滤 |
 | **Witchery** | `0.24.1` → **10 / 14 包**（含 GTNH 2.9.2，全 1.7.10 事实唯一版本） | **已实装跑服验证**：自动识别 6 种村落组件（`Apothecary`、`bookshop`、`villagekeep`、`villagewall`、`villagewatchtower`、`witchhut`，精确预测），通用捕获 `WitcheryWorldGenerator`（石阵/女巫建筑） |
 | **Ruins** | `1.7.10` → Mage Quest、Regrowth、TolkienCraft II | 通用捕获可记录笼统生成器；按地表动态放置，无法按种子预测 |
-| **Galacticraft** | `3.0.12.375/498/504` → PO2、Space Astronomy、Crackpack；`3.4.39-GTNH` → GTNH 2.9.2 | 月球/火星地牢与村庄走 `MapGenStructure`（`MapGenDungeon`、`MapGenMoonVillage`），理论上 `MapGenReplay` 可直接精确定位，待实装验证 |
+| **Galacticraft** | `3.0.12.375/498/504` → PO2、Space Astronomy、Crackpack；`3.4.39-GTNH` → GTNH 2.9.2 | **已完成字节码审计并接入 `GalacticraftCompat`**：`MapGenVillageMoon` 继承 `MapGenStructure`（不重写 `generate`），由 `MapGenReplay` 自动精确定位；`MapGenDungeon` 在经典版与 GTNH `3.4.39-GTNH` 中字节码完全一致，已接入 `44×44` 确定性网格精确定位器（`GalacticraftCore:dungeon`）并通过对照单元测试（涵盖月球、火星及附属行星） |
 | **Hardcore Ender Expansion** | `1.8.6` → Journey to the Core；`1.8.4` → Departed；`1.12.32-GTNH` → GTNH 2.9.2 | 末地岛屿与建筑，待实装检查通用捕获与杂项过滤 |
 | **Runic Dungeons** | `1.1.7b` → Infinity Evolved、Crackpack；`1.1.6a` → Divine Journey | 独立符文地牢维度，结构固定网格，通常无需室外定位 |
 | **Natura** | `2.2.0.1` / `2.2.1a2` / `2.8.25-GTNH` → 9 / 14 包 | **已实装跑服排查（`2.2.1a2`）**：主世界与下界产生 307 条非结构云层/大树/巨蘑菇记录，已默认过滤 `Natura:CloudGen`、`Natura:*Tree*`、`Natura:*Glowshroom*` |
@@ -95,23 +95,23 @@
 
 | 整合包分组 | 代表整合包 | Forge 版本 | 内置 Mixin / 底层核心模组 | 安装本模组的方式 |
 | --- | --- | --- | --- | --- |
-| **现代 GTNH 生态** | GT New Horizons `2.9.2` | `10.13.4.1614` | **已内置 `UniMixins 0.3.1`**、FalsePatternLib `1.12.2`、GTNHLib `0.11.58`、Angelica `2.2.46`、ArchaicFix `0.8.2`、BugTorch `1.3.1`、CoreTweaks `0.3.4.8` | 直接放入本模组即可，**不要重复装 UniMixins**（后续需用 `UniMixins 0.3.1` 补跑实测确认无冲突） |
+| **现代 GTNH 生态** | GT New Horizons `2.9.2` | `10.13.4.1614` | **已内置 `UniMixins 0.3.1`**、FalsePatternLib `1.12.2`、GTNHLib `0.11.58`、Angelica `2.2.46`、ArchaicFix `0.8.2`、BugTorch `1.3.1`、CoreTweaks `0.3.4.8` | 直接放入本模组即可，**不要重复装 UniMixins**（已用 `UniMixins 0.3.1` + `GTNHLib 0.11.48` + GTNH AE2 实装跑服验证无冲突） |
 | **传统 1614 整合包（9 个）** | FTB Infinity Evolved、AS2、PO2、SF2.5、Space Astronomy、Regrowth、Divine Journey、Crackpack、Journey to the Core | `10.13.4.1614` | 无内置 Mixin 加载器 | 额外安装 UniMixins（`unimixins-all-1.7.10`）+ 本模组即可 |
 | **旧版 Forge 整合包（4 个）** | Direwolf20（`1558`）、TolkienCraft II（`1566`）、Mage Quest（`1448`）、Departed（`1448`） | `< 1614` | 无内置 Mixin 加载器 | 需先将整合包 Forge 升级至 `10.13.4.1614`，再安装 UniMixins + 本模组 |
 
 ### 基于本次普查的后续优先完善清单
 
-- **已完成（P0 + P1 + 大部分 P2）**：
+- **已完成（全部 P0 + P1 + P2 核心项）**：
   - ✅ `TinkersIslandPrediction` 切换为正式 SRG 指纹 `1953f672fe526bd0` 并补跑 CurseForge 最新 `1.8.8.build991`（15/15）；
   - ✅ `RoguelikeDungeonPrediction` 扩充至 6 方法完整调用链指纹 `b6c172c03b27804d` 并补跑 CurseForge 最新 `1.5.0b`（15/15）；
   - ✅ `EtFuturumCompat` 完成 `2.6.66-GTNH` 字节码比对并以 `sameLogicAs("2df7fb4c76c615ff")` 登记，同时过滤下界 `etfuturum:EtFuturumWorldGenerator` 杂项；
-  - ✅ `TwilightForest 2.4.3` 与 `RecurrentComplex 0.9.7.1.2` 均已实装跑服验证通过；
-  - ✅ 新增 `AE2MeteoriteCompat`（读取 `IWorldSpawnData` 磁盘 + GTNH 内存 `cache`），已在 `rv3-beta-6` 实测定位陨石；`AE2MeteoritePrediction` 已按 `rv3-beta-1104-GTNH` 字节码修正并录入 SRG 指纹 `e5505e288f1595bd`；
+  - ✅ `TwilightForest 2.4.3`、`RecurrentComplex 0.9.7.1.2`、`BattleTowers 1.7.10` 均已实装跑服验证通过；
+  - ✅ 新增 `AE2MeteoriteCompat` + `Predictions.Builder#confirmedBy`，已在 `rv3-beta-6` 与 **`rv3-beta-1104-GTNH` + `UniMixins 0.3.1`** 实装跑服验证（GTNH 陨石 0 格偏移命中，50% 地形通过率，定档 `MEDIUM`，SRG 指纹 `e5505e288f1595bd`）；
   - ✅ 完成 **Thaumcraft `4.2.3.5`**、**Witchery `0.24.1`**、**Natura `2.2.1a2`** 与 **BOP 下界** 14 模组实装跑服排查，补充全部非结构杂项默认过滤；
-  - ✅ `JourneyMapWaypoints` 新增 **JourneyMap 6.x**（`6.0.10`）反射后端，与 5.x 自动共存。
-- **待推进（尾项）**：
-  1. 挂 `appliedenergistics2-rv3-beta-1104-GTNH` + `UniMixins 0.3.1` 实跑验证 GTNH AE2 陨石预测命中率；
-  2. 实装验证 Galacticraft（月球/火星 `MapGenStructure`）与客户端 JourneyMap 6.0.10 路径点渲染。
+  - ✅ 完成 **Galacticraft `3.0.12.504` / `3.4.39-GTNH`** 字节码核对并新增 `GalacticraftCompat`（`GalacticraftCore:dungeon` `44×44` 确定性网格精确定位器 + 单元测试，月球村庄由 `MapGenReplay` 自动支持）；
+  - ✅ `JourneyMapWaypoints` 新增 **JourneyMap 6.x**（`6.0.10`）反射后端，全部 11 个反射类与方法签名已对照正式 JAR 核验通过。
+- **可选增强（后续按需）**：
+  1. 在有图形环境的客户端上肉眼复核 JourneyMap `6.0.10` 路径点渲染。
 
 ### 怎么复查
 

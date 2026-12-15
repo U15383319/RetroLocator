@@ -787,3 +787,5 @@ structure.witchery:WorldGenStoneCircle=Stone Circle
 structure.witchery:WorldGenShack=Wilderness Shack
 structure.witchery:WorldGenWickerMan=Wicker Man
 structure.chocolateQuest:WorldGeneratorNew=Chocolate Quest Dungeon
+structure.GalacticraftCore:dungeon=Galacticraft Dungeon
+structure.GalacticraftCore:MoonVillage=Moon Village

@@ -2,6 +2,7 @@ package com.cosmos.retrolocater.compat.prediction;
 
 import com.cosmos.retrolocater.api.BlockPos;
 import com.cosmos.retrolocater.api.Reliability;
+import com.cosmos.retrolocater.compat.AE2MeteoriteCompat;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 
@@ -46,9 +47,10 @@ public final class AE2MeteoritePrediction implements ChunkPredictor {
             AE2MeteoritePrediction predictor = new AE2MeteoritePrediction();
             Predictions.define(ID)
                     .matchDistance(48)
-                    .reliability(Reliability.HIGH)
+                    .reliability(Reliability.MEDIUM)
                     .testedWith("appliedenergistics2", "rv3-beta-1104-GTNH")
                     .logic("e5505e288f1595bd", "appeng.worldgen.MeteoriteWorldGen#generate", "appeng.util.Platform#seedFromGrid")
+                    .confirmedBy((world, pos) -> AE2MeteoriteCompat.hasMeteoriteNear(world, pos.getX(), pos.getZ(), 48))
                     .possibleIn(predictor::canGenerateIn)
                     .register(predictor);
         } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {

@@ -24,7 +24,7 @@
 
 ### 测试环境与方法
 
-- **环境**：Minecraft 1.7.10 + Forge + UniMixins `0.1.22`，默认配置加载 9 个 1.7.10 热门实装模组（共 22 个模组容器，两轮实测先后覆盖了经典版与官方最新版）：
+- **环境**：Minecraft 1.7.10 + Forge + UniMixins `0.1.22` / **`0.3.1`**，默认配置先后加载了 16 个 1.7.10 热门实装模组：
   - The Twilight Forest `2.3.8` / **`2.4.3`**（CurseForge 最新）
   - Tinkers' Construct `1.7.10-1.8.8.build988` / **`1.7.10-1.8.8.build991`**（CurseForge 最新，+ Mantle `0.3.2b`）
   - Roguelike Dungeons `1.7.0-GTNH` / **`1.5.0b`**（CurseForge 最新）
@@ -32,6 +32,9 @@
   - Et Futurum Requiem **`2.6.2`**（Modrinth 最新）
   - Recurrent Complex `0.9.7.1.1` / **`0.9.7.1.2`**（CurseForge 最新，+ IvToolkit `1.2.1`）
   - Biomes O' Plenty **`2.1.0.2308`**（CurseForge / Modrinth 最新）
+  - Thaumcraft **`4.2.3.5`** (+ Baubles `1.0.1.10`)、Witchery **`0.24.1`**、Natura **`2.2.1a2`**
+  - Battle Towers **`BattleTowers-1.7.10.jar`**
+  - Applied Energistics 2 **`rv3-beta-6`**（传统版）与 **`rv3-beta-1104-GTNH`**（GTNH 2.9.2 网格版，+ GTNHLib `0.11.48`）
 - **种子**：`predictall`。
 - **连片生成**：使用 `/retrolocate structure gen 35 0` 预生成主世界 `71×71 = 5,041` 个区块（约 ±560 格），使用 `/retrolocate structure gen 20 -1` 预生成下界 `41×41 = 1,681` 个区块（约 ±320 格），再用 `/retrolocate structure verify` 统计命中、漏报与多报。
 - **定点生成**：使用 `/retrolocate structure spotcheck <id> 15 0`，对距原点最近的 15 个预测点分别生成触发区块（`Predictions.chunksToSettle`）及目标坐标周围 3×3 区块，统计实际命中率与最大坐标偏移（`maxOffset`）。
@@ -45,6 +48,7 @@
 | Doomlike 地牢（`dldungeonsjdg:GenerationHandler`） | `1.11.0.1` | **精确** | 4 / **4** / 0 | **15/15**（`maxOffset=14` 格） | `152d2cd73516654d`（正式 SRG） |
 | Et Futurum 紫水晶母岩（`etfuturum:WorldGenGeode`） | `2.6.2` | **高** | 81 / **80**（另 1 个边界外触发） / 6（93.0%） | **15/15**（`maxOffset=12` 格） | `db998f4432973321`（另以 `sameLogicAs` 登记 `2.6.66-GTNH`: `2df7fb4c76c615ff`） |
 | Roguelike 地牢（`Roguelike:DungeonGenerator`） | `1.5.0b`（同 `1.7.0-GTNH`） | **高** | 5 / **4**（另 1 个边界外触发） / 0 | **15/15**（`maxOffset=175` 格） | `b6c172c03b27804d`（6 方法完整链；覆盖 `1.5.0b`/`1.6.6-GTNH`/`1.7.0-GTNH`） |
+| AE2 GTNH 陨石（`appliedenergistics2:MeteoriteWorldGen`） | `rv3-beta-1104-GTNH` | **中** | 2 / **2** / 2（50.0%，`maxOffset=0` 格） | — | `e5505e288f1595bd`（正式 SRG；配合 `AE2MeteoriteCompat` 实锤） |
 | Et Futurum 海底神殿（`etfuturum:ocean_monument`） | `2.6.2` | **精确** | 确定性网格扫描（`/locate` 毫秒级返回 `[648, ~, 744]`） | — | 确定性调用 `OceanMonument#canSpawnAt` |
 | 暮色森林 16 类地标（`TwilightForest:*`） | `2.4.3`（同 `2.3.8`） | **精确** | 维度 7 全部 16 类地标正常列出并按 `TFFeature` 16×16 网格定位 | — | 确定性调用 `TFFeature` |
 | 模组村庄组件（`TConstruct:*`、`Rc:Village*` 等） | 同上 | **精确** | 与原版村庄一并由 `MapGenReplay` + `VillagerRegistry` 重放 | — | 确定性村庄布局重放 |
@@ -65,12 +69,12 @@
    - **Biomes O' Plenty `2.1.0.2308`**：BOP 会替换原版群系类实例，原逻辑会将 `plains`/`forest` 等误归入 `BiomesOPlenty:` 命名空间；现已按 1.7.10 原版群系 ID（`0..39` 及原版变体 ID）保留 `minecraft:` 命名空间，同时正确保留 BOP 自定义群系（如 `BiomesOPlenty:polar_chasm`、`BiomesOPlenty:corrupted_sands`）。
    - **默认杂项过滤**：实测中捕捉到的非结构生成器 `etfuturum:WorldGenDeepslateLayerBlob`、`BiomesOPlenty:SpringForcedGenerator` 与重复记录项 `TwilightForest:TFFeature` 已加入默认过滤表。
 
-### 尚未实装跑服的兼容项说明
+### 其他实装验证项（非种子预测 / 直接读存档）
 
-以下兼容项已完成代码核对与单元测试，但**未纳入本次 9 模组实装跑服统计**：
-
-- **AE2 陨石（`appliedenergistics2:MeteoriteWorldGen`）**：已新增 `AE2MeteoriteCompat` 读取 `IWorldSpawnData` 并在传统 `rv3-beta-6` 上实测定位成功（`[-160, ~, 64]`）；GTNH 网格预测已离线反汇编 `rv3-beta-1104-GTNH` 修正地下陨石逻辑（`check == 0` 仍于 `y=128` 调度 `MeteoriteSpawn`）并录入正式 SRG 指纹 `e5505e288f1595bd`，暂定为 **高**（待挂 GTNH AE2 实装跑服复核命中率）。
-- **Battle Towers**：直接读取模组自身世界数据中的已生成列表（无种子预测，无误报风险）。
+- **AE2 陨石（`appliedenergistics2:MeteoriteWorldGen`）**：
+  - 传统 `rv3-beta-6`：通过 `AE2MeteoriteCompat` 直接读取 `AE2/spawndata/<dim>_*.dat`，实测定位 `[-160, ~, 64]`；
+  - GTNH `rv3-beta-1104-GTNH`：连片 5,041 区块实测 `2/2` 真实陨石全部以 **0 格水平偏移**精准命中（`(-340, 66, -139)` 与 `(252, 47, 489)`），另 2 处预测点被 `MeteoritePlacer` 的地形/海洋检查否决（50% 命中率，定档为 **中**）。
+- **Battle Towers（`battletowers:battle_tower`）**：实装 `BattleTowers-1.7.10.jar` 生成 37 座高塔并重启重载存档验证，`BattleTowersCompat` 正常读取并定位 `[0, ~, 160]`，且无 `BattleTowers:WorldGenHandler` 重复项。
 - **Thaumcraft `4.2.3.5` / Witchery `0.24.1` / Natura `2.2.1a2`**：已完成 14 模组实装跑服验证（Thaumcraft 古冢/山顶石阵/邪教环与村庄组件、Witchery 6 类村庄组件与世界结构均正常捕获，并默认过滤 `WorldGenBigMagicTree`、Natura 云层/大树/巨蘑菇与 BOP 下界骨刺/熔岩湖等杂项）。
 
 ### 开发与复现

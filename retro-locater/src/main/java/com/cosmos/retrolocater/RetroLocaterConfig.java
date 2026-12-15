@@ -109,6 +109,8 @@ public final class RetroLocaterConfig {
                     "Also list Recurrent Complex decorations (trees, mushrooms, saplings).");
             compat.ae2Meteorites = config.getBoolean("ae2Meteorites", "compat", true,
                     "Locate generated Applied Energistics 2 meteorites from AE2's own SpawnData (includes meteorites generated before install).");
+            compat.galacticraft = config.getBoolean("galacticraft", "compat", true,
+                    "Locate Galacticraft Moon/Mars dungeons from MapGenDungeon's deterministic 44x44 chunk grid (exact, unexplored included).");
             compat.villagePieces = config.getBoolean("villagePieces", "compat", true,
                     "Locate pieces other mods add to vanilla villages via VillagerRegistry (exact, unexplored included).");
             compat.predictStructures = config.getBoolean("predictStructures", "compat", true,
@@ -251,6 +253,7 @@ public final class RetroLocaterConfig {
         public boolean recurrentComplex = true;
         public boolean recurrentComplexDecorations = false;
         public boolean ae2Meteorites = true;
+        public boolean galacticraft = true;
         public boolean villagePieces = true;
         public boolean predictStructures = true;
         public String[] disabledPredictions = {};

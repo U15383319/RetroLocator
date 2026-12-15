@@ -35,6 +35,8 @@ public final class AE2MeteoriteCompat extends ModRecordSource {
 
     private static final String MOD_ID = "appliedenergistics2";
     public static final String ID = AE2MeteoritePrediction.ID;
+    @Nullable
+    private static volatile AE2MeteoriteCompat instance;
 
     private final Method worldDataInstance;
     private final Method spawnDataMethod;
@@ -56,7 +58,9 @@ public final class AE2MeteoriteCompat extends ModRecordSource {
             return;
         }
         try {
-            RetroLocaterAPI.registerSource(new AE2MeteoriteCompat());
+            AE2MeteoriteCompat compat = new AE2MeteoriteCompat();
+            instance = compat;
+            RetroLocaterAPI.registerSource(compat);
         } catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
             RetroLocater.LOGGER.warn("Unsupported Applied Energistics 2 version, its meteorites are only recorded as they generate", e);
         }
@@ -78,6 +82,26 @@ public final class AE2MeteoriteCompat extends ModRecordSource {
         spawnDirectoryField = dir;
         cacheField = cache;
         fieldsResolved = true;
+    }
+
+    public static boolean hasMeteoriteNear(WorldServer world, int x, int z, int radius) {
+        AE2MeteoriteCompat compat = instance;
+        if (compat == null) {
+            return false;
+        }
+        try {
+            List<BlockPos> list = compat.read(world).get(ID);
+            if (list == null) {
+                return false;
+            }
+            for (BlockPos pos : list) {
+                if (Math.abs(pos.getX() - x) <= radius && Math.abs(pos.getZ() - z) <= radius) {
+                    return true;
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
+        }
+        return false;
     }
 
     @Override

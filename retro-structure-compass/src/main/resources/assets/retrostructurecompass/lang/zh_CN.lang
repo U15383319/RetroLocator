@@ -787,3 +787,5 @@ structure.witchery:WorldGenStoneCircle=石圈
 structure.witchery:WorldGenShack=荒野木屋
 structure.witchery:WorldGenWickerMan=柳条人
 structure.chocolateQuest:WorldGeneratorNew=巧克力探索地牢
+structure.GalacticraftCore:dungeon=星系地牢
+structure.GalacticraftCore:MoonVillage=月球村庄

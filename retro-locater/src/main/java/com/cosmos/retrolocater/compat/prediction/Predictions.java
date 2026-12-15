@@ -35,6 +35,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 /**
@@ -199,8 +200,8 @@ public final class Predictions {
                     chunks++;
                     Prediction prediction = predict(id, world, originChunkX + dx, originChunkZ + dz);
                     BlockPos position = prediction.getPosition();
-                    if (position == null || SearchPolicy.isExcluded(position) || isContradicted(registration, records, prediction)
-                            || recordedHere && isConfirmed(registration, records, prediction.getAnchor())) {
+                    if (position == null || SearchPolicy.isExcluded(position) || isContradicted(world, registration, records, prediction)
+                            || recordedHere && isConfirmed(world, registration, records, prediction.getAnchor())) {
                         continue;
                     }
                     long x = (long) position.getX() - origin.getX();
@@ -229,10 +230,10 @@ public final class Predictions {
 
     private static PredictionStatus status(WorldServer world, Registration registration, Prediction prediction) {
         StructureRecordData records = StructureRecordData.get(world);
-        if (isConfirmed(registration, records, prediction.getAnchor())) {
+        if (isConfirmed(world, registration, records, prediction.getAnchor())) {
             return PredictionStatus.CONFIRMED;
         }
-        return isContradicted(registration, records, prediction) ? PredictionStatus.CONTRADICTED : PredictionStatus.UNCONFIRMED;
+        return isContradicted(world, registration, records, prediction) ? PredictionStatus.CONTRADICTED : PredictionStatus.UNCONFIRMED;
     }
 
     @Nullable
@@ -329,8 +330,17 @@ public final class Predictions {
         return records.hasRecordNear(registration.recordedId, anchor.getX(), anchor.getZ(), registration.matchDistance);
     }
 
+    public static boolean isConfirmed(WorldServer world, Registration registration, StructureRecordData records, BlockPos anchor) {
+        return isConfirmed(registration, records, anchor)
+                || (registration.confirmedBy != null && registration.confirmedBy.test(world, anchor));
+    }
+
     public static boolean isContradicted(Registration registration, StructureRecordData records, Prediction prediction) {
         return isSettled(registration, records, prediction) && !isConfirmed(registration, records, prediction.getAnchor());
+    }
+
+    public static boolean isContradicted(WorldServer world, Registration registration, StructureRecordData records, Prediction prediction) {
+        return isSettled(registration, records, prediction) && !isConfirmed(world, registration, records, prediction.getAnchor());
     }
 
     public static boolean isSettled(Registration registration, StructureRecordData records, Prediction prediction) {
@@ -388,6 +398,8 @@ public final class Predictions {
         private final int reach;
         private final int settleRadius;
         private final Predicate<WorldServer> possibleIn;
+        @Nullable
+        private final BiPredicate<WorldServer, BlockPos> confirmedBy;
         private final PredictionReliability reliability;
         @Nullable
         private final String fingerprint;
@@ -399,6 +411,7 @@ public final class Predictions {
             reach = builder.reach;
             settleRadius = builder.settleRadius;
             possibleIn = builder.possibleIn;
+            confirmedBy = builder.confirmedBy;
             ModContainer mod = Loader.instance().getIndexedModList().get(builder.modId);
             fingerprint = builder.logic.length > 0 ? LogicFingerprint.of(builder.logic) : null;
             boolean sameLogic = fingerprint != null && (fingerprint.equals(builder.testedFingerprint) || builder.equivalentFingerprints.contains(fingerprint));
@@ -430,6 +443,8 @@ public final class Predictions {
         private int reach;
         private int settleRadius;
         private Predicate<WorldServer> possibleIn = world -> true;
+        @Nullable
+        private BiPredicate<WorldServer, BlockPos> confirmedBy;
         private Reliability reliability = Reliability.UNKNOWN;
         private boolean dependsOnExploration;
         private String modId;
@@ -468,6 +483,11 @@ public final class Predictions {
 
         public Builder possibleIn(Predicate<WorldServer> possibleIn) {
             this.possibleIn = possibleIn;
+            return this;
+        }
+
+        public Builder confirmedBy(BiPredicate<WorldServer, BlockPos> confirmedBy) {
+            this.confirmedBy = confirmedBy;
             return this;
         }
 

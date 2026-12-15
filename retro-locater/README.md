@@ -2,7 +2,7 @@
 
 Brings modern `/locate` to **Minecraft 1.7.10**: find vanilla and modded **structures**, **biomes** (including unexplored chunks and modded dimensions), and **POIs** (nether portals, mob spawners, and unopened loot chests / chest minecarts).
 
-**Requires** [UniMixins](https://github.com/LegacyModdingMC/UniMixins) (tested with `0.1.22`, providing GTNHMixins + MixinExtras). Install on the server (and client for single-player).
+**Requires** [UniMixins](https://github.com/LegacyModdingMC/UniMixins) (tested with `0.1.22` and `0.3.1`, providing GTNHMixins + MixinExtras). Install on the server (and client for single-player).
 
 ### Commands
 
@@ -29,6 +29,7 @@ Brings modern `/locate` to **Minecraft 1.7.10**: find vanilla and modded **struc
 - **Vanilla & `MapGenStructure` mods**: exact O(rings²) grid/region replay for Villages, Temples, Strongholds, Nether Fortresses, and exact seed replay for Mineshafts & custom `MapGenStructure` generators (including unexplored chunks).
 - **The Twilight Forest**: exact deterministic `TFFeature` 16×16-chunk region lookup for all major landmarks.
 - **Et Futurum Requiem**: exact Ocean Monument grid locator (`etfuturum:ocean_monument`) + Amethyst Geode seed predictor (`etfuturum:WorldGenGeode`).
+- **Galacticraft**: exact `44×44` chunk grid locator for Moon/Mars/addon planet boss dungeons (`GalacticraftCore:dungeon`), plus automatic `MapGenReplay` for Moon Villages (`MapGenVillageMoon`).
 - **Tinkers' Construct**: exact floating slime island seed predictor (`TConstruct:SlimeIslandGen`).
 - **Roguelike Dungeons** & **Doomlike Dungeons**: seed predictors for unexplored dungeons.
 - **Applied Energistics 2 (GTNH / Unofficial 1.7.10)**: deterministic grid meteorite predictor (`appliedenergistics2:MeteoriteWorldGen`).
