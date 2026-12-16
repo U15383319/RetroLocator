@@ -26,3 +26,7 @@ Built jars are placed in each subproject's `build/libs/` (`<modid>-1.7.10-<versi
 
 - Root: Gradle wrapper, `settings.gradle`, `build.gradle`, and shared `gradle/scripts/helpers.gradle` / `publishing.gradle`.
 - Subprojects: each mod has its own `build.gradle`, `gradle.properties`, `tags.properties`, `gradle/scripts/dependencies.gradle`, sources, assets, and tests.
+
+### License
+
+All four mods are released under [All Rights Reserved](LICENSE). Source code is publicly viewable for transparency and compatibility reference. Free modpacks, resource/language packs, config/recipe tweaks, and integration via `RetroLocaterAPI` are permitted without asking; re-uploading, modifying, or redistributing modified builds is not permitted without prior written permission. The `LICENSE` file is also included in every mod jar's `META-INF`.
