@@ -360,8 +360,25 @@ structure.ebwizardry:WorldGenUndergroundLibraryRuins=地下图书馆遗迹
 # Battle Towers
 structure.battletowers:battle_tower=战斗塔
 structure.deeperdepths:WorldGenTrialChambers=试炼密室
+structure.deeperdepths:WorldGenAncientCities=远古城市
 structure.oe:GeneratorShipwreck=沉船
 structure.raids:WorldGenOutpost=掠夺者前哨站
+
+# Cherry On
+structure.suikecherry:OceanRuinsGen=海底废墟
+structure.suikecherry:TrailRuinsGen=古迹废墟
+structure.suikecherry:DesertWellGen=沙漠水井
+structure.suikecherry:DesertPyramidTreasureRoomGen=沙漠神殿宝藏室
+
+# Unseen's Nether Backport
+structure.nb:WorldGenBastion=堡垒遗迹
+structure.nb:WorldGenRuinedPortals=废弃传送门
+structure.nb:WorldGenRuinedPortalsGiant=巨型废弃传送门
+structure.nb:WorldGenNetherPortal=下界废弃传送门
+
+# Future Decoration
+structure.fd:ModLushCaveGen=繁茂洞穴
+structure.fd:lush_cave=繁茂洞穴
 
 # Astral Sorcery
 structure.astralsorcery:ancient_shrine=远古神殿

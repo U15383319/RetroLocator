@@ -393,3 +393,10 @@ biome.twilightforest:twilight_stream=Twilight Stream
 biome.twilightforest:twilight_swamp=Twilight Swamp
 # Vampirism
 biome.vampirism:vampireforest=Vampire Forest
+# Cherry On
+biome.suikecherry:suike_cherry_grove=Cherry Grove
+# Unseen's Nether Backport
+biome.nb:crimson_forest=Crimson Forest
+biome.nb:warped_forest=Warped Forest
+biome.nb:soul_sand_valley=Soul Sand Valley
+biome.nb:basalt_deltas=Basalt Deltas

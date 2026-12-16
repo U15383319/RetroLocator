@@ -86,8 +86,10 @@ public final class BiomeHomes {
         MOD_HOMES.put("traverse", OVERWORLD);
         MOD_HOMES.put("defiledlands", OVERWORLD);
         MOD_HOMES.put("vampirism", OVERWORLD);
-        // NetherEx replaces the nether's biomes, with or without Nether API
+        MOD_HOMES.put("suikecherry", OVERWORLD);
+        // NetherEx and Unseen's Nether Backport add biomes in the nether
         MOD_HOMES.put("netherex", NETHER);
+        MOD_HOMES.put("nb", NETHER);
 
         BIOME_DIMENSIONS.put("minecraft:hell", NETHER);
         BIOME_DIMENSIONS.put("minecraft:sky", END);

@@ -2,6 +2,9 @@
 
 ## [1.2.1]
 
+### Added
+- English and Chinese names for backport mod structures: Cherry On (Ocean Ruins, Trail Ruins, Desert Well, Desert Pyramid Treasure Room), Unseen's Nether Backport (Bastion Remnant, Ruined Portal, Giant Ruined Portal, Nether Ruined Portal), Future Decoration (Lush Cave), and Deeper Depths (Ancient City)
+
 ### Changed
 - Renamed display name to **Retro Structure Compass: Weathered** (mod id `retrostructurecompass` is unchanged)
 - Included the Minecraft version (`1.12.2`) in the built jar filename (`retrostructurecompass-1.12.2-1.2.1.jar`)

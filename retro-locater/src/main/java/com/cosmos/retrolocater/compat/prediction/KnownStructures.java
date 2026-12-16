@@ -38,9 +38,12 @@ public final class KnownStructures {
                     // The same generators in the May 2021 release (MC Eternal)
                     "TAWorldGenerator_Ruins", "TAWorldGenerator_Graveyard", "TAWorldGenerator_MoonTemple", "TAWorldGenerator_UmbraTower",
                     "TAWorldGenerator_DarkstoneDungeon", "TAWorldGenerator_Runestone_Tower"},
-            {"deeperdepths", "WorldGenTrialChambers"},
+            {"deeperdepths", "WorldGenTrialChambers", "WorldGenAncientCities"},
             {"raids", "WorldGenOutpost"},
             {"oe", "GeneratorShipwreck"},
+            {"suikecherry", "OceanRuinsGen", "TrailRuinsGen", "DesertWellGen", "DesertPyramidTreasureRoomGen"},
+            {"nb", "WorldGenBastion", "WorldGenRuinedPortals", "WorldGenRuinedPortalsGiant", "WorldGenNetherPortal"},
+            {"fd", "ModLushCaveGen"},
             // A small cemetery is a few graves, under the block count structures need
             {"mod_lavacow", "WorldGenCemeterySmall"},
     };

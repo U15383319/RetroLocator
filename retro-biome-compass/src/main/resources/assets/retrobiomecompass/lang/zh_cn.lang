@@ -393,3 +393,10 @@ biome.twilightforest:twilight_stream=暮色河流
 biome.twilightforest:twilight_swamp=暮色沼泽
 # Vampirism
 biome.vampirism:vampireforest=吸血鬼森林
+# Cherry On
+biome.suikecherry:suike_cherry_grove=樱花树林
+# Unseen's Nether Backport
+biome.nb:crimson_forest=绯红森林
+biome.nb:warped_forest=诡异森林
+biome.nb:soul_sand_valley=灵魂沙峡谷
+biome.nb:basalt_deltas=玄武岩三角洲

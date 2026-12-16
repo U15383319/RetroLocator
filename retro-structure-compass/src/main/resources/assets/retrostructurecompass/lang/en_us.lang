@@ -360,8 +360,25 @@ structure.ebwizardry:WorldGenUndergroundLibraryRuins=Underground Library Ruins
 # Battle Towers
 structure.battletowers:battle_tower=Battle Tower
 structure.deeperdepths:WorldGenTrialChambers=Trial Chambers
+structure.deeperdepths:WorldGenAncientCities=Ancient City
 structure.oe:GeneratorShipwreck=Shipwreck
 structure.raids:WorldGenOutpost=Pillager Outpost
+
+# Cherry On
+structure.suikecherry:OceanRuinsGen=Ocean Ruins
+structure.suikecherry:TrailRuinsGen=Trail Ruins
+structure.suikecherry:DesertWellGen=Desert Well
+structure.suikecherry:DesertPyramidTreasureRoomGen=Desert Pyramid Treasure Room
+
+# Unseen's Nether Backport
+structure.nb:WorldGenBastion=Bastion Remnant
+structure.nb:WorldGenRuinedPortals=Ruined Portal
+structure.nb:WorldGenRuinedPortalsGiant=Giant Ruined Portal
+structure.nb:WorldGenNetherPortal=Nether Ruined Portal
+
+# Future Decoration
+structure.fd:ModLushCaveGen=Lush Cave
+structure.fd:lush_cave=Lush Cave
 
 # Astral Sorcery
 structure.astralsorcery:ancient_shrine=Ancient Shrine

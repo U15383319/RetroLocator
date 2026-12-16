@@ -2,6 +2,9 @@
 
 ## [1.0.1]
 
+### Added
+- English and Chinese names for backport mod biomes: Cherry On (Cherry Grove) and Unseen's Nether Backport (Crimson Forest, Warped Forest, Soul Sand Valley, Basalt Deltas)
+
 ### Changed
 - Renamed display name to **Retro Biome Compass: Verdant** (mod id `retrobiomecompass` is unchanged)
 - Included the Minecraft version (`1.12.2`) in the built jar filename (`retrobiomecompass-1.12.2-1.0.1.jar`)
