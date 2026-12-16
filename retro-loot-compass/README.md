@@ -9,10 +9,10 @@ A loot compass for Minecraft 1.12.2: the needle points to the nearest loot chest
 1. Craft it (config `enableRecipe` turns the recipe off, e.g. to hand it out as a quest reward):
    ```
    G E G
-   G C G
+   H C H
    G D G
    ```
-   G: gold ingot, E: ender chest, C: compass, D: diamond. Looter's Compass has an echo shard at the bottom, which 1.12 doesn't have, so a diamond takes its place.
+   G: gold ingot (`ingotGold`), E: eye of ender, H: wooden chest (`chestWood`), C: compass, D: diamond (`gemDiamond`).
 2. Anywhere in your inventory (any slot or the off hand), the needle points to the nearest unopened loot chest nearby; with none nearby it spins.
 3. Right-click with it in hand: the target is outlined in gold through walls for a few seconds, and the hotbar says something like "About 12 blocks away, 8 blocks down" (noting when it's in a minecart). The tooltip says it too.
 

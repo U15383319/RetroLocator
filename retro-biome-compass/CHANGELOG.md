@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.1]
+
+### Changed
+- Renamed display name to **Retro Biome Compass: Verdant** (mod id `retrobiomecompass` is unchanged)
+- Included the Minecraft version (`1.12.2`) in the built jar filename (`retrobiomecompass-1.12.2-1.0.1.jar`)
+
 ## [1.0.0]
 
 ### Added

@@ -16,12 +16,12 @@ Keep it anywhere in your inventory and the needle points to the nearest loot con
 ## Recipe
 
 ```
-Gold    Ender Chest  Gold
-Gold    Compass      Gold
-Gold    Diamond      Gold
+Gold    Eye of Ender  Gold
+Chest   Compass       Chest
+Gold    Diamond       Gold
 ```
 
-Inspired by Looter's Compass for 1.20.1, with a diamond in place of the echo shard 1.12 doesn't have.
+Accepts any ore-dictionary gold ingot, wooden chest (`chestWood`), and diamond.
 
 ## Requirements
 

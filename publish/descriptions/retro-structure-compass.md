@@ -29,7 +29,7 @@ A compass surrounded by four mossy stone bricks (above, below, left and right).
 
 ## Requirements
 
-- [Retro Locator Almanac](https://www.curseforge.com/minecraft/mc-mods/retro-locator-almanac) (1.2.0 or later) and MixinBooter (for packs with FermiumBooter or MixinBootstrap instead, see the Almanac's page)
+- [Retro Locator Almanac](https://www.curseforge.com/minecraft/mc-mods/retro-locator-almanac) (1.2.0 or later; 1.2.1+ works directly with MixinBooter, FermiumBooter, or MixinBootstrap without replacing a pack's Mixin loader)
 - Install on both client and server
 
 ## License and source

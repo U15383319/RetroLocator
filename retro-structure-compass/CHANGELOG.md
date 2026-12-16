@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.1]
+
+### Changed
+- Renamed display name to **Retro Structure Compass: Weathered** (mod id `retrostructurecompass` is unchanged)
+- Included the Minecraft version (`1.12.2`) in the built jar filename (`retrostructurecompass-1.12.2-1.2.1.jar`)
+
 ## [1.2.0]
 
 ### Added

@@ -1,7 +1,6 @@
 package com.cosmos.retrolootcompass;
 
 import com.cosmos.retrolootcompass.item.ItemLootCompass;
-import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -26,8 +25,7 @@ public final class ModItems {
     }
 
     /**
-     * Registered here rather than as a JSON recipe so the config can leave it out. Laid out like Looter's Compass
-     * (1.20), with a diamond where it has an echo shard, which 1.12 doesn't have.
+     * Registered here rather than as a JSON recipe so the config can leave it out.
      */
     @SubscribeEvent
     public static void registerRecipes(RegistryEvent.Register<IRecipe> event) {
@@ -37,10 +35,11 @@ public final class ModItems {
         ResourceLocation name = new ResourceLocation(Tags.MOD_ID, "loot_compass");
         event.getRegistry().register(new ShapedOreRecipe(name, new ItemStack(LOOT_COMPASS),
                 "GEG",
-                "GCG",
+                "HCH",
                 "GDG",
                 'G', "ingotGold",
-                'E', new ItemStack(Blocks.ENDER_CHEST),
+                'E', new ItemStack(Items.ENDER_EYE),
+                'H', "chestWood",
                 'C', new ItemStack(Items.COMPASS),
                 'D', "gemDiamond").setRegistryName(name));
     }

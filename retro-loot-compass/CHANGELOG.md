@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1]
+
+### Changed
+- Updated the crafting recipe to four gold ingots in the corners, two wooden chests (`chestWood`) on the left and right, an eye of ender on top, a diamond on the bottom, and a compass in the center
+- Renamed display name to **Retro Loot Compass: Gilded** (mod id `retrolootcompass` is unchanged)
+- Included the Minecraft version (`1.12.2`) in the built jar filename (`retrolootcompass-1.12.2-1.0.1.jar`)
+
 ## [1.0.0]
 
 ### Added

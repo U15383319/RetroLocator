@@ -82,14 +82,15 @@ The main options in `config/retrolocater.cfg`:
 ## Requirements
 
 - Minecraft 1.12.2, Forge 14.23.5.2847 or later
-- [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter) (with MixinExtras; tested with 11.18)
+- Any Mixin 0.8+ loader — for a plain Forge setup, install [MixinBooter](https://www.curseforge.com/minecraft/mc-mods/mixin-booter)
 
-### Packs without MixinBooter
+### Compatibility with modpack Mixin loaders
 
-Some older packs load mixins another way. Instead of adding MixinBooter next to it:
+Since **1.2.1**, Retro Locator Almanac no longer requires MixinExtras or MixinBooter-specific interfaces, so it works out of the box with the Mixin loader a pack already ships:
 
-- **Packs with [FermiumBooter](https://www.curseforge.com/minecraft/mc-mods/fermiumbooter)** (e.g. RLCraft Dregora): keep FermiumBooter and add [MixinBooter2FermiumBooter](https://www.curseforge.com/minecraft/mc-mods/mixinbooter2fermiumbooter) in MixinBooter's place. It stands in for MixinBooter and hands this mod's mixins to FermiumBooter; it covers what this mod uses (MixinBooter's early mixin loading, and MixinExtras, which it bundles), but this setup hasn't been tested in game yet.
-- **Packs with [MixinBootstrap](https://www.curseforge.com/minecraft/mc-mods/mixinbootstrap) and [MixinCompat](https://modrinth.com/mod/mixincompat)** (e.g. RLCraft): remove both and add MixinBooter, which takes their place. The catch: mods written for the old Mixin may break with it. Phosphor (the lighting engine) is the one known so far; [Phosphor Crash Fix](https://www.curseforge.com/minecraft/mc-mods/phosphorcrashfix) is meant for its crashes with newer Mixin, though it hasn't been tested with this mod.
+- **MixinBooter** (including older releases such as 5.0 in MC Eternal, as well as current 10.x / 11.x / 12.x)
+- **[FermiumBooter](https://www.curseforge.com/minecraft/mc-mods/fermiumbooter)** (e.g. RLCraft Dregora) — detected automatically, no bridge mod needed
+- **[MixinBootstrap](https://www.curseforge.com/minecraft/mc-mods/mixinbootstrap) + [MixinCompat](https://modrinth.com/mod/mixincompat)** (e.g. RLCraft) — works alongside Phosphor without replacing the pack's Mixin stack
 
 ## For developers
 
