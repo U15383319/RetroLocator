@@ -9,10 +9,10 @@ A loot compass for **Minecraft 1.7.10**: points to the nearest unopened loot che
 1. Craft it (`enableRecipe` in `config/retrolootcompass.cfg` can disable the recipe for quest-gated packs):
    ```
    G E G
-   G C G
+   H C H
    G D G
    ```
-   (`G` = gold ingot, `E` = ender chest, `C` = compass, `D` = diamond)
+   (`G` = gold ingot, `E` = eye of ender, `H` = wooden chest, `C` = compass, `D` = diamond)
 2. While carried anywhere in your main inventory, the needle automatically points to the nearest unopened loot chest or minecart within `searchRadius` (256 blocks) and `searchHeight` (256 blocks).
 3. Right-click with it in hand to outline the target container in gold through walls for `highlightSeconds` (5 seconds by default) and print its distance and relative height in chat.
 
