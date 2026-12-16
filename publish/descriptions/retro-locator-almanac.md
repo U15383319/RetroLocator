@@ -133,4 +133,4 @@ The main options in `config/retrolocater.cfg`:
 
 ## License and source
 
-Released under the GNU LGPL 3.0. Source, full documentation and issue tracker on [GitHub](https://github.com/U15383319/RetroLocator).
+**All Rights Reserved** — free modpacks, resource/language packs, config tweaks, and integration via `RetroLocaterAPI` are permitted without asking; re-uploading or distributing modified builds is not permitted. Source, full documentation and issue tracker on [GitHub](https://github.com/U15383319/RetroLocator).

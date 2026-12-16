@@ -34,4 +34,4 @@ A compass in the middle, saplings in the corners and leaves on the sides (any ki
 
 ## License and source
 
-Released under the GNU LGPL 3.0. Source and issue tracker on [GitHub](https://github.com/U15383319/RetroLocator).
+**All Rights Reserved** — free modpacks, resource/language packs, and config/recipe tweaks are permitted without asking; re-uploading or distributing modified builds is not permitted. Source and issue tracker on [GitHub](https://github.com/U15383319/RetroLocator).

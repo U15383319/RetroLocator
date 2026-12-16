@@ -1,0 +1,35 @@
+Copyright (c) 2026 Gvxwsur
+All Rights Reserved.
+
+This repository and the four mods it contains — Retro Locator Almanac,
+Retro Structure Compass: Weathered, Retro Biome Compass: Verdant, and
+Retro Loot Compass: Gilded — are licensed under All Rights Reserved.
+
+Source code is made publicly viewable for transparency, issue reporting,
+and compatibility reference. Viewing the source code does not grant a
+license to copy, modify, or redistribute the code, assets, or binaries,
+except as explicitly permitted below.
+
+Permitted uses (no additional permission required):
+1. Modpacks: You may include unmodified release jars in any free modpack
+   (including CurseForge, Modrinth, and non-commercial server modpacks),
+   provided credit is given and downloads are not placed behind a paywall.
+2. Resource packs & configuration: You may create and distribute resource
+   packs, language translations, config files, and recipe tweaks (e.g.
+   CraftTweaker / MineTweaker) for these mods.
+3. Mod integration: Other mods may depend on and integrate with
+   RetroLocaterAPI (or inspect the mods' public registries/events) for
+   compatibility purposes.
+
+Prohibited uses (without prior written permission from the author):
+- Re-uploading or mirroring the mod jars to third-party download sites.
+- Modifying, decompiling, or using the source code or assets to publish
+  modified builds, forks, or derivative mods.
+- Commercial redistribution or selling access to the mods.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

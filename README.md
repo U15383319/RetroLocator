@@ -29,4 +29,4 @@ The jars end up in each mod's `build/libs`.
 
 ### License
 
-All four mods are released under the [GNU LGPL 3.0](COPYING.LESSER), a set of additional permissions on top of the [GNU GPL 3.0](COPYING): other mods may use their API and be packed and distributed with them freely, while modified versions of these mods must be shared under the LGPL 3.0 too. Both texts are also in every mod jar's `META-INF`.
+All four mods are released under [All Rights Reserved](LICENSE). Source code is publicly viewable for transparency and compatibility reference. Free modpacks, resource/language packs, config/recipe tweaks, and integration via `RetroLocaterAPI` are permitted without asking; re-uploading, modifying, or redistributing modified builds is not permitted without prior written permission. The `LICENSE` file is also included in every mod jar's `META-INF`.
