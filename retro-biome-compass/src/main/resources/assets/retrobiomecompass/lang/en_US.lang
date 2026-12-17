@@ -41,69 +41,67 @@ retrobiomecompass.tooltip.other_dimension=In another dimension
 retrobiomecompass.tooltip.use=Right-click to choose a biome; shift-right-click for next
 retrobiomecompass.hud.position=Coordinates: %s, %s
 retrobiomecompass.hud.distance=%s blocks away
-# Vanilla biomes' own names, so the server sends their key and each player's client shows its own language
-biome.minecraft:beaches=Beach
-biome.minecraft:birch_forest=Birch Forest
-biome.minecraft:birch_forest_hills=Birch Forest Hills
-biome.minecraft:cold_beach=Cold Beach
-biome.minecraft:deep_ocean=Deep Ocean
-biome.minecraft:desert=Desert
-biome.minecraft:desert_hills=Desert Hills
-biome.minecraft:extreme_hills=Extreme Hills
-biome.minecraft:extreme_hills_with_trees=Extreme Hills+
-biome.minecraft:forest=Forest
-biome.minecraft:forest_hills=Forest Hills
-biome.minecraft:frozen_ocean=Frozen Ocean
-biome.minecraft:frozen_river=Frozen River
-biome.minecraft:hell=Hell
-biome.minecraft:ice_flats=Ice Plains
-biome.minecraft:ice_mountains=Ice Mountains
-biome.minecraft:jungle=Jungle
-biome.minecraft:jungle_edge=Jungle Edge
-biome.minecraft:jungle_hills=Jungle Hills
-biome.minecraft:mesa=Mesa
-biome.minecraft:mesa_clear_rock=Mesa Plateau
-biome.minecraft:mesa_rock=Mesa Plateau F
-biome.minecraft:mushroom_island=Mushroom Island
-biome.minecraft:mushroom_island_shore=Mushroom Island Shore
-biome.minecraft:mutated_birch_forest=Birch Forest M
-biome.minecraft:mutated_birch_forest_hills=Birch Forest Hills M
-biome.minecraft:mutated_desert=Desert M
-biome.minecraft:mutated_extreme_hills=Extreme Hills M
-biome.minecraft:mutated_extreme_hills_with_trees=Extreme Hills+ M
-biome.minecraft:mutated_forest=Flower Forest
-biome.minecraft:mutated_ice_flats=Ice Plains Spikes
-biome.minecraft:mutated_jungle=Jungle M
-biome.minecraft:mutated_jungle_edge=Jungle Edge M
-biome.minecraft:mutated_mesa=Mesa (Bryce)
-biome.minecraft:mutated_mesa_clear_rock=Mesa Plateau M
-biome.minecraft:mutated_mesa_rock=Mesa Plateau F M
-biome.minecraft:mutated_plains=Sunflower Plains
-biome.minecraft:mutated_redwood_taiga=Mega Spruce Taiga
-biome.minecraft:mutated_redwood_taiga_hills=Redwood Taiga Hills M
-biome.minecraft:mutated_roofed_forest=Roofed Forest M
-biome.minecraft:mutated_savanna=Savanna M
-biome.minecraft:mutated_savanna_rock=Savanna Plateau M
-biome.minecraft:mutated_swampland=Swampland M
-biome.minecraft:mutated_taiga=Taiga M
-biome.minecraft:mutated_taiga_cold=Cold Taiga M
+# Vanilla 1.7.10 biomes (keyed by BiomeGenBase.biomeName lowercased with spaces replaced by '_')
 biome.minecraft:ocean=Ocean
 biome.minecraft:plains=Plains
-biome.minecraft:redwood_taiga=Mega Taiga
-biome.minecraft:redwood_taiga_hills=Mega Taiga Hills
-biome.minecraft:river=River
-biome.minecraft:roofed_forest=Roofed Forest
-biome.minecraft:savanna=Savanna
-biome.minecraft:savanna_rock=Savanna Plateau
-biome.minecraft:sky=The End
-biome.minecraft:smaller_extreme_hills=Extreme Hills Edge
-biome.minecraft:stone_beach=Stone Beach
-biome.minecraft:swampland=Swampland
+biome.minecraft:desert=Desert
+biome.minecraft:extreme_hills=Extreme Hills
+biome.minecraft:forest=Forest
 biome.minecraft:taiga=Taiga
-biome.minecraft:taiga_cold=Cold Taiga
-biome.minecraft:taiga_cold_hills=Cold Taiga Hills
-biome.minecraft:taiga_hills=Taiga Hills
-biome.minecraft:void=The Void
+biome.minecraft:swampland=Swampland
+biome.minecraft:river=River
+biome.minecraft:hell=Hell
+biome.minecraft:sky=The End
+biome.minecraft:frozenocean=Frozen Ocean
+biome.minecraft:frozenriver=Frozen River
+biome.minecraft:ice_plains=Ice Plains
+biome.minecraft:ice_mountains=Ice Mountains
+biome.minecraft:mushroomisland=Mushroom Island
+biome.minecraft:mushroomislandshore=Mushroom Island Shore
+biome.minecraft:beach=Beach
+biome.minecraft:deserthills=Desert Hills
+biome.minecraft:foresthills=Forest Hills
+biome.minecraft:taigahills=Taiga Hills
+biome.minecraft:extreme_hills_edge=Extreme Hills Edge
+biome.minecraft:jungle=Jungle
+biome.minecraft:junglehills=Jungle Hills
+biome.minecraft:jungleedge=Jungle Edge
+biome.minecraft:deep_ocean=Deep Ocean
+biome.minecraft:stone_beach=Stone Beach
+biome.minecraft:cold_beach=Cold Beach
+biome.minecraft:birch_forest=Birch Forest
+biome.minecraft:birch_forest_hills=Birch Forest Hills
+biome.minecraft:roofed_forest=Roofed Forest
+biome.minecraft:cold_taiga=Cold Taiga
+biome.minecraft:cold_taiga_hills=Cold Taiga Hills
+biome.minecraft:mega_taiga=Mega Taiga
+biome.minecraft:mega_taiga_hills=Mega Taiga Hills
+biome.minecraft:extreme_hills+=Extreme Hills+
+biome.minecraft:savanna=Savanna
+biome.minecraft:savanna_plateau=Savanna Plateau
+biome.minecraft:mesa=Mesa
+biome.minecraft:mesa_plateau_f=Mesa Plateau F
+biome.minecraft:mesa_plateau=Mesa Plateau
+biome.minecraft:sunflower_plains=Sunflower Plains
+biome.minecraft:desert_m=Desert M
+biome.minecraft:extreme_hills_m=Extreme Hills M
+biome.minecraft:flower_forest=Flower Forest
+biome.minecraft:taiga_m=Taiga M
+biome.minecraft:swampland_m=Swampland M
+biome.minecraft:ice_plains_spikes=Ice Plains Spikes
+biome.minecraft:jungle_m=Jungle M
+biome.minecraft:jungleedge_m=Jungle Edge M
+biome.minecraft:birch_forest_m=Birch Forest M
+biome.minecraft:birch_forest_hills_m=Birch Forest Hills M
+biome.minecraft:roofed_forest_m=Roofed Forest M
+biome.minecraft:cold_taiga_m=Cold Taiga M
+biome.minecraft:mega_spruce_taiga=Mega Spruce Taiga
+biome.minecraft:extreme_hills+_m=Extreme Hills+ M
+biome.minecraft:savanna_m=Savanna M
+biome.minecraft:savanna_plateau_m=Savanna Plateau M
+biome.minecraft:mesa_(bryce)=Mesa (Bryce)
+biome.minecraft:mesa_plateau_f_m=Mesa Plateau F M
+biome.minecraft:mesa_plateau_m=Mesa Plateau M
 
 # Popular mods' biomes: their own names, so the server sends their key and each player's client shows its own language
 # AbyssalCraft
@@ -273,6 +271,7 @@ biome.erebus:petrified_forest=Petrified Forest
 biome.erebus:submerged_swamp=Submerged Swamp
 biome.erebus:subterranean_savannah=Subterranean Savannah
 biome.erebus:ulterior_outback=Ulterior Outback
+biome.erebus:undergound_jungle=Underground Jungle
 biome.erebus:underground_jungle=Underground Jungle
 biome.erebus:volcanic_desert=Volcanic Desert
 # Ice and Fire
@@ -319,6 +318,7 @@ biome.stygian:stygian_growth=Stygian Growth
 biome.thaumcraft:eerie=Eerie
 biome.thaumcraft:eldritch=Outer Lands
 biome.thaumcraft:magical_forest=Magical Forest
+biome.thaumcraft:tainted_land=Tainted Land
 # The Aurorian
 biome.theaurorian:aurorianforest=Aurorian Forest
 biome.theaurorian:aurorianforesthills=Aurorian Forest Hills
@@ -380,6 +380,7 @@ biome.twilightforest:fire_swamp=Fire Swamp
 biome.twilightforest:firefly_forest=Firefly Forest
 biome.twilightforest:highlands_center=Final Plateau
 biome.twilightforest:mushroom_forest=Mushroom Forest
+biome.twilightforest:oak_savanna=Oak Savanna
 biome.twilightforest:oak_savannah=Oak Savanna
 biome.twilightforest:snowy_forest=Snowy Forest
 biome.twilightforest:spooky_forest=Spooky Forest
@@ -393,3 +394,46 @@ biome.twilightforest:twilight_stream=Twilight Stream
 biome.twilightforest:twilight_swamp=Twilight Swamp
 # Vampirism
 biome.vampirism:vampireforest=Vampire Forest
+# Biomes O' Plenty (1.7.10 extras)
+biome.biomesoplenty:boneyard=Boneyard
+biome.biomesoplenty:polar_chasm=Polar Chasm
+biome.biomesoplenty:spectral_garden=Spectral Garden
+# Et Futurum Requiem
+biome.etfuturum:crimson_forest=Crimson Forest
+biome.etfuturum:warped_forest=Warped Forest
+biome.etfuturum:soul_sand_valley=Soul Sand Valley
+biome.etfuturum:basalt_deltas=Basalt Deltas
+# Aether II
+biome.aether:aether=Aether
+biome.aether:dungeons=Aether Dungeons
+# Galacticraft
+biome.galacticraftcore:moon=Moon
+biome.galacticraftcore:moonflat=Moon
+biome.galacticraftcore:space=Space Station
+biome.galacticraftmars:mars=Mars
+biome.galacticraftmars:marsflat=Mars
+biome.galacticraftmars:asteroids=Asteroids
+# BuildCraft
+biome.buildcraft|energy:desert_oil_field=Desert Oil Field
+biome.buildcraft|energy:ocean_oil_field=Ocean Oil Field
+# Applied Energistics 2
+biome.appliedenergistics2:storage_cell=Storage Cell
+# Aroma1997s Dimensional World
+biome.aroma1997s dimension:mining_biome=Mining Biome
+# Runic Dungeons
+biome.runicdungeons:dungeon=Runic Dungeon
+# Thaumic Horizons
+biome.thaumichorizons:pocket_plane=Pocket Plane
+# Toxic Everglades (GT++)
+biome.toxiceverglades:toxic_everglades=Toxic Everglades
+biome.gregtech:toxic_everglades=Toxic Everglades
+# Hardcore Ender Expansion
+biome.hardcoreenderexpansion:sky=The End
+# DivineRPG
+biome.divinerpg:eden=Eden
+biome.divinerpg:wildwood=Wildwood
+biome.divinerpg:apalachia=Apalachia
+biome.divinerpg:skythern=Skythern
+biome.divinerpg:mortum=Mortum
+biome.divinerpg:iceika=Iceika
+biome.divinerpg:vethea=Vethea

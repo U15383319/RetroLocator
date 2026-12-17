@@ -41,7 +41,7 @@ retrobiomecompass.tooltip.other_dimension=在其他维度
 retrobiomecompass.tooltip.use=右键选择要寻找的群系，潜行右键寻找下一片
 retrobiomecompass.hud.position=坐标：%s, %s
 retrobiomecompass.hud.distance=距离 %s 格
-# 原版群系的中文名(1.12 的群系没有翻译，名字取自高版本的官方译名)
+# 原版 1.7.10 群系中文名(键名按 BiomeGenBase.biomeName 小写化并将空格替换为下划线)
 biome.minecraft:ocean=海洋
 biome.minecraft:plains=平原
 biome.minecraft:desert=沙漠
@@ -52,58 +52,56 @@ biome.minecraft:swampland=沼泽
 biome.minecraft:river=河流
 biome.minecraft:hell=下界
 biome.minecraft:sky=末地
-biome.minecraft:frozen_ocean=冻洋
-biome.minecraft:frozen_river=冻河
-biome.minecraft:ice_flats=积雪的冻原
+biome.minecraft:frozenocean=冻洋
+biome.minecraft:frozenriver=冻河
+biome.minecraft:ice_plains=积雪的冻原
 biome.minecraft:ice_mountains=雪山
-biome.minecraft:mushroom_island=蘑菇岛
-biome.minecraft:mushroom_island_shore=蘑菇岛岸
-biome.minecraft:beaches=沙滩
-biome.minecraft:desert_hills=沙漠丘陵
-biome.minecraft:forest_hills=繁茂的丘陵
-biome.minecraft:taiga_hills=针叶林丘陵
-biome.minecraft:smaller_extreme_hills=山地边缘
+biome.minecraft:mushroomisland=蘑菇岛
+biome.minecraft:mushroomislandshore=蘑菇岛岸
+biome.minecraft:beach=沙滩
+biome.minecraft:deserthills=沙漠丘陵
+biome.minecraft:foresthills=繁茂的丘陵
+biome.minecraft:taigahills=针叶林丘陵
+biome.minecraft:extreme_hills_edge=山地边缘
 biome.minecraft:jungle=丛林
-biome.minecraft:jungle_hills=丛林丘陵
-biome.minecraft:jungle_edge=丛林边缘
+biome.minecraft:junglehills=丛林丘陵
+biome.minecraft:jungleedge=丛林边缘
 biome.minecraft:deep_ocean=深海
 biome.minecraft:stone_beach=石岸
 biome.minecraft:cold_beach=积雪的沙滩
 biome.minecraft:birch_forest=桦木森林
 biome.minecraft:birch_forest_hills=桦木森林丘陵
 biome.minecraft:roofed_forest=黑森林
-biome.minecraft:taiga_cold=积雪的针叶林
-biome.minecraft:taiga_cold_hills=积雪的针叶林丘陵
-biome.minecraft:redwood_taiga=巨型针叶林
-biome.minecraft:redwood_taiga_hills=巨型针叶林丘陵
-biome.minecraft:extreme_hills_with_trees=繁茂的山地
+biome.minecraft:cold_taiga=积雪的针叶林
+biome.minecraft:cold_taiga_hills=积雪的针叶林丘陵
+biome.minecraft:mega_taiga=巨型针叶林
+biome.minecraft:mega_taiga_hills=巨型针叶林丘陵
+biome.minecraft:extreme_hills+=繁茂的山地
 biome.minecraft:savanna=热带草原
-biome.minecraft:savanna_rock=热带高原
+biome.minecraft:savanna_plateau=热带高原
 biome.minecraft:mesa=恶地
-biome.minecraft:mesa_rock=繁茂的恶地高原
-biome.minecraft:mesa_clear_rock=恶地高原
-biome.minecraft:void=虚空
-biome.minecraft:mutated_plains=向日葵平原
-biome.minecraft:mutated_desert=沙漠湖泊
-biome.minecraft:mutated_extreme_hills=沙砾山地
-biome.minecraft:mutated_forest=繁花森林
-biome.minecraft:mutated_taiga=针叶林山地
-biome.minecraft:mutated_swampland=沼泽丘陵
-biome.minecraft:mutated_ice_flats=冰刺平原
-biome.minecraft:mutated_jungle=丛林变种
-biome.minecraft:mutated_jungle_edge=丛林边缘变种
-biome.minecraft:mutated_birch_forest=高大桦木森林
-biome.minecraft:mutated_birch_forest_hills=高大桦木丘陵
-biome.minecraft:mutated_roofed_forest=黑森林丘陵
-biome.minecraft:mutated_taiga_cold=积雪的针叶林山地
-biome.minecraft:mutated_redwood_taiga=巨型云杉针叶林
-biome.minecraft:mutated_redwood_taiga_hills=巨型云杉针叶林丘陵
-biome.minecraft:mutated_extreme_hills_with_trees=沙砾山地+
-biome.minecraft:mutated_savanna=破碎的热带草原
-biome.minecraft:mutated_savanna_rock=破碎的热带高原
-biome.minecraft:mutated_mesa=被风蚀的恶地
-biome.minecraft:mutated_mesa_rock=繁茂的恶地高原变种
-biome.minecraft:mutated_mesa_clear_rock=恶地高原变种
+biome.minecraft:mesa_plateau_f=繁茂的恶地高原
+biome.minecraft:mesa_plateau=恶地高原
+biome.minecraft:sunflower_plains=向日葵平原
+biome.minecraft:desert_m=沙漠湖泊
+biome.minecraft:extreme_hills_m=沙砾山地
+biome.minecraft:flower_forest=繁花森林
+biome.minecraft:taiga_m=针叶林山地
+biome.minecraft:swampland_m=沼泽丘陵
+biome.minecraft:ice_plains_spikes=冰刺平原
+biome.minecraft:jungle_m=丛林变种
+biome.minecraft:jungleedge_m=丛林边缘变种
+biome.minecraft:birch_forest_m=高大桦木森林
+biome.minecraft:birch_forest_hills_m=高大桦木丘陵
+biome.minecraft:roofed_forest_m=黑森林丘陵
+biome.minecraft:cold_taiga_m=积雪的针叶林山地
+biome.minecraft:mega_spruce_taiga=巨型云杉针叶林
+biome.minecraft:extreme_hills+_m=沙砾山地+
+biome.minecraft:savanna_m=破碎的热带草原
+biome.minecraft:savanna_plateau_m=破碎的热带高原
+biome.minecraft:mesa_(bryce)=被风蚀的恶地
+biome.minecraft:mesa_plateau_f_m=繁茂的恶地高原变种
+biome.minecraft:mesa_plateau_m=恶地高原变种
 
 # 热门模组群系的中文名(优先用模组自己的译名：新版本的 zh_cn，或模组 1.12 版自己文本里的地名)
 # AbyssalCraft
@@ -273,6 +271,7 @@ biome.erebus:petrified_forest=石化森林
 biome.erebus:submerged_swamp=淹没沼泽
 biome.erebus:subterranean_savannah=地下热带草原
 biome.erebus:ulterior_outback=深处荒野
+biome.erebus:undergound_jungle=地下丛林
 biome.erebus:underground_jungle=地下丛林
 biome.erebus:volcanic_desert=火山沙漠
 # Ice and Fire
@@ -319,6 +318,7 @@ biome.stygian:stygian_growth=冥域蔓生地
 biome.thaumcraft:eerie=诡异之地
 biome.thaumcraft:eldritch=外域
 biome.thaumcraft:magical_forest=魔法森林
+biome.thaumcraft:tainted_land=腐化之地
 # The Aurorian
 biome.theaurorian:aurorianforest=极光森林
 biome.theaurorian:aurorianforesthills=极光森林丘陵
@@ -380,6 +380,7 @@ biome.twilightforest:fire_swamp=火焰沼泽
 biome.twilightforest:firefly_forest=萤火虫森林
 biome.twilightforest:highlands_center=终焉高原
 biome.twilightforest:mushroom_forest=蘑菇森林
+biome.twilightforest:oak_savanna=橡木热带草原
 biome.twilightforest:oak_savannah=橡木热带草原
 biome.twilightforest:snowy_forest=积雪森林
 biome.twilightforest:spooky_forest=幽魂森林
@@ -393,3 +394,46 @@ biome.twilightforest:twilight_stream=暮色河流
 biome.twilightforest:twilight_swamp=暮色沼泽
 # Vampirism
 biome.vampirism:vampireforest=吸血鬼森林
+# Biomes O' Plenty (1.7.10 额外群系)
+biome.biomesoplenty:boneyard=骨场
+biome.biomesoplenty:polar_chasm=极地裂谷
+biome.biomesoplenty:spectral_garden=幽灵花园
+# Et Futurum Requiem
+biome.etfuturum:crimson_forest=绯红森林
+biome.etfuturum:warped_forest=诡异森林
+biome.etfuturum:soul_sand_valley=灵魂沙峡谷
+biome.etfuturum:basalt_deltas=玄武岩三角洲
+# Aether II
+biome.aether:aether=天境
+biome.aether:dungeons=天境地牢
+# Galacticraft
+biome.galacticraftcore:moon=月球
+biome.galacticraftcore:moonflat=月球
+biome.galacticraftcore:space=太空站
+biome.galacticraftmars:mars=火星
+biome.galacticraftmars:marsflat=火星
+biome.galacticraftmars:asteroids=小行星带
+# BuildCraft
+biome.buildcraft|energy:desert_oil_field=沙漠油田
+biome.buildcraft|energy:ocean_oil_field=海洋油田
+# Applied Energistics 2
+biome.appliedenergistics2:storage_cell=空间存储单元
+# Aroma1997s Dimensional World
+biome.aroma1997s dimension:mining_biome=采矿世界
+# Runic Dungeons
+biome.runicdungeons:dungeon=符文地牢
+# Thaumic Horizons
+biome.thaumichorizons:pocket_plane=袖珍位面
+# Toxic Everglades (GT++)
+biome.toxiceverglades:toxic_everglades=剧毒大沼泽
+biome.gregtech:toxic_everglades=剧毒大沼泽
+# Hardcore Ender Expansion
+biome.hardcoreenderexpansion:sky=末地
+# DivineRPG
+biome.divinerpg:eden=伊甸
+biome.divinerpg:wildwood=野林
+biome.divinerpg:apalachia=阿巴拉契亚
+biome.divinerpg:skythern=天界
+biome.divinerpg:mortum=死界
+biome.divinerpg:iceika=冰界
+biome.divinerpg:vethea=维西亚

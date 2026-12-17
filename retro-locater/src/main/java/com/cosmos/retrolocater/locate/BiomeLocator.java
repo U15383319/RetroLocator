@@ -108,7 +108,7 @@ public final class BiomeLocator {
         return owner + ":" + path;
     }
 
-    private static boolean isVanillaBiomeId(int id) {
+    static boolean isVanillaBiomeId(int id) {
         if (id >= 0 && id <= 39) {
             return true;
         }

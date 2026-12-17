@@ -7,6 +7,8 @@ import net.minecraft.util.IChatComponent;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.biome.BiomeGenBase;
 
+import java.util.Locale;
+
 /**
  * Readable biome names for 1.7.10. Uses lang key "biome.&lt;id&gt;" when present, otherwise the biome's name.
  */
@@ -18,7 +20,7 @@ public final class BiomeNames {
     }
 
     public static String key(String id) {
-        return KEY_PREFIX + id;
+        return KEY_PREFIX + id.toLowerCase(Locale.ROOT);
     }
 
     public static IChatComponent component(String id) {
