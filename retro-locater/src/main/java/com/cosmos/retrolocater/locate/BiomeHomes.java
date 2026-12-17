@@ -6,6 +6,7 @@ import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraftforge.common.BiomeManager;
 
 import javax.annotation.Nullable;
+import java.io.File;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -62,6 +63,9 @@ public final class BiomeHomes {
     private static final Set<String> UNLOCATABLE = new HashSet<>();
 
     private static volatile Boolean bopInDefaultWorld;
+    @Nullable
+    private static volatile File configFile;
+    private static volatile BiomeHomesOverrides overrides = BiomeHomesOverrides.EMPTY;
 
     static {
         // Dedicated single-dimension mods (dimension names verified from WorldProvider#getDimensionName)
@@ -164,6 +168,24 @@ public final class BiomeHomes {
     private BiomeHomes() {
     }
 
+    public static void initConfigDir(File configDir) {
+        File file = new File(configDir, BiomeHomesOverrides.FILE_NAME);
+        configFile = file;
+        BiomeHomesOverrides.ensureTemplateExists(file);
+        overrides = BiomeHomesOverrides.loadFile(file);
+    }
+
+    public static void reloadOverrides() {
+        File file = configFile;
+        if (file != null) {
+            overrides = BiomeHomesOverrides.loadFile(file);
+        }
+    }
+
+    static void setOverridesForTest(BiomeHomesOverrides testOverrides) {
+        overrides = testOverrides == null ? BiomeHomesOverrides.EMPTY : testOverrides;
+    }
+
     public static String dimensionOf(WorldServer world) {
         if (world.provider.dimensionId == 0) {
             return OVERWORLD;
@@ -178,27 +200,40 @@ public final class BiomeHomes {
         return normalizeDimensionName(name, world.provider.dimensionId);
     }
 
+    static String normalizeDimensionName(@Nullable String name) {
+        if (name == null) {
+            return "";
+        }
+        String trimmed = name.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
+        if ("hell".equals(trimmed) || "the_nether".equals(trimmed)) {
+            return NETHER;
+        }
+        if ("end".equals(trimmed)) {
+            return END;
+        }
+        return trimmed;
+    }
+
     static String normalizeDimensionName(@Nullable String name, int dimensionId) {
         if (name == null || name.trim().isEmpty()) {
             return "dim_" + dimensionId;
         }
-        return name.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
+        return normalizeDimensionName(name);
     }
 
     @Nullable
     public static String homeOf(BiomeGenBase biome, WorldServer world) {
         // Check vanilla biome IDs first so mods like Biomes O' Plenty replacing vanilla classes don't hijack them
-        if (BiomeLocator.isVanillaBiomeId(biome.biomeID)) {
-            if (biome == BiomeGenBase.hell || biome.biomeID == 8) {
-                return NETHER;
-            }
-            if (biome == BiomeGenBase.sky || biome.biomeID == 9) {
-                return END;
-            }
-            return OVERWORLD;
-        }
+        boolean vanilla = BiomeLocator.isVanillaBiomeId(biome.biomeID);
         String id = BiomeLocator.biomeId(biome);
-        String owner = ModOwnerLookup.ownerOf(biome.getClass());
+        String owner = vanilla ? "minecraft" : ModOwnerLookup.ownerOf(biome.getClass());
+        if (vanilla) {
+            if (biome == BiomeGenBase.hell || biome.biomeID == 8) {
+                id = "minecraft:hell";
+            } else if (biome == BiomeGenBase.sky || biome.biomeID == 9) {
+                id = "minecraft:sky";
+            }
+        }
         String className = biome.getClass().getName();
         String currentDim = dimensionOf(world);
         String worldType = world.getWorldInfo().getTerrainType().getWorldTypeName();
@@ -211,7 +246,26 @@ public final class BiomeHomes {
         String owner = rawOwner.toLowerCase(Locale.ROOT);
         String classLower = className.toLowerCase(Locale.ROOT);
 
-        String home = BIOME_DIMENSIONS.get(id);
+        // 1. User / modpack JSON overrides always take precedence over the built-in table
+        BiomeHomesOverrides custom = overrides;
+        String home = custom.biomeDimensions.get(id);
+        if (home != null) {
+            return home;
+        }
+        home = custom.modDimensions.get(owner);
+        if (home == null) {
+            home = custom.modHomes.get(owner);
+        }
+        if (home != null) {
+            return home;
+        }
+        if (custom.selfNamedDimensions.contains(owner)) {
+            int colon = id.indexOf(':');
+            return normalizeDimensionName(colon >= 0 ? id.substring(colon + 1) : id);
+        }
+
+        // 2. Built-in table
+        home = BIOME_DIMENSIONS.get(id);
         if (home != null) {
             return home;
         }
@@ -316,7 +370,7 @@ public final class BiomeHomes {
         if (NOWHERE.equals(home)) {
             return false;
         }
-        if (FULLY_KNOWN.contains(dimension)) {
+        if (FULLY_KNOWN.contains(dimension) || overrides.fullyKnownDimensions.contains(dimension)) {
             return dimension.equals(home);
         }
         if (OVERWORLD.equals(dimension) || NETHER.equals(dimension) || END.equals(dimension)) {
@@ -326,11 +380,21 @@ public final class BiomeHomes {
     }
 
     public static boolean neverGenerates(BiomeGenBase biome) {
-        return NEVER_GENERATED.contains(BiomeLocator.biomeId(biome).toLowerCase(Locale.ROOT));
+        return neverGeneratesId(BiomeLocator.biomeId(biome));
+    }
+
+    static boolean neverGeneratesId(String rawId) {
+        String id = rawId.toLowerCase(Locale.ROOT);
+        return NEVER_GENERATED.contains(id) || overrides.neverGenerated.contains(id);
     }
 
     public static boolean isUnlocatable(BiomeGenBase biome) {
-        return UNLOCATABLE.contains(BiomeLocator.biomeId(biome).toLowerCase(Locale.ROOT));
+        return isUnlocatableId(BiomeLocator.biomeId(biome));
+    }
+
+    static boolean isUnlocatableId(String rawId) {
+        String id = rawId.toLowerCase(Locale.ROOT);
+        return UNLOCATABLE.contains(id) || overrides.unlocatable.contains(id);
     }
 
 }

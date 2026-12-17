@@ -18,6 +18,7 @@ import com.cosmos.retrolocater.compat.prediction.PredictionConfirmer;
 import com.cosmos.retrolocater.compat.prediction.Predictions;
 import com.cosmos.retrolocater.compat.prediction.RoguelikeDungeonPrediction;
 import com.cosmos.retrolocater.compat.prediction.TinkersIslandPrediction;
+import com.cosmos.retrolocater.locate.BiomeHomes;
 import com.cosmos.retrolocater.locate.MapGenReplay;
 import com.cosmos.retrolocater.locate.MapGenStructureTracker;
 import com.cosmos.retrolocater.poi.PoiTracker;
@@ -43,6 +44,7 @@ public class RetroLocater {
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         RetroLocaterConfig.load(event.getSuggestedConfigurationFile());
+        BiomeHomes.initConfigDir(event.getModConfigurationDirectory());
         FMLCommonHandler.instance().bus().register(this);
         FMLCommonHandler.instance().bus().register(PredictionConfirmer.INSTANCE);
         MinecraftForge.EVENT_BUS.register(PoiTracker.INSTANCE);
@@ -78,6 +80,7 @@ public class RetroLocater {
 
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
+        BiomeHomes.reloadOverrides();
         event.registerServerCommand(new CommandLocate());
         event.registerServerCommand(new CommandRetroLocate());
     }
@@ -95,6 +98,7 @@ public class RetroLocater {
     public void onConfigChanged(ConfigChangedEvent.OnConfigChangedEvent event) {
         if (Tags.MOD_ID.equals(event.modID)) {
             RetroLocaterConfig.sync();
+            BiomeHomes.reloadOverrides();
         }
     }
 

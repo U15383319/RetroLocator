@@ -1,6 +1,9 @@
 package com.cosmos.retrolocater.locate;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+
+import java.io.StringReader;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -8,6 +11,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BiomeHomesTest {
+
+    @AfterEach
+    void resetOverrides() {
+        BiomeHomes.setOverridesForTest(BiomeHomesOverrides.EMPTY);
+    }
 
     @Test
     void resolvesCaseInsensitiveDedicatedDimensions() {
@@ -70,6 +78,34 @@ class BiomeHomesTest {
         assertFalse(BiomeHomes.mayBeInResolved("mystcraft_age", BiomeHomes.NETHER));
         assertFalse(BiomeHomes.mayBeInResolved("mystcraft_age", "twilight_forest"));
         assertNull(BiomeHomes.resolveHome("somemod:custom", "somemod", "com.example.BiomeCustom", "overworld", "default"));
+    }
+
+    @Test
+    void jsonOverridesTakePrecedenceOverBuiltInTable() {
+        String json = "{\n"
+                + "  \"modDimensions\": { \"CustomDim\": \"Sky Realm\" },\n"
+                + "  \"modHomes\": { \"ExtraMod\": \"Overworld\" },\n"
+                + "  \"biomeDimensions\": {\n"
+                + "    \"ExtraMod:nether_patch\": \"The Nether\",\n"
+                + "    \"TwilightForest:dark_forest\": \"\",\n"
+                + "    \"minecraft:mushroomisland\": \"End\"\n"
+                + "  },\n"
+                + "  \"neverGenerated\": [\"ExtraMod:unused\"],\n"
+                + "  \"unlocatable\": [\"ExtraMod:cave\"]\n"
+                + "}";
+        BiomeHomes.setOverridesForTest(BiomeHomesOverrides.parse(new StringReader(json)));
+
+        assertEquals("sky_realm", BiomeHomes.resolveHome("CustomDim:clouds", "CustomDim", "com.custom.BiomeClouds", "overworld", "default"));
+        assertTrue(BiomeHomes.mayBeInResolved("sky_realm", "sky_realm"));
+        assertFalse(BiomeHomes.mayBeInResolved("sky_realm", BiomeHomes.OVERWORLD));
+
+        assertEquals(BiomeHomes.OVERWORLD, BiomeHomes.resolveHome("ExtraMod:valley", "ExtraMod", "com.extra.BiomeValley", "overworld", "default"));
+        assertEquals(BiomeHomes.NETHER, BiomeHomes.resolveHome("ExtraMod:nether_patch", "ExtraMod", "com.extra.BiomeNether", "overworld", "default"));
+        assertEquals("", BiomeHomes.resolveHome("TwilightForest:dark_forest", "TwilightForest", "twilightforest.biomes.TFBiomeDarkForest", "overworld", "default"));
+        assertFalse(BiomeHomes.mayBeInResolved("twilight_forest", ""));
+        assertEquals(BiomeHomes.END, BiomeHomes.resolveHome("minecraft:mushroomisland", "minecraft", "net.minecraft.world.biome.BiomeGenMushroomIsland", "overworld", "default"));
+        assertTrue(BiomeHomes.neverGeneratesId("ExtraMod:unused"));
+        assertTrue(BiomeHomes.isUnlocatableId("ExtraMod:cave"));
     }
 
 }
