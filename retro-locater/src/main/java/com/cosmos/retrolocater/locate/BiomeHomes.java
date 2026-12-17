@@ -7,17 +7,20 @@ import net.minecraft.world.biome.Biome;
 import net.minecraftforge.fml.common.Loader;
 
 import javax.annotation.Nullable;
+import java.io.File;
 import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 /**
- * Which dimension a biome generates in, for vanilla and popular mods. There is no general way to ask a dimension
- * which biomes it has, so this is a table, checked against each mod's dimensions by sampling them. Dimensions are
- * known by their DimensionType name, which unlike their number doesn't change with the mods' configs.
+ * Which dimension a biome belongs to, for vanilla and popular mods. There is no general way to ask a dimension
+ * which biomes it has, so this is a built-in table (layered with optional user overrides from
+ * {@code config/retrolocater_biome_homes.json}), checked against each mod's dimensions by sampling them.
+ * Dimensions are known by their normalized DimensionType name, which unlike their number doesn't change with configs.
  */
 public final class BiomeHomes {
 
@@ -29,14 +32,14 @@ public final class BiomeHomes {
     public static final String END = "the_end";
     /**
      * Not in this world: the superflat void outside its own preset, Biomes O' Plenty's overworld biomes outside its
-     * world type
+     * world type, or explicitly hidden via biome_homes JSON override
      */
     private static final String NOWHERE = "";
 
     private static final String BOP_WORLD_TYPE = "BIOMESOP";
 
     /**
-     * Mods whose biomes all belong to one of their own dimensions, by DimensionType name
+     * Mods whose biomes all belong to one of their own dimensions, by normalized DimensionType name
      */
     private static final Map<String, String> MOD_DIMENSIONS = new HashMap<>();
     /**
@@ -67,17 +70,20 @@ public final class BiomeHomes {
 
     @Nullable
     private static Field bopHellBiomesOption;
+    @Nullable
+    private static volatile File configFile;
+    private static volatile BiomeHomesOverrides overrides = BiomeHomesOverrides.EMPTY;
 
     static {
         MOD_DIMENSIONS.put("twilightforest", "twilight_forest");
         MOD_DIMENSIONS.put("thebetweenlands", "betweenlands");
         MOD_DIMENSIONS.put("atum", "atum");
-        MOD_DIMENSIONS.put("aether_legacy", "AetherI");
-        MOD_DIMENSIONS.put("erebus", "EREBUS");
+        MOD_DIMENSIONS.put("aether_legacy", "aetheri");
+        MOD_DIMENSIONS.put("erebus", "erebus");
         MOD_DIMENSIONS.put("midnight", "midnight");
         MOD_DIMENSIONS.put("theaurorian", "theaurorian");
         MOD_DIMENSIONS.put("landsoficaria", "loi");
-        MOD_DIMENSIONS.put("tropicraft", "Tropics");
+        MOD_DIMENSIONS.put("tropicraft", "tropics");
         FULLY_KNOWN.addAll(MOD_DIMENSIONS.values());
         // Advent of Ascension: aoa3:abyss is the only biome of the abyss dimension, and so on
         SELF_NAMED_DIMENSIONS.add("aoa3");
@@ -96,12 +102,12 @@ public final class BiomeHomes {
         BIOME_DIMENSIONS.put("minecraft:void", NOWHERE);
         // AbyssalCraft: four dimensions, three of them with a single biome; its darklands are in the overworld
         for (String biome : Arrays.asList("dreadlands", "dreadlands_forest", "dreadlands_mountains", "purified_dreadlands")) {
-            BIOME_DIMENSIONS.put("abyssalcraft:" + biome, "The Dreadlands");
+            BIOME_DIMENSIONS.put("abyssalcraft:" + biome, "the_dreadlands");
         }
-        FULLY_KNOWN.add("The Dreadlands");
-        BIOME_DIMENSIONS.put("abyssalcraft:abyssal_wastelands", "The Abyssal Wasteland");
-        BIOME_DIMENSIONS.put("abyssalcraft:omothol", "Omothol");
-        BIOME_DIMENSIONS.put("abyssalcraft:dark_realm", "The Dark Realm");
+        FULLY_KNOWN.add("the_dreadlands");
+        BIOME_DIMENSIONS.put("abyssalcraft:abyssal_wastelands", "the_abyssal_wasteland");
+        BIOME_DIMENSIONS.put("abyssalcraft:omothol", "omothol");
+        BIOME_DIMENSIONS.put("abyssalcraft:dark_realm", "the_dark_realm");
         for (String biome : Arrays.asList("darklands", "darklands_forest", "darklands_plains", "darklands_hills", "darklands_mountains",
                 "coralium_infested_swamp")) {
             BIOME_DIMENSIONS.put("abyssalcraft:" + biome, OVERWORLD);
@@ -136,8 +142,40 @@ public final class BiomeHomes {
     private BiomeHomes() {
     }
 
+    public static void initConfigDir(File configDir) {
+        File file = new File(configDir, BiomeHomesOverrides.FILE_NAME);
+        configFile = file;
+        BiomeHomesOverrides.ensureTemplateExists(file);
+        overrides = BiomeHomesOverrides.loadFile(file);
+    }
+
+    public static void reloadOverrides() {
+        File file = configFile;
+        if (file != null) {
+            overrides = BiomeHomesOverrides.loadFile(file);
+        }
+    }
+
+    static void setOverridesForTest(BiomeHomesOverrides testOverrides) {
+        overrides = testOverrides == null ? BiomeHomesOverrides.EMPTY : testOverrides;
+    }
+
+    static String normalizeDimensionName(@Nullable String name) {
+        if (name == null) {
+            return "";
+        }
+        String trimmed = name.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
+        if ("hell".equals(trimmed) || "the_nether".equals(trimmed)) {
+            return NETHER;
+        }
+        if ("end".equals(trimmed)) {
+            return END;
+        }
+        return trimmed;
+    }
+
     /**
-     * The dimension a biome belongs to, null when the table doesn't know
+     * The dimension a biome belongs to, null when neither overrides nor the built-in table know
      */
     @Nullable
     public static String homeOf(Biome biome, WorldServer world) {
@@ -145,48 +183,91 @@ public final class BiomeHomes {
         if (id == null) {
             return null;
         }
-        String home = BIOME_DIMENSIONS.get(id.toString());
-        if (NETHER.equals(home) && "biomesoplenty".equals(id.getNamespace()) && bopNetherNeedsWorldType()
-                && !BOP_WORLD_TYPE.equals(world.getWorldType().getName())) {
+        return resolveHome(id.getNamespace(), id.getPath(), world.getWorldType().getName(), bopNetherNeedsWorldType());
+    }
+
+    @Nullable
+    static String resolveHome(String rawNamespace, String rawPath, @Nullable String worldTypeName, boolean bopNetherNeedsWorldType) {
+        String namespace = rawNamespace.toLowerCase(Locale.ROOT);
+        String path = rawPath.toLowerCase(Locale.ROOT);
+        String fullId = namespace + ":" + path;
+
+        // 1. User / modpack JSON overrides always take precedence over the built-in table
+        BiomeHomesOverrides custom = overrides;
+        String home = custom.biomeDimensions.get(fullId);
+        if (home != null) {
+            return home;
+        }
+        home = custom.modDimensions.get(namespace);
+        if (home == null) {
+            home = custom.modHomes.get(namespace);
+        }
+        if (home != null) {
+            return home;
+        }
+        if (custom.selfNamedDimensions.contains(namespace)) {
+            return normalizeDimensionName(path);
+        }
+
+        // 2. Built-in table
+        home = BIOME_DIMENSIONS.get(fullId);
+        if (NETHER.equals(home) && "biomesoplenty".equals(namespace) && bopNetherNeedsWorldType
+                && !BOP_WORLD_TYPE.equals(worldTypeName)) {
             return NOWHERE;
         }
         if (home != null) {
             return home;
         }
-        home = MOD_DIMENSIONS.get(id.getNamespace());
+        home = MOD_DIMENSIONS.get(namespace);
         if (home == null) {
-            home = MOD_HOMES.get(id.getNamespace());
+            home = MOD_HOMES.get(namespace);
         }
         if (home != null) {
             return home;
         }
-        if (SELF_NAMED_DIMENSIONS.contains(id.getNamespace())) {
-            return id.getPath();
+        if (SELF_NAMED_DIMENSIONS.contains(namespace)) {
+            return normalizeDimensionName(path);
         }
         for (Map.Entry<String, String> prefix : PREFIX_DIMENSIONS.entrySet()) {
-            if (id.toString().startsWith(prefix.getKey())) {
+            if (fullId.startsWith(prefix.getKey())) {
                 return prefix.getValue();
             }
         }
-        if ("biomesoplenty".equals(id.getNamespace())) {
-            return BOP_WORLD_TYPE.equals(world.getWorldType().getName()) ? OVERWORLD : NOWHERE;
+        if ("biomesoplenty".equals(namespace)) {
+            return BOP_WORLD_TYPE.equals(worldTypeName) ? OVERWORLD : NOWHERE;
         }
         // The rest of vanilla's biomes are the overworld's
-        return "minecraft".equals(id.getNamespace()) ? OVERWORLD : null;
+        return "minecraft".equals(namespace) ? OVERWORLD : null;
     }
 
     /**
-     * Registered, but never placed by its dimension's biome map
+     * Registered, but never placed by their dimension's biome map
      */
     public static boolean neverGenerates(Biome biome) {
-        return biome.getRegistryName() != null && NEVER_GENERATED.contains(biome.getRegistryName().toString());
+        if (biome.getRegistryName() == null) {
+            return false;
+        }
+        return neverGeneratesId(biome.getRegistryName().toString());
+    }
+
+    static boolean neverGeneratesId(String rawId) {
+        String id = rawId.toLowerCase(Locale.ROOT);
+        return NEVER_GENERATED.contains(id) || overrides.neverGenerated.contains(id);
     }
 
     /**
      * Generated, but not where a search from the seed can find it
      */
     public static boolean isUnlocatable(Biome biome) {
-        return biome.getRegistryName() != null && UNLOCATABLE.contains(biome.getRegistryName().toString());
+        if (biome.getRegistryName() == null) {
+            return false;
+        }
+        return isUnlocatableId(biome.getRegistryName().toString());
+    }
+
+    static boolean isUnlocatableId(String rawId) {
+        String id = rawId.toLowerCase(Locale.ROOT);
+        return UNLOCATABLE.contains(id) || overrides.unlocatable.contains(id);
     }
 
     /**
@@ -216,7 +297,7 @@ public final class BiomeHomes {
         if (type == DimensionType.OVERWORLD) {
             return OVERWORLD;
         }
-        return type == DimensionType.THE_END ? END : type.getName();
+        return type == DimensionType.THE_END ? END : normalizeDimensionName(type.getName());
     }
 
     /**
@@ -229,9 +310,14 @@ public final class BiomeHomes {
      * </ul>
      */
     public static boolean mayBeIn(Biome biome, WorldServer world) {
-        String dimension = dimensionOf(world);
-        String home = homeOf(biome, world);
-        if (FULLY_KNOWN.contains(dimension)) {
+        return mayBeInResolved(dimensionOf(world), homeOf(biome, world));
+    }
+
+    static boolean mayBeInResolved(String dimension, @Nullable String home) {
+        if (NOWHERE.equals(home)) {
+            return false;
+        }
+        if (FULLY_KNOWN.contains(dimension) || overrides.fullyKnownDimensions.contains(dimension)) {
             return dimension.equals(home);
         }
         if (OVERWORLD.equals(dimension) || NETHER.equals(dimension) || END.equals(dimension)) {
