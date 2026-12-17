@@ -1,12 +1,16 @@
 package com.cosmos.retrolocater.locate;
 
 import com.cosmos.retrolocater.util.ModOwnerLookup;
+import net.minecraft.world.WorldProvider;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.biome.BiomeGenBase;
+import net.minecraft.world.biome.WorldChunkManager;
+import net.minecraft.world.biome.WorldChunkManagerHell;
 import net.minecraftforge.common.BiomeManager;
 
 import javax.annotation.Nullable;
 import java.io.File;
+import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -66,6 +70,18 @@ public final class BiomeHomes {
     @Nullable
     private static volatile File configFile;
     private static volatile BiomeHomesOverrides overrides = BiomeHomesOverrides.EMPTY;
+
+    private static volatile boolean gcReflectionChecked;
+    @Nullable
+    private static Class<?> gcWorldProviderSpace;
+    @Nullable
+    private static Method gcGetCelestialBody;
+    @Nullable
+    private static Method gcBodyGetName;
+    @Nullable
+    private static Class<?> gcWorldChunkManagerSpace;
+    @Nullable
+    private static Method gcChunkManagerGetBiome;
 
     static {
         // Dedicated single-dimension mods (dimension names verified from WorldProvider#getDimensionName)
@@ -147,6 +163,10 @@ public final class BiomeHomes {
         BIOME_DIMENSIONS.put("galacticraftmars:mars", "mars");
         BIOME_DIMENSIONS.put("galacticraftmars:marsflat", "mars");
         BIOME_DIMENSIONS.put("galacticraftmars:asteroids", "asteroids");
+        FULLY_KNOWN.add("moon");
+        FULLY_KNOWN.add("mars");
+        FULLY_KNOWN.add("asteroids");
+        FULLY_KNOWN.add("space_station");
 
         // GT++ Toxic Everglades (bundled inside GTNH gregtech jar)
         BIOME_DIMENSIONS.put("gregtech:toxic_everglades", "toxic_everglades");
@@ -196,8 +216,90 @@ public final class BiomeHomes {
         if (world.provider.dimensionId == 1) {
             return END;
         }
+        // Galacticraft WorldProviderSpace#getDimensionName() returns a localized name (e.g. "火星" in zh_CN);
+        // use CelestialBody#getName() for a stable language-independent dimension identifier.
+        String spaceBody = galacticraftBodyName(world.provider);
+        if (spaceBody != null && !spaceBody.trim().isEmpty()) {
+            return normalizeDimensionName(spaceBody);
+        }
         String name = world.provider.getDimensionName();
         return normalizeDimensionName(name, world.provider.dimensionId);
+    }
+
+    /**
+     * Returns the single biome of single-biome WorldChunkManagers (vanilla WorldChunkManagerHell and
+     * Galacticraft's WorldChunkManagerSpace used by Moon, Mars, Asteroids, and space addon planets), or null.
+     */
+    @Nullable
+    public static BiomeGenBase singleBiomeOf(@Nullable WorldChunkManager manager) {
+        if (manager == null) {
+            return null;
+        }
+        if (manager instanceof WorldChunkManagerHell) {
+            return manager.getBiomeGenAt(0, 0);
+        }
+        initGalacticraftReflection();
+        if (gcWorldChunkManagerSpace != null && gcChunkManagerGetBiome != null && gcWorldChunkManagerSpace.isInstance(manager)) {
+            try {
+                Object result = gcChunkManagerGetBiome.invoke(manager);
+                if (result instanceof BiomeGenBase) {
+                    return (BiomeGenBase) result;
+                }
+            } catch (Throwable ignored) {
+                // Fall back to table lookup
+            }
+        }
+        return null;
+    }
+
+    public static boolean isSpaceDimension(WorldServer world) {
+        initGalacticraftReflection();
+        return gcWorldProviderSpace != null && gcWorldProviderSpace.isInstance(world.provider);
+    }
+
+    @Nullable
+    private static String galacticraftBodyName(WorldProvider provider) {
+        initGalacticraftReflection();
+        if (gcWorldProviderSpace == null || gcGetCelestialBody == null || gcBodyGetName == null
+                || !gcWorldProviderSpace.isInstance(provider)) {
+            return null;
+        }
+        try {
+            Object body = gcGetCelestialBody.invoke(provider);
+            if (body != null) {
+                Object name = gcBodyGetName.invoke(body);
+                return name instanceof String ? (String) name : null;
+            }
+        } catch (Throwable ignored) {
+            // Fall back to getDimensionName()
+        }
+        return null;
+    }
+
+    private static void initGalacticraftReflection() {
+        if (gcReflectionChecked) {
+            return;
+        }
+        try {
+            Class<?> providerCls = Class.forName("micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldProviderSpace");
+            Method getBody = providerCls.getMethod("getCelestialBody");
+            Class<?> bodyCls = Class.forName("micdoodle8.mods.galacticraft.api.galaxies.CelestialBody");
+            Method getName = bodyCls.getMethod("getName");
+            gcWorldProviderSpace = providerCls;
+            gcGetCelestialBody = getBody;
+            gcBodyGetName = getName;
+        } catch (Throwable ignored) {
+            // Galacticraft not installed
+        }
+        try {
+            Class<?> wcmCls = Class.forName("micdoodle8.mods.galacticraft.api.prefab.world.gen.WorldChunkManagerSpace");
+            Method getBiome = wcmCls.getMethod("getBiome");
+            gcWorldChunkManagerSpace = wcmCls;
+            gcChunkManagerGetBiome = getBiome;
+        } catch (Throwable ignored) {
+            // Galacticraft not installed
+        }
+        gcReflectionChecked = true;
     }
 
     static String normalizeDimensionName(@Nullable String name) {
@@ -311,7 +413,7 @@ public final class BiomeHomes {
     static boolean isBopOverworldActive(@Nullable String worldType) {
         if (worldType != null) {
             String lower = worldType.trim().toLowerCase(Locale.ROOT);
-            if (BOP_OVERWORLD_WORLD_TYPES.contains(lower)) {
+            if (BOP_OVERWORLD_WORLD_TYPES.contains(lower) || lower.startsWith("rwg")) {
                 return true;
             }
             if ("flat".equals(lower)) {
@@ -363,6 +465,16 @@ public final class BiomeHomes {
     public static boolean mayBeIn(BiomeGenBase biome, WorldServer world) {
         String dim = dimensionOf(world);
         String home = homeOf(biome, world);
+        if (isSpaceDimension(world)) {
+            if (NOWHERE.equals(home)) {
+                return false;
+            }
+            if (FULLY_KNOWN.contains(dim) || overrides.fullyKnownDimensions.contains(dim)) {
+                return dim.equals(home);
+            }
+            // Space planets (Galacticraft / GalaxySpace / ExtraPlanets / AmunRa) do not reuse Overworld/Nether/End biomes
+            return home == null || dim.equals(home);
+        }
         return mayBeInResolved(dim, home);
     }
 

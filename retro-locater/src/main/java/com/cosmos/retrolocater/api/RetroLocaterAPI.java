@@ -132,10 +132,9 @@ public final class RetroLocaterAPI {
     }
 
     public static List<BiomeGenBase> listBiomes(WorldServer world) {
-        WorldChunkManager manager = world.getWorldChunkManager();
-        if (manager instanceof WorldChunkManagerHell) {
-            BiomeGenBase single = manager.getBiomeGenAt(0, 0);
-            return single == null ? Collections.emptyList() : Collections.singletonList(single);
+        BiomeGenBase single = BiomeHomes.singleBiomeOf(world.getWorldChunkManager());
+        if (single != null) {
+            return Collections.singletonList(single);
         }
         List<BiomeGenBase> biomes = new ArrayList<>();
         for (BiomeGenBase biome : BiomeLocator.allRegisteredBiomes()) {
@@ -147,7 +146,7 @@ public final class RetroLocaterAPI {
     }
 
     public static BiomeStatus biomeStatus(WorldServer world, BiomeGenBase biome) {
-        if (world.getWorldChunkManager() instanceof WorldChunkManagerHell) {
+        if (BiomeHomes.singleBiomeOf(world.getWorldChunkManager()) != null) {
             return BiomeStatus.CONFIRMED;
         }
         if (BiomeHomes.neverGenerates(biome)) {

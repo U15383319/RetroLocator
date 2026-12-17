@@ -42,6 +42,7 @@ class BiomeHomesTest {
         assertEquals(BiomeHomes.END, BiomeHomes.resolveHome("BiomesOPlenty:spectral_garden", "BiomesOPlenty", "biomesoplenty.common.biome.end.BiomeGenSpectralGarden", "the_end", "RWG"));
         assertEquals(BiomeHomes.OVERWORLD, BiomeHomes.resolveHome("BiomesOPlenty:alps", "BiomesOPlenty", "biomesoplenty.common.biome.overworld.BiomeGenAlps", "overworld", "BIOMESOP"));
         assertEquals(BiomeHomes.OVERWORLD, BiomeHomes.resolveHome("BiomesOPlenty:alps", "BiomesOPlenty", "biomesoplenty.common.biome.overworld.BiomeGenAlps", "overworld", "RWG"));
+        assertEquals(BiomeHomes.OVERWORLD, BiomeHomes.resolveHome("BiomesOPlenty:alps", "BiomesOPlenty", "biomesoplenty.common.biome.overworld.BiomeGenAlps", "overworld", "RWG2_CONTINENTS"));
         assertEquals("", BiomeHomes.resolveHome("BiomesOPlenty:alps", "BiomesOPlenty", "biomesoplenty.common.biome.overworld.BiomeGenAlps", "overworld", "flat"));
     }
 
